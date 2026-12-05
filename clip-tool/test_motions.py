@@ -28,3 +28,15 @@ class TranscriptMotionTest(unittest.TestCase):
         shape, text = motions.bind(doc, ["Hello", "there"], 2., 3., {"shape": {"kind": "graphic"}})
         self.assertEqual(shape["shape"], "rect")
         self.assertEqual((text["text"], text["t0"], text["t1"]), ("Hello there", 2., 3.))
+
+    def test_parent_timing_scales_with_the_selected_phrase(self):
+        parent = {"type": "motion", "pieceId": "box", "shape": "rect", "rt0": 0, "rt1": 4,
+                  "anim": "shape", "kf": [{"t": 2, "dx": .2}]}
+        child = {"type": "motion", "stickTo": "box", "stickBind": [1, 0, 0, 1, 0, 0],
+                 "rt0": 1, "rt1": 4, "anim": "title"}
+        definitions = {"shape": {"kind": "graphic"}, "title": {"kind": "text"}}
+        _, title = motions.bind({"len": 4, "pieces": [parent, child]}, ["Go"], 10, 12, definitions)
+        link, = title["stickChain"]
+        self.assertEqual((title["t0"], link["offset"], link["duration"]), (10.5, .5, 2))
+        self.assertEqual(link["parent"]["kf"][0]["t"], 1)
+        self.assertEqual(parent["kf"][0]["t"], 2)

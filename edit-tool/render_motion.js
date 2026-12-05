@@ -15,6 +15,54 @@ function cropBounds(bounds, W, H, pad) {
   const height = Math.max(1, Math.min(H, Math.ceil(bounds[3] + pad)) - y);
   return {x, y, width, height};
 }
+// A linked layer needs the parent's changing pose on every frame, even after its own intro ends.
+// Render only the child. FFmpeg can still apply its original blend mode and stacking order.
+async function renderLinked(browser, job, item, vendorURL) {
+  const {W,H,fps} = job, layer = item.layer, page = await browser.newPage();
+  try {
+    await page.setViewport({width:W,height:H,deviceScaleFactor:1});
+    const files = fs.existsSync(job.fontsDir) ? fs.readdirSync(job.fontsDir).filter(f => /\.(ttf|otf)$/i.test(f)) : [];
+    const scripts = ["gsap.min.js","CustomEase.min.js","ui-kit.js","ffx-presets.js","motion-core.js","scene-core.js","motion-player.js"];
+    const html = path.join(item.out,"page.html");
+    fs.writeFileSync(html,`<!doctype html><meta charset="utf-8"><style>
+      ${fontFaces(job.fontsDir, files)}${fontFaces(job.fontsDir, files,true)}
+      html,body{margin:0;overflow:hidden;background:transparent}#stage{position:relative;width:100vw;height:100vh}
+      #motion{position:absolute;transform:translate(-50%,-50%)}</style><div id="stage"><div id="motion"></div></div>
+      ${scripts.map(f=>`<script src="${vendorURL(f)}"></script>`).join("")}`);
+    await page.goto(pathToFileURL(html).href);
+    await page.evaluate(async (L,W,H,total) => {
+      await Promise.all([...document.fonts].map(font => font.load().catch(()=>{})));
+      const el = document.querySelector("#motion"), def = id => L.stickDefinitions?.[id], own = def(L.anim);
+      const fail = msg => { throw new Error(msg); };
+      window.drawAt = t => {
+        drawTemplateMotion(L,el,t,H,{W,kt:t,tot:total,sel:false},own,()=>{},fail);
+        const m = STICK.incoming(L,L.stickChain || [],t,W,H,def,()=>{});
+        STICK.apply(L,el,m,W,H,own?.kind==="scene");
+      };
+    },layer,W,H,item.total);
+    const n = Math.max(1,Math.ceil(item.total*fps-1e-6)+1);
+    const bounds = await page.evaluate((n,fps) => {
+      let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+      for (let i=0;i<n;i++) {
+        drawAt(i/fps);
+        for (const node of document.querySelectorAll("#motion,#motion *")) {
+          const r=node.getBoundingClientRect();
+          if (r.width<1 || r.height<1) continue;
+          left=Math.min(left,r.left); top=Math.min(top,r.top); right=Math.max(right,r.right); bottom=Math.max(bottom,r.bottom);
+        }
+      }
+      return right < left ? [0,0,1,1] : [left,top,right,bottom];
+    },n,fps);
+    const shadow = Math.max(Math.abs(layer.shadowX ?? .35), Math.abs(layer.shadowY ?? .55)) + 3*(layer.shadowBlur ?? .45);
+    const clip = cropBounds(bounds,W,H,Math.ceil(Math.max(.08*H,layer.shadowOn ? shadow*H/100 : 0)));
+    for (let i=0;i<n;i++) {
+      await page.evaluate(t=>drawAt(t),i/fps);
+      await page.screenshot({path:path.join(item.out,String(i+1).padStart(4,"0")+".png"),clip,omitBackground:true});
+    }
+    fs.writeFileSync(path.join(item.out,"meta.json"),JSON.stringify({dx:clip.x-(layer.x??.5)*W,dy:clip.y-(layer.y??.5)*H,w:clip.width,h:clip.height,frames:n,fps}));
+  } finally { await page.close(); }
+}
+
 (async () => {
   const job = JSON.parse(fs.readFileSync(process.argv[2], "utf8")), {W, H, fps} = job, V = f => pathToFileURL(path.join(job.vendor, f)).href;
   let b;
@@ -25,6 +73,7 @@ function cropBounds(bounds, W, H, pad) {
       const L = {...it.layer, x: .5, y: .5}, fixed = !!it.fixed, d = it.d || 1;
       const shadowPad = L.shadowOn ? (Math.max(Math.abs(L.shadowX ?? .35), Math.abs(L.shadowY ?? .55)) + 3 * (L.shadowBlur ?? .45)) * H / 100 : 0;
       fs.mkdirSync(it.out, {recursive: true}); for (const f of fs.readdirSync(it.out)) fs.unlinkSync(path.join(it.out, f));
+      if (it.layer.stickChain?.length || it.layer.stickBase) { await renderLinked(b,job,it,V); continue; }
       if (it.scene) {
         const files = fs.existsSync(job.fontsDir) ? fs.readdirSync(job.fontsDir).filter(f => /\.(ttf|otf)$/i.test(f)) : [];
         const faces = fontFaces(job.fontsDir, files, true) + fontFaces(job.fontsDir, [L.allWordStyle?.font, ...(L.wordStyles || []).map(style => style?.font)]);

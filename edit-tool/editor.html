@@ -75,7 +75,7 @@ input[type=range]{padding:0;width:100%}input[type=color]{padding:0;width:34px;he
 #stage img,#stage video{display:block;pointer-events:none;max-width:none}
 #stage .it.bro{z-index:1}#sub{pointer-events:auto}
 #stage .it.scr{cursor:move}#stage .it.scr .rh{position:absolute;right:6px;bottom:6px;width:16px;height:16px;background:var(--ac);border:2px solid #fff;border-radius:3px;cursor:nwse-resize;display:none;pointer-events:auto}#stage .it.scr.sel .rh{display:block}.it.mo .mt{white-space:normal}.it.mo .mt span{display:inline-block;white-space:pre}
-.bar.motion{background:#8b5cf6;color:#fff}.bar.scene{background:linear-gradient(90deg,#7c3aed,#a855f7);font-weight:600}.mli{display:flex;gap:4px;align-items:center;margin:4px 0}.mli b{flex:1;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mli button{padding:2px 7px;font-size:11px}
+.bar.template,.bar.motion{background:#8b5cf6;color:#fff}.bar.scene{background:linear-gradient(90deg,#7c3aed,#a855f7);font-weight:600}.mli{display:flex;gap:4px;align-items:center;margin:4px 0}.mli b{flex:1;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mli button{padding:2px 7px;font-size:11px}
 #mocode{width:100%;font-family:Consolas,monospace;font-size:12px;box-sizing:border-box}
 #sub{z-index:4}
 #sub{position:absolute;transform:translate(-50%,-50%);width:84%;text-align:center;cursor:move;user-select:none;white-space:normal}
@@ -182,7 +182,7 @@ input[type=range]{padding:0;width:100%}input[type=color]{padding:0;width:34px;he
     <div id="stagewrap"><div id="fxbar"></div><div id="stage"><div id="scene"><video id="vid" playsinline></video><div id="bro"></div></div><div id="ov"></div><div id="rzh" title="Drag to make the text bigger or smaller"></div></div></div>
     <div id="bar"><button id="play">▶ Play</button><span class="time" id="time">0:00.0 / 0:00.0</span><span class="note" style="margin:0" id="hint"></span><span class="sp"></span><span class="note" style="margin:0">Zoom</span><button id="zout">−</button><input id="zoom" type="range" min="1" max="60" step="0.01" value="1" style="width:110px"><button id="zin">+</button></div>
     <div id="tl">
-      <div id="tlh"><button id="cutBtn" class="ed">✂ Cut</button><button id="delSeg" class="ed">Delete</button><button id="uncutBtn" class="ed">Uncut</button><button id="undelBtn" class="ed">Undelete</button>
+      <div id="tlh"><button id="cutBtn" class="ed">✂ Cut</button><button id="endHere" class="ed" disabled>End here</button><button id="delSeg" class="ed">Delete</button><button id="uncutBtn" class="ed">Uncut</button><button id="undelBtn" class="ed">Undelete</button>
         <span class="gp"></span><button id="gapsBtn" title="Collapse deleted sections on the timeline">Hide gaps</button><button id="undoBtn">↶ Undo</button><button id="redoBtn">↷ Redo</button>
         <span class="gp"></span><button id="prevCutBtn">⏮ Prev cut</button><button id="nextCutBtn">Next cut ⏭</button>
         <span class="gp"></span><button id="addAsset" class="ed">+ Add</button><button id="subBtn" title="Subtitles: look, words and deleting lines (opens in the right card)">Subtitles</button><button id="colBtn" title="Color adjustment (opens in the right card)">Color</button><button id="snapBtn" class="on" title="Magnet: drags and the playhead jump to clip edges. Hold Alt to move freely.">🧲 Snap</button></div>
@@ -311,7 +311,9 @@ async function refreshEvents() { EV = P.subs.on && ST && ST.words ? await post("
 const snap = () => JSON.stringify({segs: P.segs, layers: P.layers, color: P.color, subs: P.subs, audio: P.audio, mute_video: P.mute_video});
 function commit() { clearTimeout(ct); ct = null; if (!P) return; const c = snap(); if (c == LAST) return; UNDO.push(LAST); if (UNDO.length > 150) UNDO.shift(); REDO = []; LAST = c; }
 function restore(str) {
+  const selectedIndices = MULTI.map(L => P.layers.indexOf(L));
   const si = sel && sel.type ? P.layers.indexOf(sel) : -1; Object.assign(P, JSON.parse(str)); LAST = str;
+  MULTI = selectedIndices.map(i => P.layers[i]).filter(Boolean);
   sel = si >= 0 ? P.layers[si] || null : (sel === "video" || sel === "subs" || sel === "color" ? sel : null); selSeg = selGap = null; changed(true); renderAll();
 }
 function undo() { if (ct) commit(); if (!UNDO.length) return toast("Nothing to undo."); REDO.push(LAST); restore(UNDO.pop()); }
@@ -353,21 +355,52 @@ function drawBroll(L, e, t) {
 }
 const BLENDS = [["normal", "Normal"], ["screen", "Screen (black turns clear)"], ["add", "Add (light)"], ["lighten", "Lighten"], ["multiply", "Multiply (white turns clear)"], ["darken", "Darken"]];
 const blendCss = L => ({screen: "screen", add: "plus-lighter", lighten: "lighten", multiply: "multiply", darken: "darken"})[L.blend] || "";
+// A template lives in the project as one layer. Only the compositor sees its individual motions.
+const templateViews = new WeakMap(), templateOwners = new WeakMap();
+function visibleTemplateLayers(group) {
+  if (group.off) return [];
+  const base = keptOver(0, group.t0), duration = keptOver(group.t0, group.t1);
+  const layers = [];
+  const endFor = piece => piece.rt1 >= group.length ? duration : Math.min(piece.rt1, duration);
+  for (const piece of group.pieces) {
+    const end = endFor(piece);
+    if (piece.off || end <= piece.rt0) continue;
+    let view = templateViews.get(piece);
+    if (!view) { view = {}; templateViews.set(piece, view); templateOwners.set(view, group); }
+    Object.assign(view, piece, {t0: toSrc(base + piece.rt0), t1: toSrc(base + end, true),
+      row: group.row, x: (piece.x ?? .5) + group.x - .5, y: (piece.y ?? .5) + group.y - .5,
+      mute: group.mute || piece.mute});
+    view.stickChain = STICK.chain(piece,group.pieces,endFor);
+    view.stickShift = [group.x-.5,group.y-.5];
+    layers.push(view);
+  }
+  return layers;
+}
 function drawOv() {
-  if (!P) return; for (const m of [SFXA, SFXB]) for (const [k, a] of m) if (!P.layers.includes(k)) { a.pause(); m.delete(k); }
-  const t = (TV != null && !vid.paused ? TV : vid.currentTime) || 0, H = stage.clientHeight, ov = $("#ov"), seen = new Set(); applyColor(); SCENE = {s: 1, dx: 0, dy: 0, chroma: 0}; FXC = []; ORD = stackOrder(); vid.muted = !!P.mute_video; vid.volume = Math.min(1, 10 ** (((P.audio || {}).gain || 0) / 20));
-  P.layers.forEach((L, i) => {
+  if (!P) return;
+  const layers = P.layers.flatMap(L => L.type === "template" ? visibleTemplateLayers(L) : [L]);
+  for (const m of [SFXA, SFXB]) for (const [k, a] of m) if (!layers.includes(k)) { a.pause(); m.delete(k); }
+  const t = (TV != null && !vid.paused ? TV : vid.currentTime) || 0, H = stage.clientHeight, ov = $("#ov"), seen = new Set(); applyColor(); SCENE = {s: 1, dx: 0, dy: 0, chroma: 0}; FXC = []; ORD = stackOrder(layers); vid.muted = !!P.mute_video; vid.volume = Math.min(1, 10 ** (((P.audio || {}).gain || 0) / 20));
+  layers.forEach(L => {
     if (L.type == "sound") return sfxSync(SFXA, L, L.path, L.t0, L.t1 - L.t0, (L.mute || L.off) ? 0 : L.vol ?? 1, t);
-    if (L.type == "transition") { sfxSync(SFXA, L, L.path, L.t0, L.t1 - L.t0, (L.mute || L.off) ? 0 : 1, t); sfxSync(SFXB, L, L.sfx, L.t0 + (L.sfx_at || 0), L.sfx_len || 0, (L.mute || L.off) ? 0 : L.sfx_vol ?? 1, t); }
-    if (L.type == "motion" && L.sfx) sfxSync(SFXB, L, L.sfx, L.t0 + (L.sfx_at || 0), L.sfx_len || 0, (L.mute || L.off) ? 0 : L.sfx_vol ?? 1, t);
+    if (L.type == "transition") sfxSync(SFXA, L, L.path, L.t0, L.t1 - L.t0, (L.mute || L.off) ? 0 : 1, t);
+    if ((L.type === "motion" || L.type === "transition") && (L.sfx || SFXB.has(L))) {
+      const offset = L.sfx_at || 0, remaining = keptOver(L.t0, L.t1) - offset;
+      const length = Math.min(remaining, L.sfx_len || remaining);
+      sfxSync(SFXB, L, length > 0 ? L.sfx : null, keptOver(0, L.t0) + offset, length,
+        (L.mute || L.off) ? 0 : L.sfx_vol ?? 1, keptOver(0, t));
+    }
     const on = t >= L.t0 && t < L.t1 && !L.off; let e = els.get(L);
     if (L.type == "fx") {
       if (!e) { e = document.createElement("div"); e.className = "fxl"; ov.appendChild(e); els.set(L, e); }
       seen.add(L); return drawFx(L, e, on && !L.off && toClip(t) != null, H, t);
     }
     if (L.type == "motion") {
-      if (!e) { e = document.createElement("div"); e.className = "it mo"; ov.appendChild(e); els.set(L, e); e.onpointerdown = ev => startDrag(ev, L, e); }
-      seen.add(L); e.style.display = on ? "" : "none"; e.style.mixBlendMode = blendCss(L); if (on) drawMotion(L, e, t, H); e.classList.toggle("sel", sel === L); return;
+      if (!e) { e = document.createElement("div"); e.className = "it mo"; ov.appendChild(e); els.set(L, e); e.onpointerdown = ev => startDrag(ev, templateOwners.get(L) || L, e); }
+      const owner = templateOwners.get(L) || L;
+      seen.add(L); e.style.display = on ? "" : "none"; e.style.mixBlendMode = blendCss(L);
+      if (on) drawMotion(L, e, t, H);
+      e.classList.toggle("sel", sel === owner || MULTI.includes(owner)); return;
     }
     if (!e) {
       e = document.createElement("div"); e.className = "it" + (L.type == "broll" ? " bro" : ""); if (L.type == "screen") { e.classList.add("scr"); e.innerHTML = '<div class="rh" title="Drag to resize"></div>'; e.querySelector(".rh").onpointerdown = ev => startResize(ev, L, e); } else if (L.type != "broll" && L.type != "transition") e.innerHTML = "<img>"; (L.type == "broll" ? $("#bro") : ov).appendChild(e); els.set(L, e);
@@ -387,7 +420,7 @@ function drawOv() {
   for (const [L, e] of els) if (!seen.has(L)) { e.remove(); els.delete(L); }
   {
     const sw = stage.clientWidth, sh = stage.clientHeight; FXC.sort((a, b) => a.i - b.i); Object.assign(SCENE, composeFx(FXC));
-    P.layers.forEach(L => {
+    layers.forEach(L => {
       const e = els.get(L); if (!e || L.type == "broll") return;  // pictures from B-roll live inside the scene (the video layer), which takes every effect
       e.style.zIndex = 10 + 2 * ORD.get(L); if (L.type == "fx") return;
       const c = composeFx(FXC.filter(f => f.i > ORD.get(L)));  // effects above this layer move it together with the video
@@ -403,7 +436,7 @@ function drawOv() {
 }
 let FXC = [], ORD = new Map();
 // Stacking like Premiere: a higher row is on top. An effect acts on every layer under it, so each layer gets the transforms of the effects above it.
-function stackOrder() { return new Map(P.layers.map((L, i) => [L, i]).sort((a, b) => (a[0].row || 0) - (b[0].row || 0) || a[1] - b[1]).map(([L], i) => [L, i])); }
+function stackOrder(layers) { return new Map(layers.map((L, i) => [L, i]).sort((a, b) => (a[0].row || 0) - (b[0].row || 0) || a[1] - b[1]).map(([L], i) => [L, i])); }
 const composeFx = list => list.reduce((a, c) => ({s: a.s * c.s, dx: c.s * a.dx + c.dx, dy: c.s * a.dy + c.dy}), {s: 1, dx: 0, dy: 0});
 const keptOver = (a, b) => P.segs.reduce((n, [x, y]) => n + Math.max(0, Math.min(y, b) - Math.max(x, a)), 0);
 function drawFx(L, e, on, H, t) {
@@ -462,7 +495,14 @@ $("#rzh").onpointerdown = ev => {
 // Double-click a text or animation on the video to retype it in place: Enter saves, Shift+Enter is a new line, Esc cancels.
 stage.addEventListener("dblclick", ev => {
   const el = ev.target.closest && ev.target.closest(".it"); if (!el || $("#inl")) return;
-  const L = [...els].find(([, e]) => e === el)?.[0]; if (!sizable(L) && !(L && L.type == "motion" && isScene(L))) return; const sc = isScene(L), src = sc ? L.words || [L.text] : null;
+  const L = [...els].find(([, e]) => e === el)?.[0], group = templateOwners.get(L);
+  if (group) {
+    select(group);
+    const index = group.pieces.findIndex(p => templateViews.get(p) === L);
+    $("#sideDetail").querySelector(`[data-piece="${index}"]`)?.focus();
+    return;
+  }
+  if (!sizable(L) && !(L && L.type == "motion" && isScene(L))) return; const sc = isScene(L), src = sc ? L.words || [L.text] : null;
   ev.preventDefault(); select(L);
   const r = stage.getBoundingClientRect(), b = el.getBoundingClientRect(), ta = document.createElement("textarea"); ta.id = "inl"; ta.value = sc ? src.join("\n") : L.text || "";
   const px = Math.max(16, Math.min(40, (L.size || .06) * stage.clientHeight));
@@ -475,7 +515,7 @@ stage.addEventListener("dblclick", ev => {
 function startDrag(ev, obj, el, isSub) {
   ev.preventDefault(); select(isSub ? "subs" : obj); if (obj.type == "transition" && obj.w >= .999) return; if (obj.type == "broll") { obj.x ??= .5; obj.y ??= .5; } const r = stage.getBoundingClientRect(), x0 = obj.x, y0 = obj.y, px = ev.clientX, py = ev.clientY;
   el.setPointerCapture(ev.pointerId);
-  el.onpointermove = m => { obj.x = +Math.min(1, Math.max(0, x0 + (m.clientX - px) / r.width)).toFixed(4); obj.y = +Math.min(1, Math.max(0, y0 + (m.clientY - py) / r.height)).toFixed(4); if (isScene(obj)) { el.style.transform = `translate(${(obj.x - .5) * r.width}px,${(obj.y - .5) * r.height}px)`; return; } el.style.left = obj.x * 100 + "%"; el.style.top = obj.y * 100 + "%"; };
+  el.onpointermove = m => { obj.x = +Math.min(1, Math.max(0, x0 + (m.clientX - px) / r.width)).toFixed(4); obj.y = +Math.min(1, Math.max(0, y0 + (m.clientY - py) / r.height)).toFixed(4); if (obj.type === "template") { drawOv(); return; } if (isScene(obj)) { el.style.transform = `translate(${(obj.x - .5) * r.width}px,${(obj.y - .5) * r.height}px)`; return; } el.style.left = obj.x * 100 + "%"; el.style.top = obj.y * 100 + "%"; };
   el.onpointerup = () => { el.onpointermove = el.onpointerup = null; changed(false); renderSide(); };
 }
 
@@ -488,7 +528,7 @@ function startResize(ev, L, el) {
 }
 let WT = null;
 stage.addEventListener("wheel", ev => {
-  const L = sel; if (!L || typeof L != "object" || L.type == "sound" || L.type == "fx" || L.type == "transition" || isScene(L)) return;
+  const L = sel; if (!L || typeof L != "object" || L.type == "sound" || L.type == "fx" || L.type == "transition" || L.type == "template" || isScene(L)) return;
   ev.preventDefault(); const f = ev.deltaY < 0 ? 1.05 : 1 / 1.05;
   if (L.type == "screen") { L.w = +Math.min(4, Math.max(.02, L.w * f)).toFixed(3); L.h = +Math.min(4, Math.max(.02, L.h * f)).toFixed(3); } else if (isShape(L)) { L.sw = +Math.min(1.2, Math.max(.03, L.sw * f)).toFixed(4); L.sh = +Math.min(1.8, Math.max(.01, L.sh * f)).toFixed(4); } else if (L.type == "broll" || L.type == "image") L.w = +Math.min(10, Math.max(.05, (L.w || 1) * f)).toFixed(3); else L.size = +Math.min(.5, Math.max(.01, (L.size || .06) * f)).toFixed(4);
   drawOv(); clearTimeout(WT); WT = setTimeout(() => { changed(false); renderSide(); }, 300);
@@ -553,7 +593,7 @@ function renderTL() {
   const step = [.5, 1, 2, 5, 10, 15, 30, 60, 120, 300].find(s => s * k >= 70) || 600; let r = "";
   for (let s = 0; s <= duration; s += step) r += `<i style="left:${s * k}px">${fmt(s).replace(".0", "")}</i>`;
   $("#ruler").innerHTML = r;
-  const nm = {screen: "Screen", text: "Text", image: "Picture", broll: "B-roll", fx: "Effect", motion: "Motion", transition: "Transition", sound: "Sound"};
+  const nm = {template: "Template", screen: "Screen", text: "Text", image: "Picture", broll: "B-roll", fx: "Effect", motion: "Motion", transition: "Transition", sound: "Sound"};
   let videoLane, subtitleLane;
   {
     let offset = 0;
@@ -572,7 +612,7 @@ function renderTL() {
     const one = ls.length == 1 ? ls[0] : null, aud = one && (one.type == "broll" || one.type == "transition" || one.type == "sound" || (one.type == "motion" && one.sfx));
     const label = `<div>${types.length ? types.map(tp => nm[tp] + " " + cnt[tp]).join(" + ") : "(drop here)"}${aud ? ` <button class="mu ${one.mute ? "on" : ""}" data-mi="${idx[0]}" title="Mute this track">M</button>` : ""}${one ? ` <button class="mu ${one.off ? "on" : ""}" data-hi="${idx[0]}" title="Hide this layer (it stays in the project but is not shown or exported)">H</button>` : ""}</div>`;
     const lane = `<div class="lane ${DROPROW === r ? "drop" : ""}" data-row="${r}">` + idx.map(i => {
-      const L = P.layers[i], txt = isScene(L) ? "≡ " + ((L.words || [L.text]).join(" / ")) : L.type == "text" || L.type == "motion" ? L.text.split("\n")[0] : L.type == "fx" ? FXN[L.kind] || L.kind : L.type == "screen" ? L.name || "Screen" : L.path.split("\\").pop();
+      const L = P.layers[i], txt = L.type === "template" ? L.name : isScene(L) ? "≡ " + ((L.words || [L.text]).join(" / ")) : L.type == "text" || L.type == "motion" ? L.text.split("\n")[0] : L.type == "fx" ? FXN[L.kind] || L.kind : L.type == "screen" ? L.name || "Screen" : L.path.split("\\").pop();
       const start = timelineTime(L.t0), end = timelineTime(L.t1);
       if (!showGaps && end <= start) return "";
       return `<div class="bar ${L.type} ${isScene(L) ? "scene" : ""} ${L.off ? "off" : ""} ${sel === L || MULTI.includes(L) ? "sel" : ""}" data-i="${i}" style="left:${start * k}px;width:${Math.max(8, (end - start) * k)}px"><b class="l"></b>${isScene(L) ? (L.words || [L.text]).map((w, i) => `<span data-w="${i}" title="Click to edit word ${i + 1}">${esc(w)}</span>`).join(" / ") : esc(txt)}<b class="r"></b></div>`;
@@ -840,6 +880,7 @@ function renderSide() {  // the Motion browser gives way to whatever is open (a 
   if (det && !sd.querySelector(".backb")) sd.insertAdjacentHTML("afterbegin", '<button class="backb" onclick="select(null)">← My library</button>');
 }
 function renderSide0() {
+  $("#endHere").disabled = !selectedLayers().length;
   const s = $("#sideDetail"); renderMotionPanel();  // the Motion cards (right card, always there) are only rebuilt when they change
   $("#subBtn").classList.toggle("on", sel === "subs"); $("#colBtn").classList.toggle("on", sel === "color");
   const multi = MULTI.length > 1;
@@ -901,7 +942,7 @@ function renderSide0() {
     bind(s, c, false); $("#creset").onclick = () => { Object.assign(c, {bright: 0, contrast: 1, sat: 1, warm: 0}); changed(false); renderSide(); drawOv(); };
   } else if (sel && sel.type) {
     const L = sel, i = P.layers.indexOf(L); if (L.type == "broll") { L.x ??= .5; L.y ??= .5; }
-    s.innerHTML = `<h3>${{text: "Text", image: "PNG picture", screen: "Screen", broll: "B-roll", fx: "Effect", motion: "Motion text", transition: "Transition", sound: "Sound effect"}[L.type]}</h3>` + (L.type == "sound" ? `
+    s.innerHTML = `<h3>${{template: esc(L.name || "Template"), text: "Text", image: "PNG picture", screen: "Screen", broll: "B-roll", fx: "Effect", motion: "Motion text", transition: "Transition", sound: "Sound effect"}[L.type]}</h3>` + (L.type === "template" ? templateControls(L) : L.type == "sound" ? `
       <div class="note" style="word-break:break-all">${esc(L.path)}</div><button id="swap">Choose another sound…</button>
       ${ctl("Volume", "vol", L, "r", 'min="0" max="2" step=".05"')}
       <div class="note">It plays from <b>Starts at</b> for the length you set (cut at <b>Ends at</b>). It is mixed into the export; the preview does not play sound.</div>` : L.type == "fx" ? `
@@ -945,13 +986,14 @@ function renderSide0() {
       ${ctl("Width", "w", L, "r", 'min=".05" max="5" step=".01"')}`) + `
       <div class="row"><label>Starts at</label><input type="number" step=".1" min="0" data-k="t0" value="${L.t0}"></div>
       <div class="row"><label>Ends at</label><input type="number" step=".1" min="0" data-k="t1" value="${L.t1}"></div>
-      ${L.type == "fx" || L.type == "broll" || L.type == "sound" ? "" : ctl("Blend", "blend", L, "sel", BLENDS)}
+      ${L.type == "template" || L.type == "fx" || L.type == "broll" || L.type == "sound" ? "" : ctl("Blend", "blend", L, "sel", BLENDS)}
       ${L.type == "fx" || L.type == "sound" ? "" : `<div class="row"><label>Position</label><span class="note" style="margin:0">Drag it on the video</span></div>`}
       <button id="dup" style="margin-top:8px">⧉ Duplicate this layer</button> <button id="del" style="margin-top:8px;border-color:#7a1f24">Delete this layer</button>`;
     s.querySelector("h3").insertAdjacentHTML("afterend", `<div class="row"><button id="hidL" class="${L.off ? "mu on" : ""}">${L.off ? "Show this layer" : "Hide this layer"}</button> ${L.type == "broll" || L.type == "transition" || L.type == "sound" ? `<button id="muL" class="${L.mute ? "mu on" : ""}">${L.mute ? "Unmute" : "Mute"}</button>` : ""}</div>`);
     $("#hidL").onclick = () => { L.off = !L.off; changed(false); renderTL(); drawOv(); renderSide(); }; const mb = $("#muL"); if (mb) mb.onclick = () => { L.mute = !L.mute; changed(false); renderTL(); drawOv(); renderSide(); };
     if (L.type === "motion") s.querySelector("#dup").insertAdjacentHTML("beforebegin", shadowControls(L));
     bind(s, L, false);
+    if (L.type === "template") bindTemplateFields(s, L);
     s.querySelectorAll('input:is([data-k="t0"],[data-k="t1"],[data-k="sfx_at"],[data-k="sfx_len"],[data-k="in"])').forEach(el => el.oninput = () => { L[el.dataset.k] = Math.max(0, +el.value); if (L.t1 <= L.t0) L.t1 = L.t0 + .2; changed(false); renderTL(); drawOv(); });
     const sd = $("#saveDefText"); if (sd) sd.onclick = () => {
       const keys = L.type == "motion" ? MOKEYS : DEFKEYS, look = L.type == "motion" ? motionAppearance(L) : L, u = userDef();
@@ -1066,19 +1108,21 @@ function bindSceneColors(root, L, done) { root.querySelectorAll("[data-scc]").fo
 function sceneWords(L) { return `<h4>Words</h4><div class="note">Double-click the scene on the video to retype them.</div>` + sceneWordRows(L) + sceneLook(L) + '<div id="motionWordControls"></div>'; }
 function sceneHead(L) { const m = MOLIB.find(x => x.id == L.anim); return `<div class="note"><b>${esc(m.name)}</b></div><button id="moedit">Edit this scene\u2026</button>` + positionControls(L) + `<button id="scpos">Reset position</button>` + motionStyles(L); }
 // ---- stacks: several text layers selected together (Ctrl/Shift + click on their bars), saved with their placement and timing, added again in one click
+function selectedLayers() { return MULTI.length ? MULTI : sel?.type ? [sel] : []; }
 const stackable = L => L && (L.type == "text" || L.type == "motion");
 function toggleMulti(L) {
-  if (!stackable(L)) return toast("Only text and motion layers can go in a stack.");
-  if (!MULTI.length && stackable(sel) && sel !== L) MULTI = [sel];
+  if (!MULTI.length && sel?.type) MULTI = [sel];
   MULTI = MULTI.includes(L) ? MULTI.filter(x => x !== L) : [...MULTI, L];
   if (MULTI.length < 2) { const one = MULTI[0] || null; return select(one); }
   sel = null; selSeg = selGap = null; renderSide(); renderTL(); drawOv();
 }
 function renderMulti(s) {
-  s.innerHTML = `<h3>${MULTI.length} text layers selected</h3><div class="note">Ctrl-click bars to add or remove layers. Move each layer on the video first: the stack keeps where each one sits and when it starts.</div>
-    ${MULTI.map(L => `<div class="mli"><b>${esc(String(L.text).split("\n")[0])}</b><span class="note">${L.t0.toFixed(1)}-${L.t1.toFixed(1)} s</span></div>`).join("")}
-    <button id="stSave" class="on">Save as stack...</button> <button id="stClear">Clear</button>`;
+  const canStack = MULTI.length <= 12 && MULTI.every(stackable);
+  s.innerHTML = `<h3>${MULTI.length} layers selected</h3>
+    ${MULTI.map(L => `<div class="mli"><b>${esc(L.name || L.text?.split("\n")[0] || L.path?.split(/[\\/]/).pop() || L.kind || L.type)}</b><span class="note">${L.t0.toFixed(1)}–${L.t1.toFixed(1)} s</span></div>`).join("")}
+    ${canStack ? '<button id="stSave" class="on">Save as stack...</button>' : ""} <button id="stClear">Clear</button>`;
   $("#stClear").onclick = () => select(null);
+  if (!canStack) return;
   $("#stSave").onclick = async () => {
     const name = prompt("Name this stack", "")?.trim().slice(0, 60); if (!name) return;
     const ls = [...MULTI].sort((a, b) => a.t0 - b.t0), base = ls[0].t0;
@@ -1090,7 +1134,7 @@ function renderMulti(s) {
 async function saveStacks(items = STACKS) { STACKS = (await api("/api/ed/stacks", {items})).items; }
 let MOSAMPLE = "Your words", MOKEY = "", MOFOCUS = null;
 // ---------------------------------------------------------------- Creation: a screen of its own with a canvas. Pieces (text animations, motion graphics, scenes) are put on it, moved, timed and played,
-// then the whole creation goes to My library; clicking it there puts every piece on the timeline as its own layer at the red line.
+// My library places a snapshot of the creation on the editor timeline as a single template layer.
 let CROPEN = false, CRTAB = "text", CRPREV = [], PICKS = [], MLPREV = [], CRT = 0, CRRAF = 0, CRPICK = null, CRLOOP = true, CRRO = null;
 let CRDOC = crLoadDraft();  // the creation on the canvas: {len, bg, pieces: motion layers whose rt0 / rt1 are their start / end in seconds inside the creation}
 let CRBASE = JSON.stringify(crLoadDraft("creation-checkpoint")), CREDT = null, CRPENDING = false;
@@ -1158,9 +1202,10 @@ function crJump(dir) {  // ↑ / ↓: the previous / next place where a piece st
 function crSplit() {  // C: the picked piece becomes two at the playhead; the second half plays its entrance again, the first loses its exit
   const L = CRPICK; if (!L) return toast("Pick a piece first.");
   if (CRT <= L.rt0 + .05 || CRT >= L.rt1 - .05) return toast("Put the playhead inside the picked piece to split it.");
-  crRun(false); const cut = +(CRT - L.rt0).toFixed(2), B = structuredClone(L);
+  crRun(false); const cut = +(CRT - L.rt0).toFixed(2), B = structuredClone(L); B.pieceId = crypto.randomUUID();
   if (L.kf && L.kf.length) {  // both halves keep the path: each gets a ◆ at the cut with where it is there
     const at = {...crKfNow(L), e: "linear"};
+    if (isShape(L) && !isParticle(L)) at.geom = MOCORE.geometryAt(L,cut);
     L.kf = [...L.kf.filter(k => k.t < cut), {t: cut, ...at}];
     B.kf = [{t: 0, ...at}, ...B.kf.filter(k => k.t > cut).map(k => ({...k, t: +(k.t - cut).toFixed(2)}))];
   }
@@ -1269,6 +1314,11 @@ function renderCreation() {
 // ---- the pieces
 function crPut(pieces) {
   if (!pieces.length) return;
+  const ids = new Map(pieces.filter(p=>p.pieceId).map(p=>[p.pieceId,crypto.randomUUID()]));
+  for (const p of pieces) {
+    if (p.pieceId) p.pieceId = ids.get(p.pieceId);
+    if (p.stickTo) p.stickTo = ids.get(p.stickTo);
+  }
   const first = Math.min(...pieces.map(p => p.rt0));
   const end = CRT + (Math.max(...pieces.map(p => p.rt1)) - first);
   if (end > 60 + 1e-6) return toast("Move the playhead earlier to fit this motion within 60 seconds.");
@@ -1309,7 +1359,9 @@ function editStack(st) {
   CREDT = {stack: st.id, draft: CREDT ? CREDT.draft ?? CREDT.saved : JSON.stringify(CRDOC), saved: JSON.stringify(doc)};
   crRun(false); CRT = 0; crRestoreDoc(CREDT.saved); CRPICK = CRDOC.pieces[0]; renderCreation();
 }
-function crRemove(L) { CRDOC.pieces = CRDOC.pieces.filter(p => p !== L); if (CRPICK === L) CRPICK = null; crSaveDraft(); crDraw(); renderCrInsp(); }
+function crRemove(L) {
+  if (L.pieceId) CRDOC.pieces.filter(p => p.stickTo === L.pieceId).forEach(p => changeParent(p,null));
+  CRDOC.pieces = CRDOC.pieces.filter(p => p !== L); if (CRPICK === L) CRPICK = null; crSaveDraft(); crDraw(); renderCrInsp(); }
 function crPick(L) { if (CRPICK === L) return; CRPICK = L; renderCrInsp(); crDraw(); }
 // ---- the canvas
 function renderCrStage() {
@@ -1355,7 +1407,7 @@ function crDraw() {
     let e = CREL.get(L); if (!e || e.parentNode !== cv) { e = document.createElement("div"); e.className = "it mo"; cv.insertBefore(e, $("#crRzh")); CREL.set(L, e); }
     e.onpointerdown = ev => crDrag(ev, L, e); seen.add(e);
     const on = CRT >= L.rt0 && CRT <= L.rt1; e.style.display = on ? "" : "none"; e.style.zIndex = 10 + i; e.classList.toggle("sel", CRPICK === L);
-    if (on) drawMotion(L, e, CRT, H, {W, kt: CRT - L.rt0, tot: L.rt1 - L.rt0, sel: CRPICK === L});
+    if (on) drawMotion(L, e, CRT, H, {W, kt: CRT - L.rt0, tot: L.rt1 - L.rt0, sel: CRPICK === L, pieces:CRDOC.pieces});
   });
   cv.querySelectorAll(".it").forEach(e => { if (!seen.has(e)) e.remove(); });
   crPlaceRzh(); crKeyframeGuides(); crSyncBar();
@@ -1388,7 +1440,14 @@ function crDrag(ev, L, e) {
   // with keyframes, dragging changes the ◆ at the playhead (making one there if needed); without, it moves the piece itself
   const r = $("#crCanvas").getBoundingClientRect(), k = !isScene(L) && L.kf && L.kf.length ? (crRun(false), crKfEnsure(L)) : null, o = k || L, xk = k ? "dx" : "x", yk = k ? "dy" : "y";
   const x0 = o[xk] ?? (k ? 0 : .5), y0 = o[yk] ?? (k ? 0 : .5), px = ev.clientX, py = ev.clientY, lo = k ? -2 : -.5, hi = k ? 2 : 1.5; e.setPointerCapture(ev.pointerId);
-  e.onpointermove = m => { o[xk] = +Math.min(hi, Math.max(lo, x0 + (m.clientX - px) / r.width)).toFixed(4); o[yk] = +Math.min(hi, Math.max(lo, y0 + (m.clientY - py) / r.height)).toFixed(4); crDraw(); };
+  const inverse = STICK.incoming(L,STICK.chain(L,CRDOC.pieces),CRT-L.rt0,r.width,r.height,
+    id=>MOLIB.find(m=>m.id===id),loadMotionFonts).inverse();
+  e.onpointermove = m => {
+    if (!Number.isFinite(inverse.a)) return;
+    const delta=inverse.transformPoint({x:(m.clientX-px)/r.width,y:(m.clientY-py)/r.height,w:0});
+    o[xk]=+Math.min(hi,Math.max(lo,x0+delta.x)).toFixed(4);
+    o[yk]=+Math.min(hi,Math.max(lo,y0+delta.y)).toFixed(4); crDraw();
+  };
   e.onpointerup = () => { e.onpointermove = e.onpointerup = null; crSaveDraft(); renderCrInsp(); };
 }
 function crPlaceRzh() {
@@ -1495,7 +1554,7 @@ function renderCrInsp() {
       ${!sc ? crKfPanel(L) : ""}
       ${sc ? "" : `<h4>Exit</h4>` + exitCtl(L)}
       <h4>Place</h4>${positionControls(L)}`;
-  el.innerHTML = pcs + look + shadowControls(L) + motion + (sh ? "" : "<div data-motion-words></div>") + `<div class="btns" style="margin-top:12px"><button id="crFront">To front</button><button id="crToBack">To back</button><button id="crDup">Duplicate</button><button id="crDel" style="border-color:#7a1f24">Remove</button></div>
+  el.innerHTML = pcs + parentSelector(L) + look + shadowControls(L) + motion + (sh ? "" : "<div data-motion-words></div>") + `<div class="btns" style="margin-top:12px"><button id="crFront">To front</button><button id="crToBack">To back</button><button id="crDup">Duplicate</button><button id="crDel" style="border-color:#7a1f24">Remove</button></div>
     ${sc ? "" : `<div class="btns"><button id="crDefSet" title="New ${pf ? "pieces of this particle effect" : sh ? "shapes" : "text animations"} start with this look${pf || sh ? "" : " (presets with a design of their own keep theirs)"}">Make default</button>${CRDEF[crDefKey(L)] ? `<button id="crDefClr" title="New ones start with the built-in look again">Reset default</button>` : ""}</div>`}`;
   crBindInsp(el, L);
 }
@@ -1603,10 +1662,44 @@ function renderCrLayers() {
   crSyncBar();
 }
 function crKfGo(L, i) { crRun(false); CRT = Math.min(CRDOC.len, L.rt0 + L.kf[i].t); crDraw(); renderCrInsp(); }
+function parentSelector(L) {
+  const options = CRDOC.pieces.map((p,i) => {
+    if (p === L || STICK.chain(p,CRDOC.pieces).some(link => link.parent === L)) return "";
+    const selected = p.pieceId && p.pieceId === L.stickTo ? "selected" : "";
+    return `<option value="${i}" ${selected}>Layer ${i+1} · ${esc(crName(p))}</option>`;
+  }).join("");
+  return `<div class="row"><label for="crParent">Stick to</label><select id="crParent"><option value="">None</option>${options}</select></div>`;
+}
+function changeParent(child,parent) {
+  const cv = $("#crCanvas"), W=cv.clientWidth,H=cv.clientHeight;
+  if (!W || !H) return;
+  const def = id => MOLIB.find(m => m.id===id);
+  const incoming = p => STICK.incoming(p,STICK.chain(p,CRDOC.pieces),CRT-p.rt0,W,H,def,loadMotionFonts);
+  const before = incoming(child);
+  if (!parent) {
+    delete child.stickTo; delete child.stickBind;
+    child.stickBase = STICK.array(before); return;
+  }
+  if (parent===child || STICK.chain(parent,CRDOC.pieces).some(link=>link.parent===child)) return;
+  const duration=parent.rt1-parent.rt0, world=incoming(parent);
+  const frameAt = t => world.multiply(STICK.frame(parent,t,duration,W,H,def(parent.anim),loadMotionFonts));
+  let inverse = frameAt(CRT-parent.rt0).inverse();
+  // A pop entrance can be exactly zero-sized on its first frame. Bind against its visible pose.
+  if (!Number.isFinite(inverse.a)) inverse = frameAt(duration/2).inverse();
+  if (!Number.isFinite(inverse.a)) return toast("Move the playhead to where the parent has a visible size.");
+  parent.pieceId ||= crypto.randomUUID(); child.pieceId ||= crypto.randomUUID();
+  child.stickTo = parent.pieceId; child.stickBind = STICK.array(inverse.multiply(before));
+  delete child.stickBase;
+}
 function crBindInsp(el, L) {
   renderCrLayers();
   if (!L) return;
   const done = re => { crSaveDraft(); crDraw(); if (re) renderCrInsp(); else renderCrLayers(); };
+  $("#crParent").onchange = ev => {
+    crRun(false);
+    changeParent(L,ev.target.value === "" ? null : CRDOC.pieces[+ev.target.value]);
+    done(true);
+  };
   bindFontImport(el);
   const words = el.querySelector("[data-motion-words]");
   const updateWords = () => renderMotionWords(L, words, () => done(false));
@@ -1643,7 +1736,7 @@ function crBindInsp(el, L) {
   const ps = CRDOC.pieces, move = to => { CRDOC.pieces = ps.filter(p => p !== L); to ? CRDOC.pieces.push(L) : CRDOC.pieces.unshift(L); done(true); };
   const ds = $("#crDefSet"), dc = $("#crDefClr"); if (ds) ds.onclick = () => { crSetDefault(L, true); renderCrInsp(); }; if (dc) dc.onclick = () => { crSetDefault(L, false); renderCrInsp(); };
   $("#crFront").onclick = () => move(true); $("#crToBack").onclick = () => move(false);
-  $("#crDup").onclick = () => { const c = structuredClone(L); c.x = Math.min(1.5, (c.x ?? .5) + .04); c.y = Math.min(1.5, (c.y ?? .5) + .04); CRDOC.pieces.push(c); CRPICK = c; done(true); };
+  $("#crDup").onclick = () => { const c = structuredClone(L); c.pieceId = crypto.randomUUID(); c.x = Math.min(1.5, (c.x ?? .5) + .04); c.y = Math.min(1.5, (c.y ?? .5) + .04); CRDOC.pieces.push(c); CRPICK = c; done(true); };
   $("#crDel").onclick = () => crRemove(L);
 }
 const templateCategories = () => [...new Set(PICKS.map(item => item.category).filter(Boolean))].sort((a, b) => a.localeCompare(b));
@@ -1768,7 +1861,7 @@ async function savePicks(items, requiredId) {
 function crMini(host, doc, W, H) {
   host.innerHTML = ""; const fr = document.createElement("div"); fr.style.cssText = `position:relative;flex:none;width:${W}px;height:${H}px;overflow:hidden;background:${CRBG[doc.bg] || "#000"}`; host.appendChild(fr);
   const els = new Map(doc.pieces.map(p => { const e = document.createElement("div"); e.className = "it mo"; e.style.cssText = "position:absolute;transform:translate(-50%,-50%);pointer-events:none"; fr.appendChild(e); return [p, e]; }));
-  const draw = t => doc.pieces.forEach((p, i) => { const e = els.get(p), on = t >= p.rt0 && t <= p.rt1; e.style.display = on ? "" : "none"; e.style.zIndex = i; if (on) drawMotion(p, e, t, H, {W, kt: t - p.rt0, tot: p.rt1 - p.rt0, sel: false}); });
+  const draw = t => doc.pieces.forEach((p, i) => { const e = els.get(p), on = t >= p.rt0 && t <= p.rt1; e.style.display = on ? "" : "none"; e.style.zIndex = i; if (on) drawMotion(p, e, t, H, {W, kt: t - p.rt0, tot: p.rt1 - p.rt0, sel: false, pieces:doc.pieces}); });
   const hero = Math.max(0, Math.min(doc.len - .01, Math.max(...doc.pieces.map(p => p.rt0 + (p.d || 1) + .15)), ...doc.pieces.filter(p => p.out).map(p => p.rt1 - MOCORE.outLen(p) - .02)));
   let raf = 0; draw(hero);
   return {play() { cancelAnimationFrame(raf); const t0 = performance.now(); const step = now => { const t = (now - t0) / 1000 % (doc.len + .6); draw(Math.min(t, doc.len)); raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); },
@@ -1818,18 +1911,50 @@ async function updateLibrary(update) {
   finally { CRPENDING = false; }
 }
 function addPick(pk) {
-  const base = timelineTime(vid.currentTime || 0), end = timelineDuration();
-  const first = Math.min(...pk.doc.pieces.map(p => p.rt0));
-  const made = [];
-  for (const piece of pk.doc.pieces) {
-    const {rt0, rt1, ...layer} = structuredClone(piece);
-    const start = base + (rt0 - first), stop = Math.min(end, base + (rt1 - first));
-    if (stop <= start) continue;
-    made.push({...layer, t0: sourceTime(start), t1: sourceTime(stop, true)});
+  const pieces = structuredClone(pk.doc.pieces);
+  if (!pieces.length) return;
+  const first = Math.min(...pieces.map(p => p.rt0));
+  for (const p of pieces) {
+    p.rt0 -= first; p.rt1 -= first;
+    if (isScene(p) && !p.words) p.words = SCENE_CORE.words(MOLIB.find(m => m.id === p.anim).code);
   }
-  if (!made.length) return toast("Move the red line earlier: it does not fit before the end.");
-  P.layers.push(...made); changed(false);
-  if (made.length == 1) select(made[0]); else { MULTI = made; sel = null; renderSide(); renderTL(); drawOv(); }
+  const length = Math.max(...pieces.map(p => p.rt1));
+  const t0 = vid.currentTime || 0, available = keptOver(t0, DUR());
+  if (available <= 0 || length <= 0) return toast("Move the playhead earlier to fit the template.");
+  const t1 = toSrc(keptOver(0, t0) + Math.min(available, length), true);
+  const layer = {type: "template", name: pk.name, templateId: pk.id, pieces, length, t0, t1, x: .5, y: .5};
+  P.layers.push(layer); changed(false); select(layer);
+}
+function templateControls(group) {
+  let nText = 0, nGraphic = 0;
+  const fields = group.pieces.map((p, i) => {
+    const area = (text, slot) => `<label class="row">Text ${++nText}<textarea data-piece="${i}" ${slot == null ? "" : `data-slot="${slot}"`}>${esc(text ?? "")}</textarea></label>`;
+    const color = (label, value, key) => `<label class="row">${label}<input type="color" data-piece="${i}" data-paint="${key}" value="${esc(value)}"></label>`;
+    if (p.shape) {
+      const label = "Graphic " + ++nGraphic;
+      return color(label + " fill", p.fill || "#ff2d55", "fill") +
+        (p.grad ? color(label + " gradient", p.color2 || "#ffd400", "color2") : "") +
+        (p.bd ? color(label + " outline", p.bdc || "#ffffff", "bdc") : "");
+    }
+    if (Array.isArray(p.words)) {
+      const colors = sceneColors(p);
+      return p.words.map(area).join("") + colors.map((c, j) => color("Scene color " + (j+1), c, j)).join("");
+    }
+    return area(p.text);
+  }).join("");
+  return fields + numberControl("X position", "data-k", "x", group.x, -50, 150, .5, "scrub", 100) +
+    numberControl("Y position", "data-k", "y", group.y, -50, 150, .5, "scrub", 100);
+}
+function bindTemplateFields(root, group) {
+  root.querySelectorAll("[data-piece]").forEach(input => input.oninput = () => {
+    const p = group.pieces[+input.dataset.piece], {slot, paint} = input.dataset;
+    if (paint != null) {
+      if (/^\d+$/.test(paint)) { p.colors = sceneColors(p).slice(); p.colors[+paint] = input.value; }
+      else p[paint] = input.value;
+    } else if (slot != null) { p.words[+slot] = input.value; p.text = p.words.join(" "); }
+    else p.text = input.value;
+    changed(false); drawOv();
+  });
 }
 $("#createBtn").onclick = () => CROPEN ? closeCreation() : openCreation();
 // While Creation is open its keys never reach the editor (the editor's handler steps aside too). They use the same bindings as the main timeline,
@@ -1974,8 +2099,15 @@ function bindMotion(s, L) {
   };
 }
 function drawMotion(L, e, t, H, cx) {
-  cx = cx || {W: stage.clientWidth, kt: keptOver(L.t0, t), tot: keptOver(L.t0, L.t1), sel: sel === L};
-  drawTemplateMotion(L, e, t, H, cx, MOLIB.find(x => x.id === L.anim), loadMotionFonts, toast);
+  cx = cx || {W: stage.clientWidth, kt: keptOver(L.t0, t), tot: keptOver(L.t0, L.t1), sel: sel === (templateOwners.get(L) || L)};
+  const definition = id => MOLIB.find(x => x.id === id);
+  if (e._stuck) { e.style.transform = "translate(-50%,-50%)"; e._stuck=false; }
+  drawTemplateMotion(L, e, t, H, cx, definition(L.anim), loadMotionFonts, toast);
+  if (L.stickTo || L.stickBase) {
+    const chain = L.stickChain || STICK.chain(L,cx.pieces || []);
+    const matrix = STICK.incoming(L,chain,cx.kt,cx.W,H,definition,loadMotionFonts);
+    STICK.apply(L,e,matrix,cx.W,H,isScene(L));
+  }
 }
 let TPLPATH = {};
 const templatePath = path => path ? `<small class="tplpath">${esc(path)}</small>` : "";
@@ -2184,13 +2316,28 @@ async function addSound(from) {
 // ------------------------------------------------------------ cutting (the video is kept as pieces; cut-out parts are skipped)
 function edited() { P.segs.sort((a, b) => a[0] - b[0]); selGap = null; commit(); changed(true); renderTL(); renderSide(); drawOv(); }
 function pieceAt(t) { return P.segs.findIndex(([s, e]) => t >= s && t <= e); }
+$("#endHere").onclick = endHere;
+function endHere() {
+  const layers = selectedLayers();
+  if (!layers.length) return toast("Select a timeline layer first.");
+  const t = Math.min(DUR(), vid.currentTime || 0);
+  const eligible = layers.filter(L => L.t0 < t);
+  if (!eligible.length) return toast("Move the playhead past the start of a selected layer.");
+  if (eligible.some(L => L.t1 !== t)) {
+    commit();
+    for (const L of eligible) L.t1 = t;
+    commit(); changed(false); renderAll();
+  }
+  const skipped = layers.length - eligible.length;
+  if (skipped) toast(`${skipped} selected layer(s) start at or after the playhead and were skipped.`);
+}
 $("#cutBtn").onclick = cutHere;
 function cutHere() {
   const t = +(vid.currentTime || 0).toFixed(3), i = P.segs.findIndex(([s, e]) => t > s + .1 && t < e - .1);
   if (i < 0) return toast("Move the red line into the middle of a video piece first.");
   const [s, e] = P.segs[i]; P.segs.splice(i, 1, [s, t], [t, e]); selSeg = i + 1; sel = "video"; edited();
 }
-$("#delSeg").onclick = delPiece;
+$("#delSeg").onclick = delSel;
 function delPiece() {
   const i = selSeg != null ? selSeg : pieceAt(vid.currentTime || 0);
   if (i < 0 || !P.segs[i]) return toast("Click a video piece first, or put the red line on it.");
@@ -2222,8 +2369,13 @@ async function pieceLayer(removeBg) {
   if (removeBg) return bgLayer(P.source, s, e, s, e, 1);
   const L = {type: "broll", path: P.source, in: s, track: 1, w: 1, mute: true, t0: s, t1: e}; P.layers.push(L); await flush(); select(L); toast("Copied on top. The original is still underneath.");
 }
-async function dupLayer(L) { const c = JSON.parse(JSON.stringify(L)); P.layers.splice(P.layers.indexOf(L) + 1, 0, c); if (c.type == "broll") c.track = (L.track || 1) + 1; await flush(); select(c); }
-function delSel() { if (sel && sel.type) delLayer(sel); else delPiece(); }
+async function dupLayer(L) { const c = JSON.parse(JSON.stringify(L)); P.layers.splice(P.layers.indexOf(L) + 1, 0, c); if (c.type == "broll") c.track = (L.track || 1) + 1; select(c); await flush(); }
+function delSel() {
+  if (MULTI.length) {
+    commit(); P.layers = P.layers.filter(L => !MULTI.includes(L)); commit(); changed(false); select(null);
+  } else if (sel?.type) delLayer(sel);
+  else delPiece();
+}
 // Uncut = glue two pieces back together at the cut nearest the red line
 $("#uncutBtn").onclick = joinCut;
 function joinCut() {
@@ -2298,10 +2450,17 @@ vid.onplay = () => { $("#play").textContent = "❚❚ Pause"; loop(); }; vid.onp
 function loop() { skipGap(); drawOv(); movePH(); if (!vid.paused) requestAnimationFrame(loop); }
 vid.onseeked = vid.onloadeddata = () => { drawOv(); movePH(); }; vid.ontimeupdate = () => { if (vid.paused) { drawOv(); movePH(); } };
 // ------------------------------------------------------------ keyboard shortcuts (each one can be changed with the Keys button)
-const ACTIONS = [["play", "Play / pause"], ["cut", "Cut at the red line"], ["del", "Delete (the piece, or the selected layer)"], ["uncut", "Uncut: glue two pieces at the nearest cut"], ["undel", "Undelete: bring back a deleted part"], ["undo", "Undo"], ["redo", "Redo"], ["prevCut", "Red line to the cut before"], ["nextCut", "Red line to the cut after"], ["zin", "Zoom in (around the red line)"], ["zout", "Zoom out (around the red line)"], ["frameBack", "Step back one frame"], ["frameFwd", "Step forward one frame"]];
-const KEYDEF = {play: ["Space"], cut: ["C"], del: ["D", "Delete"], uncut: ["J"], undel: ["U"], undo: ["Ctrl+Z"], redo: ["Ctrl+Y", "Ctrl+Shift+Z"], prevCut: ["ArrowUp"], nextCut: ["ArrowDown"], zin: ["+", "="], zout: ["-"], frameBack: ["ArrowLeft"], frameFwd: ["ArrowRight"]};
-let KEYS = (() => { try { return {...JSON.parse(JSON.stringify(KEYDEF)), ...JSON.parse(localStorage.getItem("edit-keys") || "{}")}; } catch (e) { return JSON.parse(JSON.stringify(KEYDEF)); } })();
-const RUN = {play: () => $("#play").click(), cut: () => cutHere(), del: () => delSel(), uncut: () => joinCut(), undel: () => undelete(), undo: () => undo(), redo: () => redo(), prevCut: () => gotoCut(-1), nextCut: () => gotoCut(1), zin: () => zoomBy(1.25), zout: () => zoomBy(.8), frameBack: () => stepFrame(-1), frameFwd: () => stepFrame(1)};
+const ACTIONS = [["play", "Play / pause"], ["cut", "Cut at the red line"], ["endHere", "End selected layers at the playhead"], ["del", "Delete (the piece, or the selected layer)"], ["uncut", "Uncut: glue two pieces at the nearest cut"], ["undel", "Undelete: bring back a deleted part"], ["undo", "Undo"], ["redo", "Redo"], ["prevCut", "Red line to the cut before"], ["nextCut", "Red line to the cut after"], ["zin", "Zoom in (around the red line)"], ["zout", "Zoom out (around the red line)"], ["frameBack", "Step back one frame"], ["frameFwd", "Step forward one frame"]];
+const KEYDEF = {play: ["Space"], cut: ["C"], endHere: ["X"], del: ["D", "Delete"], uncut: ["J"], undel: ["U"], undo: ["Ctrl+Z"], redo: ["Ctrl+Y", "Ctrl+Shift+Z"], prevCut: ["ArrowUp"], nextCut: ["ArrowDown"], zin: ["+", "="], zout: ["-"], frameBack: ["ArrowLeft"], frameFwd: ["ArrowRight"]};
+let KEYS = (() => {
+  const defaults = structuredClone(KEYDEF);
+  try {
+    const saved = JSON.parse(localStorage.getItem("edit-keys") || "{}");
+    if (!("endHere" in saved) && Object.values(saved).some(keys => Array.isArray(keys) && keys.includes("X"))) defaults.endHere = [];
+    return {...defaults, ...saved};
+  } catch (e) { return defaults; }
+})();
+const RUN = {play: () => $("#play").click(), cut: () => cutHere(), endHere, del: () => delSel(), uncut: () => joinCut(), undel: () => undelete(), undo: () => undo(), redo: () => redo(), prevCut: () => gotoCut(-1), nextCut: () => gotoCut(1), zin: () => zoomBy(1.25), zout: () => zoomBy(.8), frameBack: () => stepFrame(-1), frameFwd: () => stepFrame(1)};
 function stepFrame(n) {
   vid.pause(); const f = 1 / (P.fps || 30);
   const current = vid.currentTime || 0;
@@ -2318,7 +2477,7 @@ const pretty = c => (c || "").replace("ArrowUp", "↑").replace("ArrowDown", "�
 const kn = a => (KEYS[a] || []).filter(Boolean).map(pretty).join(" / ");
 function updateHints() {
   $("#hint").textContent = `${kn("play")} play · ${kn("frameBack")} / ${kn("frameFwd")} frame · wheel = move · Ctrl + wheel = zoom`;
-  const t = {cutBtn: ["Cut the video in two at the red line", "cut"], delSeg: ["Delete the clicked piece (or the one under the red line)", "del"], uncutBtn: ["Glue two pieces together at the cut nearest the red line", "uncut"], undelBtn: ["Bring back a deleted (striped) part", "undel"], undoBtn: ["Undo", "undo"], redoBtn: ["Redo", "redo"], prevCutBtn: ["Move the red line to the cut before it", "prevCut"], nextCutBtn: ["Move the red line to the cut after it", "nextCut"], zin: ["Zoom in around the red line", "zin"], zout: ["Zoom out around the red line", "zout"]};
+  const t = {endHere: ["End selected layers at the playhead", "endHere"], cutBtn: ["Cut the video in two at the red line", "cut"], delSeg: ["Delete the clicked piece (or the one under the red line)", "del"], uncutBtn: ["Glue two pieces together at the cut nearest the red line", "uncut"], undelBtn: ["Bring back a deleted (striped) part", "undel"], undoBtn: ["Undo", "undo"], redoBtn: ["Redo", "redo"], prevCutBtn: ["Move the red line to the cut before it", "prevCut"], nextCutBtn: ["Move the red line to the cut after it", "nextCut"], zin: ["Zoom in around the red line", "zin"], zout: ["Zoom out around the red line", "zout"]};
   for (const id in t) { const b = $("#" + id); if (b) b.title = t[id][0] + (kn(t[id][1]) ? ` (${kn(t[id][1])})` : ""); }
 }
 addEventListener("keydown", e => {

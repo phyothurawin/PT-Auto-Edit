@@ -31,3 +31,72 @@ function seekMotion(e, L, time, total) {
   if (e._out) e._out.time(Math.max(0, time - (total - MOCORE.outLen(L))));
   if (e._kf) e._kf.time(time);
 }
+
+// Measure a parent's animated local axes in normalized canvas coordinates. Using the rendered
+// box captures authored presets, pivot/keyframe transforms and changing shape dimensions.
+const STICK = {
+  probes: new WeakMap(),
+  chain(child, pieces, endFor = p => p.rt1) {
+    if (!child.stickTo) return [];
+    const byId = new Map(pieces.filter(p => p.pieceId).map(p => [p.pieceId,p]));
+    const seen = new Set([child]), chain = [];
+    let node = child;
+    while (node.stickTo) {
+      const parent = byId.get(node.stickTo);
+      if (!parent || seen.has(parent)) break;
+      chain.push({parent, offset: child.rt0 - parent.rt0, duration: Math.max(0,endFor(parent)-parent.rt0), bind: node.stickBind});
+      seen.add(parent); node = parent;
+    }
+    return chain;
+  },
+  array(m) { return [m.a,m.b,m.c,m.d,m.e,m.f]; },
+  frame(parent, t, duration, W, H, definition, fonts) {
+    let probe = this.probes.get(parent);
+    if (!probe) {
+      probe = document.createElement("div");
+      Object.assign(probe.style,{position:"absolute",transform:"translate(-50%,-50%)"});
+      this.probes.set(parent,probe);
+    }
+    if (!this.stage) {
+      this.stage = document.createElement("div");
+      this.stage.style.cssText = "position:fixed;left:-10000px;top:0;visibility:hidden;pointer-events:none;overflow:hidden";
+      document.body.appendChild(this.stage);
+    }
+    Object.assign(this.stage.style,{width:W+"px",height:H+"px"});
+    this.stage.appendChild(probe);
+    try {
+      const kt = Math.max(0,Math.min(duration,t));
+      drawTemplateMotion(parent,probe,kt,H,{W,kt,tot:duration,sel:false},definition,fonts,() => {});
+      const box = definition?.kind === "scene" ? probe : probe._motionBox;
+      if (!box._stickAxes) {
+        if (getComputedStyle(box).position === "static") box.style.position = "relative";
+        box._stickAxes = [[0,0],[100,0],[0,100]].map(([x,y]) => {
+          const point = document.createElement("i");
+          point.style.cssText = `position:absolute;left:${x}%;top:${y}%;width:0;height:0;pointer-events:none`;
+          box.appendChild(point); return point;
+        });
+      }
+      // Scene redraws can replace the SVG and its siblings.
+      for (const point of box._stickAxes) if (point.parentNode !== box) box.appendChild(point);
+      const [o,x,y] = box._stickAxes.map(el => el.getBoundingClientRect()), stage = this.stage.getBoundingClientRect();
+      return new DOMMatrix([(x.left-o.left)/W,(x.top-o.top)/H,(y.left-o.left)/W,(y.top-o.top)/H,
+        (o.left-stage.left)/W,(o.top-stage.top)/H]);
+    } finally { probe.remove(); }
+  },
+  incoming(child, chain, t, W, H, definition, fonts) {
+    const root = chain.length ? chain[chain.length-1].parent : child;
+    let m = new DOMMatrix(root.stickBase);
+    for (let i=chain.length-1;i>=0;i--) {
+      const {parent,offset,duration,bind} = chain[i];
+      m = m.multiply(this.frame(parent,t+offset,duration,W,H,definition(parent.anim),fonts)).multiply(new DOMMatrix(bind));
+    }
+    return m;
+  },
+  apply(child, el, m, W, H, isScene) {
+    const dx=child.stickShift?.[0] || 0, dy=child.stickShift?.[1] || 0;
+    const center = m.transformPoint({x:(child.x ?? .5)-dx,y:(child.y ?? .5)-dy});
+    Object.assign(el.style,{left:(center.x+dx)*W+"px",top:(center.y+dy)*H+"px",transformOrigin:"50% 50%",
+      transform:`translate(-50%,-50%) matrix(${m.a},${m.b*H/W},${m.c*W/H},${m.d},0,0)` + (isScene ? ` rotate(${child.rot || 0}deg)` : "")});
+    el._stuck = true;
+  }
+};

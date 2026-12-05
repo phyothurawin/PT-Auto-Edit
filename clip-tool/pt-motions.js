@@ -66,9 +66,14 @@ function paintMotions() {
       active.add(L);
       let e = motionNodes.get(L);
       if (!e) { e = document.createElement("div"); e.className = "pt-layer"; motionNodes.set(L,e); overlay.appendChild(e); }
-      const def = (item === draft?.item ? draft.defs : D.motion_defs)?.[L.anim];
+      const definitions = item === draft?.item ? draft.defs : D.motion_defs;
+      const def = definitions?.[L.anim];
       if (def?.sceneFonts && e._sceneFonts !== def.sceneFonts) { clipMotionFonts(def.sceneFonts); e._sceneFonts = def.sceneFonts; }
       drawTemplateMotion(L,e,t,H,{W,kt:t-L.t0,tot:L.t1-L.t0,sel:false},def,clipMotionFonts,say);
+      if (L.stickChain?.length || L.stickBase) {
+        const matrix = STICK.incoming(L,L.stickChain || [],t-L.t0,W,H,id=>definitions?.[id],clipMotionFonts);
+        STICK.apply(L,e,matrix,W,H,def?.kind==="scene");
+      }
       // DOM order must keep the template's stacking order even after scrubbing backwards.
       e.style.mixBlendMode = ({add:"plus-lighter",screen:"screen",lighten:"lighten",multiply:"multiply",darken:"darken"})[L.blend] || "normal";
       e.style.zIndex = String(items.indexOf(item)*100 + item.layers.indexOf(L));

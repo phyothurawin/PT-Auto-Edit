@@ -4,6 +4,7 @@ Times in layers and subtitles are SOURCE seconds; `segs` maps them to the export
 import base64, hashlib, io, json, math, os, re, subprocess, sys, tempfile, threading, time, urllib.parse
 from pathlib import Path
 import clip
+from motion_links import parent_chain
 
 HERE = Path(__file__).parent
 APPDATA = clip.APPDATA
@@ -527,7 +528,7 @@ def windows(t0, t1, segs):
     out, off = [], 0.0
     for s, e in segs:
         a, b = max(t0, s), min(t1, e)
-        if b > a: out.append((round(a - s + off, 3), round(b - s + off, 3)))
+        if b > a: out.append((round(a - s + off, 6), round(b - s + off, 6)))
         off += e - s
     return out
 
@@ -608,14 +609,14 @@ TEXT_KEYS = SHADOW_KEYS + ("text", "font", "size", "color", "stroke", "scolor", 
 def motion_clips(p, report=None, *, cache=None, library=None):
     """Transparent PNG frames for every motion layer. Returns {id(layer): (folder, meta)}. A layer is rendered once and reused until its look or animation changes (position is not part of it)."""
     W, H, fps = p["width"], p["height"], round(p.get("fps") or 30); lib = {m["id"]: m for m in (motion_lib() if library is None else library)}
-    vend = HERE / "vendor"; stamp = [(vend / f).stat().st_mtime for f in ("gsap.min.js", "ffx-presets.js", "motion-core.js", "scene-core.js", "CustomEase.min.js", "ui-kit.js")] + [(HERE / "render_motion.js").stat().st_mtime]
+    vend = HERE / "vendor"; stamp = [(vend / f).stat().st_mtime for f in ("gsap.min.js", "ffx-presets.js", "motion-core.js", "motion-player.js", "scene-core.js", "CustomEase.min.js", "ui-kit.js")] + [(HERE / "render_motion.js").stat().st_mtime]
     cache = CACHE if cache is None else cache
     found, todo = {}, []
     for L in p["layers"]:
         if L["type"] != "motion" or L.get("off"): continue
         m = lib.get(L.get("anim"))
         if m is None:
-            if not L.get("kf") and not L.get("autoWidth") and not L.get("allWordStyle") and not L.get("wordStyles") and L.get("shadowOn") is None: continue
+            if not L.get("stickBase") and not L.get("stickChain") and not L.get("shape") and not L.get("kf") and not L.get("autoWidth") and not L.get("allWordStyle") and not L.get("wordStyles") and L.get("shadowOn") is None: continue
             m = {"code": ""}
         fixed = bool(m.get("fixed") or m.get("kind") == "scene")
         d = 1 if fixed else round(L.get("d") or 1, 3)
@@ -626,10 +627,17 @@ def motion_clips(p, report=None, *, cache=None, library=None):
             spec["templateRate"] = L.get("templateRate") or 1
             spec["rot"] = L.get("rot") or 0
             spec.update({key: L.get(key) for key in SHADOW_KEYS})
+        attached = bool(L.get("stickChain") or L.get("stickBase"))
+        if attached:
+            # Resolve executable presets exclusively from the installed motion library.
+            spec.update({k: L.get(k) for k in ("x", "y", "anim", "stickBase", "stickShift")})
+            chain = L.get("stickChain", [])
+            spec["stickChain"] = chain
+            spec["stickDefinitions"] = {uid: lib[uid] for uid in {L.get("anim"), *(c["parent"].get("anim") for c in chain)} if uid in lib}
         if m.get("stackPreset"):
             spec["stackPreset"] = True
         # with an exit or keyframes, the frames cover the whole time the layer is on screen (cuts removed), so they end where the layer ends
-        wins = windows(L["t0"], L["t1"], p["segs"]); total = round(wins[-1][1] - wins[0][0], 3) if (L.get("out") or L.get("kf")) and not scene and wins else 0
+        wins = windows(L["t0"], L["t1"], p["segs"]); total = round(wins[-1][1] - wins[0][0], 3) if wins and (attached or ((L.get("out") or L.get("kf")) and not scene)) else 0
         key = hashlib.md5(json.dumps([spec, m["code"], fixed, d, W, H, fps, stamp, total], sort_keys=True).encode()).hexdigest()[:16]
         out = cache / f"m{key}"; mf = out / "meta.json"
         if not mf.exists() and not any(t["out"] == str(out) for t in todo): todo.append({"out": str(out), "layer": spec, "code": m["code"], "fixed": fixed, "d": d, "scene": scene, "total": total})
@@ -775,7 +783,7 @@ def fx_timed(L, src, out, wins, W, H, fps):
     """Effects that play over a stretch of time (transitions, shake, zoom). Filter text turning [src] into [out].
     Times are exported seconds: the effect runs from A to B (the layer's first and last visible moment)."""
     kind, s = L.get("kind"), min(1.0, max(0.0, float(L.get("strength", .6))))
-    A, B = wins[0][0], wins[-1][1]; D = max(.05, B - A); en = "+".join(f"between(t,{a:.3f},{b:.3f})" for a, b in wins); o = out
+    A, B = wins[0][0], wins[-1][1]; D = max(.05, B - A); en = visible_during(wins); o = out
     pe = f"min(1,max(0,(t-{A:.3f})/{D:.3f}))"; ease = f"({pe}*{pe}*(3-2*{pe}))"
     mid = f"[{src}]split[{o}k][{o}s];[{o}s]trim=start={A:.3f}:end={B:.3f},setpts=PTS-STARTPTS+{A:.3f}/TB"
     back = f"[{o}k][{o}z]overlay=eof_action=pass:enable='{en}'[{o}]"
@@ -843,8 +851,51 @@ def cut_silences(p, db=-35, minlen=.4, keep=.12):
     return [[round(a, 3), round(b, 3)] for a, b in out if b - a >= .15]
 
 
+def render_layers(p):
+    """Expand each timeline template instance into a contiguous group for the compositor."""
+    layers = []
+    for layer in p["layers"]:
+        if layer["type"] != "template":
+            layers.append(layer)
+            continue
+        if layer.get("off"):
+            continue
+        spans = [(max(a, layer["t0"]), min(b, layer["t1"])) for a, b in p["segs"]
+                 if min(b, layer["t1"]) > max(a, layer["t0"])]
+        duration = sum(b - a for a, b in spans)
+
+        def source_at(offset, end=False):
+            for a, b in spans:
+                size = b - a
+                if offset < size or (end and offset <= size + 1e-8):
+                    return min(b, a + offset)
+                offset -= size
+            return spans[-1][1]
+
+        def end_for(piece):
+            return duration if piece["rt1"] >= layer["length"] else min(duration, piece["rt1"])
+
+        for piece in layer["pieces"]:
+            start, stop = piece["rt0"], end_for(piece)
+            if piece.get("off") or start >= stop:
+                continue
+            layers.append({**piece, "type": "motion", "t0": source_at(start), "t1": source_at(stop, end=True),
+                           "row": layer.get("row"), "mute": layer.get("mute") or piece.get("mute"),
+                           "stickChain": parent_chain(piece, layer["pieces"], end_for=end_for),
+                           "stickShift": [layer.get("x", .5) - .5, layer.get("y", .5) - .5],
+                           "x": piece.get("x", .5) + layer.get("x", .5) - .5,
+                           "y": piece.get("y", .5) + layer.get("y", .5) - .5})
+    return layers
+
+
+def visible_during(wins):
+    # Compare in microseconds so a frame on a fractional-FPS end boundary is excluded.
+    return "+".join(f"gte(round(t*1e6),{round(a*1e6)})*lt(round(t*1e6),{round(b*1e6)})" for a, b in wins)
+
+
 def build_cmd(d, p, audio=True):
     """ffmpeg command (without the output part): the kept pieces joined, colour, B-roll, then pictures and text, then subtitles on top."""
+    p = {**p, "layers": render_layers(p)}
     W, H, segs = p["width"], p["height"], merged(p["segs"]); src = p["source"]
     ins, fc, n = ["-i", src], [], 0
     mv = bool(p.get("mute_video")); ha = audio and not mv and has_audio(src); amap = []
@@ -868,6 +919,7 @@ def build_cmd(d, p, audio=True):
         order = [L for _, L in sorted(enumerate(p["layers"]), key=lambda x: (x[1]["row"], x[0]))]
     total = sum(e - s for s, e in segs); mclips = motion_clips(p); aud = []
     for L in order:
+        n = ins.count("-i") - 1
         if L.get("off"): continue
         wins = windows(L["t0"], L["t1"], segs)
         if not wins: continue
@@ -880,17 +932,17 @@ def build_cmd(d, p, audio=True):
             if L.get("off"): continue
             tag = f"x{len(fc)}"
             if L.get("kind") in TIMED_FX: fc.append(fx_timed(L, cur, tag, wins, W, H, p.get("fps") or 30)); cur = tag; continue
-            whole = len(wins) == 1 and wins[0][0] <= .01 and wins[0][1] >= total - .05
+            whole = len(wins) == 1 and wins[0][0] <= 1e-6 and wins[0][1] >= total - 1e-6
             if whole:
                 g, n = fx_filters(L, cur, tag, W, H, ins, n); fc.append(g); cur = tag
             else:
-                g, n = fx_filters(L, f"{tag}s", tag, W, H, ins, n); en = "+".join(f"between(t,{a:.3f},{b:.3f})" for a, b in wins)
+                g, n = fx_filters(L, f"{tag}s", tag, W, H, ins, n); en = visible_during(wins)
                 fc += [f"[{cur}]split[{tag}k][{tag}s]", g, f"[{tag}k][{tag}]overlay=enable='{en}'[{tag}o]"]; cur = f"{tag}o"
             continue
         ox = oy = None; opts = ":shortest=1"
         if L["type"] == "motion" and id(L) in mclips:
             mdir, mm = mclips[id(L)]; ins += ["-framerate", str(mm["fps"]), "-start_number", "1", "-i", str(mdir / "%04d.png")]; n += 1; opts = ""  # the frames play once from where the layer starts, then the last one stays
-            prep = f"[{n}:v]format=rgba,setpts=PTS-STARTPTS+{wins[0][0]:.3f}/TB[l{n}]"; ox, oy = L.get("x", .5) * W + mm["dx"], L.get("y", .5) * H + mm["dy"]
+            prep = f"[{n}:v]format=rgba,settb=AVTB,setpts=PTS-STARTPTS+{wins[0][0]:.3f}/TB[l{n}]"; ox, oy = L.get("x", .5) * W + mm["dx"], L.get("y", .5) * H + mm["dy"]
         elif L["type"] in ("text", "motion"):  # a motion layer whose animation was removed shows plain text
             f, w, h = render_text(L, W, H); ins += ["-loop", "1", "-i", str(f)]; n += 1; prep = f"[{n}:v]format=rgba[l{n}]"; ox, oy = L.get("x", .5) * W - w / 2, L.get("y", .5) * H - h / 2
         elif L["type"] == "screen":  # a plain solid rectangle (black / white screen), sized and placed like any layer
@@ -914,16 +966,18 @@ def build_cmd(d, p, audio=True):
             prep = f"[{n}:v]trim=start=0:duration={ln:.3f},setpts=PTS-STARTPTS+{wins[0][0]:.3f}/TB,{fit},setsar=1,format=rgba[l{n}]"
             if audio and not L.get("mute") and has_audio(L["path"]):
                 fc.append(f"[{n}:a]atrim=0:{ln:.3f},asetpts=PTS-STARTPTS,adelay={round(wins[0][0] * 1000)}:all=1[a{n}]"); aud.append(f"a{n}")
-            if audio and not L.get("mute") and L.get("sfx") and Path(L["sfx"]).is_file():  # the sound attached to this transition, from its own start point
-                ins += ["-i", L["sfx"]]; sidx = ins.count("-i") - 1; sl = float(L.get("sfx_len") or 0)
-                fc.append(f"[{sidx}:a]{f'atrim=0:{sl:.3f},' if sl > 0 else ''}asetpts=PTS-STARTPTS,volume={float(L.get('sfx_vol', 1)):.3f},adelay={round((wins[0][0] + float(L.get('sfx_at', 0))) * 1000)}:all=1[a{n}s]"); aud.append(f"a{n}s")
         else:
             if not Path(L["path"]).is_file(): continue
             ins += ["-loop", "1", "-i", L["path"]]; n += 1; prep = f"[{n}:v]format=rgba,scale={round(L.get('w', .4) * W) // 2 * 2}:-2[l{n}]"
-        if L["type"] == "motion" and audio and not L.get("mute") and L.get("sfx") and Path(L["sfx"]).is_file():  # a sound attached to a text animation, from the layer's start
-            ins += ["-i", L["sfx"]]; sidx = ins.count("-i") - 1; sl = float(L.get("sfx_len") or 0)
-            fc.append(f"[{sidx}:a]{f'atrim=0:{sl:.3f},' if sl > 0 else ''}asetpts=PTS-STARTPTS,volume={float(L.get('sfx_vol', 1)):.3f},adelay={round((wins[0][0] + float(L.get('sfx_at', 0))) * 1000)}:all=1[a{n}s]"); aud.append(f"a{n}s")
-        en = "+".join(f"between(t,{a:.3f},{b:.3f})" for a, b in wins)
+        if L["type"] in ("motion", "transition") and audio and not L.get("mute") and L.get("sfx") and Path(L["sfx"]).is_file():
+            start = wins[0][0] + float(L.get("sfx_at") or 0)
+            available = wins[-1][1] - start
+            length = min(float(L.get("sfx_len") or available), available)
+            if length > 0:
+                ins += ["-i", L["sfx"]]; sidx = ins.count("-i") - 1
+                fc.append(f"[{sidx}:a]atrim=0:{length:.3f},asetpts=PTS-STARTPTS,volume={float(L.get('sfx_vol', 1)):.3f},adelay={round(start * 1000)}:all=1[a{sidx}s]")
+                aud.append(f"a{sidx}s")
+        en = visible_during(wins)
         if L["type"] in ("broll", "transition") and L.get("w", 1) >= .999 and (L["type"] == "transition" or (abs(L.get("w", 1) - 1) < .001 and abs(L.get("x", .5) - .5) < .001 and abs(L.get("y", .5) - .5) < .001)): pos = "x=0:y=0"
         else: pos = f"x={ox:.1f}:y={oy:.1f}" if ox is not None else f"x=W*{L.get('x', .5):.4f}-w/2:y=H*{L.get('y', .5):.4f}-h/2"
         mode = BLEND.get(L.get("blend", "screen" if L["type"] == "transition" else None)) if L["type"] != "broll" else None
@@ -969,10 +1023,10 @@ def start_export(d):
         job(d, "export", state="running", pct=0, error=None); ex = out_folder(d); ex.mkdir(parents=True, exist_ok=True)
         dst = ex / f"{Path(p['source']).stem} - edited.mp4"; tmp = ex / "part.mp4"; dur = sum(e - s for s, e in merged(p["segs"]))
         try:
-            motion_clips(p, lambda m: job(d, "export", step=m))
+            motion_clips({**p, "layers": render_layers(p)}, lambda m: job(d, "export", step=m))
             for enc in (["-c:v", "h264_nvenc", "-cq", "19", "-preset", "p2"], ["-c:v", "libx264", "-crf", "18", "-preset", "fast"]):
                 cmd = build_cmd(d, p) + [*enc, "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-progress", "pipe:1", str(tmp)]
-                pr = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=0x08000000); job(d, "export", proc=pr)
+                pr = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=0x08000000 if os.name == "nt" else 0); job(d, "export", proc=pr)
                 for line in pr.stdout:
                     m = re.match(rb"out_time_us=(\d+)", line)
                     if m: job(d, "export", pct=min(99, round(int(m[1]) / 1e6 / dur * 100)))
@@ -1017,7 +1071,9 @@ def sound_ok(d, path):
     if f.suffix.lower() not in SND_EXT or not f.is_file(): return False
     try: f.resolve().relative_to((HERE / "Assets").resolve()); return True
     except Exception: pass
-    return str(f) in [x for L in load(d)["layers"] for x in (L.get("path"), L.get("sfx"))]
+    return any(str(f) in (L.get("path"), L.get("sfx")) or
+               (L["type"] == "template" and any(str(f) == piece.get("sfx") for piece in L["pieces"]))
+               for L in load(d)["layers"])
 
 
 def clip_info(path):

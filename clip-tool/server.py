@@ -868,6 +868,7 @@ def broll_at_playhead(p, c, b):
 
 def motion_defs(items):
     keys = {layer.get("anim") for item in items for layer in item["layers"] if layer.get("anim")}
+    keys.update(link["parent"]["anim"] for item in items for layer in item["layers"] for link in layer.get("stickChain", []) if link["parent"].get("anim"))
     if not keys:
         return {}
     library = motions.catalog(motions.catalog_stamp())

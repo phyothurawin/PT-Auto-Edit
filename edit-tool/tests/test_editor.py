@@ -80,7 +80,7 @@ def test_ffmpeg_command_lays_layers_in_order(tmp_path, monkeypatch):
     d = tmp_path / "proj"; d.mkdir(); (d / "words.json").write_text('[["Hi",0,0.4]]')
     c = editor.build_cmd(d, p); g = c[c.index("-filter_complex") + 1]
     assert g.index("overlay") < g.rindex("overlay") < g.index("ass=")
-    assert "between(t,1.000,3.000)" in g and "between(t,0.000,2.000)" in g
+    assert "gte(round(t*1e6),1000000)*lt(round(t*1e6),3000000)" in g and "gte(round(t*1e6),0)*lt(round(t*1e6),2000000)" in g
     assert c.count("-i") == 3
     assert "0:a?" in c and "0:a?" not in editor.build_cmd(d, p, audio=False)
 
@@ -119,7 +119,7 @@ def test_cuts_become_trim_and_concat_and_broll_sits_under_text(tmp_path, monkeyp
     c = editor.build_cmd(tmp_path, p); g = c[c.index("-filter_complex") + 1]
     assert g.count("trim=start=") >= 3 and "concat=n=2:v=1:a=1" in g and "[am]" in c
     assert "saturation=1.300" in g and "trim=start=1.500" in g
-    assert "between(t,1.500,3.000)" in g  # 2.5..4 in source = 1.5..3.0 after the cut
+    assert "gte(round(t*1e6),1500000)*lt(round(t*1e6),3000000)" in g  # 2.5..4 in source = 1.5..3.0 after the cut
     if editor.fonts(): assert g.index("trim=start=1.500") < g.index("format=rgba")
     assert "[1:a]" in g and "amix" in g  # B-roll's own sound is mixed in (its track is not muted)
 
@@ -412,3 +412,58 @@ def test_all_text_renders_like_matching_per_word_settings(tmp_path, kind):
 
     assert pixels(shared) == pixels(per_word)
     assert pixels(shared) != pixels(base)
+
+
+def test_template_is_one_saved_layer_with_independent_timing_and_stacking():
+    from copy import deepcopy
+    group = {"type": "template", "name": "Lower third", "length": 2, "x": .6, "y": .4, "row": 3,
+             "t0": .5, "t1": 4, "pieces": [
+                 {"type": "motion", "text": "Name", "rt0": 0, "rt1": 1, "x": .2, "y": .5},
+                 {"type": "motion", "shape": "rect", "rt0": 1, "rt1": 2}]}
+    project = {"layers": [group], "segs": [[0, 1.5], [2, 5]]}
+    snapshot = deepcopy(project)
+    first, last = editor.render_layers(project)
+    assert (first["t0"], first["t1"], first["row"]) == (.5, 1.5, 3)
+    assert (first["x"], first["y"]) == pytest.approx((.3, .4))
+    assert (last["t0"], last["t1"], last["shape"]) == (2, 4, "rect")
+    assert project == snapshot
+    group["t1"] = 1
+    trimmed, = editor.render_layers(project)
+    assert (trimmed["t0"], trimmed["t1"]) == (.5, 1)
+    group["off"] = True
+    assert not editor.render_layers(project)
+    group.update(off=False, t0=1.5, t1=2)
+    assert not editor.render_layers(project)
+
+
+def test_parent_chain_keeps_ancestor_order_and_tracks_an_extended_group():
+    pieces = [{"type": "motion", "pieceId": "root", "shape": "rect", "rt0": 0, "rt1": 2},
+              {"type": "motion", "pieceId": "mid", "stickTo": "root", "rt0": .25, "rt1": 2},
+              {"type": "motion", "stickTo": "mid", "rt0": .5, "rt1": 2}]
+    group = {"type": "template", "pieces": pieces, "length": 2, "t0": 3, "t1": 7}
+    child = editor.render_layers({"layers": [group], "segs": [[0, 8]]})[-1]
+    chain = child["stickChain"]
+    assert [(x["parent"]["pieceId"], x["offset"], x["duration"]) for x in chain] == [
+        ("mid", .25, 3.75), ("root", .5, 4)]
+
+
+def test_stuck_child_moves_and_resizes_with_morphing_parent_on_export(tmp_path):
+    from PIL import Image
+    require_motion_renderer()
+    parent = {"type": "motion", "anim": "", "pieceId": "parent", "shape": "rect", "sw": .5, "sh": .2,
+              "fill": "#ffffff", "x": .5, "y": .5, "rt0": 0, "rt1": 1,
+              "kf": [{"t": 0, "geom": {"sw": .5, "sh": .2}},
+                     {"t": 1, "e": "linear", "dx": .15, "dy": .1, "geom": {"sw": .75, "sh": .4}}]}
+    child = {"type": "motion", "anim": "", "shape": "rect", "sw": .1, "sh": .08, "fill": "#ffffff",
+             "x": .6, "y": .5, "rt0": 0, "rt1": 1, "stickTo": "parent", "stickBind": [2, 0, 0, 5, -.5, -2]}
+    group = {"type": "template", "pieces": [parent, child], "length": 1, "t0": 0, "t1": 1}
+    project = {"layers": [group], "segs": [[0, 1]], "width": 200, "height": 200, "fps": 4}
+    project["layers"] = editor.render_layers(project)
+    target = project["layers"][-1]
+    folder, meta = editor.motion_clips(project, cache=tmp_path, library=[{"id": "", "code": ""}])[id(target)]
+    for frame, expected in [(1, (120, 100, 20, 16)), (5, (160, 120, 30, 32))]:
+        with Image.open(folder / f"{frame:04}.png") as im:
+            x0, y0, x1, y1 = im.getchannel("A").point(lambda a: 255 if a > 127 else 0).getbbox()
+        result = (target["x"] * 200 + meta["dx"] + (x0+x1)/2,
+                  target["y"] * 200 + meta["dy"] + (y0+y1)/2, x1-x0, y1-y0)
+        assert result == pytest.approx(expected, abs=1)

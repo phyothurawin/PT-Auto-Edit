@@ -9,6 +9,9 @@ import subprocess
 import sys
 
 EDIT = Path(__file__).resolve().parents[1] / "edit-tool"
+sys.path.append(str(EDIT))
+from motion_links import parent_chain
+
 VENDOR = ("gsap.min.js", "CustomEase.min.js", "ui-kit.js", "ffx-presets.js", "motion-core.js", "scene-core.js", "motion-player.js")
 
 
@@ -110,8 +113,6 @@ def bind(doc, words, start, end, definitions):
     for layer in pieces:
         layer["t0"] = start + max(0, layer["rt0"]) * scale
         layer["t1"] = min(end, start + layer["rt1"] * scale)
-        if layer["t1"] <= layer["t0"] or layer.get("off"):
-            continue
         layer["d"] = max(.001, layer.get("d", 1) * scale)
         definition = definitions.get(layer.get("anim"), {})
         if definition.get("fixed") or definition.get("kind") == "scene":
@@ -120,6 +121,11 @@ def bind(doc, words, start, end, definitions):
             layer["od"] *= scale
         for key in layer.get("kf", []):
             key["t"] *= scale
+    for layer in pieces:
+        if layer["t1"] <= layer["t0"] or layer.get("off"):
+            continue
+        if layer.get("stickTo"):
+            layer["stickChain"] = parent_chain(layer, pieces, "t0", "t1")
         layers.append(layer)
     return layers
 
@@ -127,6 +133,7 @@ def bind(doc, words, start, end, definitions):
 def export_signature(items):
     library = catalog(catalog_stamp())
     ids = {layer["anim"] for item in items for layer in item["layers"] if layer.get("anim")}
+    ids.update(link["parent"]["anim"] for item in items for layer in item["layers"] for link in layer.get("stickChain", []) if link["parent"].get("anim"))
     font_dir = Path(library["fonts_dir"])
     font_stamp = [(f.name, f.stat().st_mtime_ns) for f in sorted(font_dir.glob("*")) if f.is_file()]
     files = [EDIT / "render_motion.js", *(EDIT / "vendor" / f for f in VENDOR)]
