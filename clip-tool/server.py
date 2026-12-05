@@ -1258,11 +1258,18 @@ class H(BaseHTTPRequestHandler):
                 return self.send(200, (HERE / "pt-motions.js").read_bytes(), "text/javascript")
             if u.path.startswith("/pt-vendor/") and u.path[11:] in motions.VENDOR:
                 return self.send(200, (motions.EDIT / "vendor" / u.path[11:]).read_bytes(), "text/javascript")
+            if u.path == "/api/ed/sfx-asset":
+                return self.file(motions.creation_sound.asset_path(q.get("id")))
             if u.path == "/api/ed/media":
                 return self.file(motions.creation_media.asset_path(q.get("id")))
             if u.path == "/api/motions":
                 catalog = motions.catalog(motions.catalog_stamp())
+<<<<<<< HEAD
                 return self.send(200, [{"id": k, "name": t["name"], "wordLimit":motions.word_limit(t["doc"],catalog["motions"])} for k,t in catalog["templates"].items() if k.startswith("creation/")])
+=======
+                return self.send(200, [{"id": k, "name": t["name"], "wordLimit":motions.word_limit(t["doc"],catalog["motions"])} for k,t in catalog["templates"].items()
+                                       if k.startswith("creation/") and any(piece.get("type") != "sound" for piece in t["doc"]["pieces"])])
+>>>>>>> 378e9d3
             if u.path == "/api/motionfont":
                 filename = q["font"]
                 folder = Path(motions.catalog(motions.catalog_stamp())["fonts_dir"]).resolve()

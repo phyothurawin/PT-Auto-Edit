@@ -523,3 +523,33 @@ def test_creation_media_mask_morph_and_video_frames(tmp_path, monkeypatch):
             assert image.getpixel((x,y))[channel] > 235
             assert image.getpixel((x-36,y-36))[3] == corner_alpha
             assert image.getpixel((x-43,y))[3] == 0
+
+
+def test_template_sound_import_trim_and_folder_delete(tmp_path, monkeypatch):
+    import wave
+    import creation_sound
+
+    root = tmp_path / "sounds"
+    root.mkdir()
+    source = root / "hit.wav"
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((1, 2, 48000, 0, "NONE", ""))
+        audio.writeframes(b"\x00\x20" * 48000)
+    monkeypatch.setattr(creation_sound, "FOLDER", tmp_path / "assets")
+    assert creation_sound.list_folder(root)["files"] == ["hit.wav"]
+    sound = creation_sound.import_sound(root, "hit.wav")
+    assert sound["duration"] == 1 and sound["peaks"]
+    source.unlink()
+    assert creation_sound.asset_path(sound["asset"]).is_file()
+    piece = {"type":"sound", "sound":sound, "in":.25, "rt0":1, "rt1":1.75, "vol":.4, "fadeIn":.2, "fadeOut":.3}
+    item = {"id":"hit", "name":"Hit", "category":"Hits", "kind":"creation", "doc":{"len":1.75,"pieces":[piece]}}
+    monkeypatch.setattr(editor, "PICK_FILE", tmp_path / "my-library.json")
+    saved = editor.save_one_pick(item, None)[0]
+    assert saved["doc"]["pieces"][0] == piece
+    group = {"type":"template", "t0":0, "t1":5, "length":1.75, "pieces":[piece]}
+    layer, = editor.render_layers({"segs":[[0,1.5],[3,5]], "layers":[group]})
+    assert (layer["t0"], layer["t1"]) == (1,3.25)
+    with pytest.raises(ValueError, match="changed"):
+        editor.delete_template_folder("category", "Hits", [])
+    editor.delete_template_folder("category", "Hits", ["hit"])
+    assert editor.pick_lib() == [] and creation_sound.asset_path(sound["asset"]).is_file()

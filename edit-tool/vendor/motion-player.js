@@ -183,6 +183,7 @@ const STICK = {
   }
 };
 
+<<<<<<< HEAD
 
 // Preload nearby cues so short effects are ready when the playhead reaches them.
 const templateAudio = new Map();
@@ -214,5 +215,41 @@ function syncTemplateSounds(layers, time, playing, rate = 1) {
   for (const [layer, audio] of templateAudio) if (!nearby.has(layer)) {
     audio.pause();
     templateAudio.delete(layer);
+=======
+// Template audio follows the owning transport. Pool keys are individual layer instances,
+// so two placements of the same asset can overlap and seek independently.
+class TemplateSoundPlayer {
+  constructor() { this.voices = new Map(); }
+
+  static gain(layer, elapsed, duration) {
+    const a = Math.max(0,layer.fadeIn || 0), b = Math.max(0,layer.fadeOut || 0);
+    const scale = duration / Math.max(duration, a+b);
+    const ramp = Math.max(0, Math.min(1, a ? elapsed/(a*scale) : 1,
+      b ? (duration-elapsed)/(b*scale) : 1));
+    return (layer.vol ?? 1) * (.5 - .5*Math.cos(Math.PI*ramp));
+  }
+
+  sync(layers, time, playing, startKey, stopKey, volume = 1, rate = 1) {
+    const active = new Set();
+    if (playing && time >= 0) for (const layer of layers) {
+      if (!layer.sound || layer.mute || layer.off || time < layer[startKey] || time >= layer[stopKey]) continue;
+      const sourceTime = (layer.in || 0) + time - layer[startKey];
+      if (sourceTime >= layer.sound.duration) continue;
+      active.add(layer);
+      let voice = this.voices.get(layer);
+      if (!voice) {
+        voice = new Audio("/api/ed/sfx-asset?id=" + encodeURIComponent(layer.sound.asset));
+        this.voices.set(layer, voice);
+      }
+      voice.volume = Math.min(1, Math.max(0, volume * TemplateSoundPlayer.gain(layer, time-layer[startKey], layer[stopKey]-layer[startKey])));
+      voice.playbackRate = rate;
+      if (voice.paused || Math.abs(voice.currentTime - sourceTime) > .08) voice.currentTime = sourceTime;
+      if (voice.paused) voice.play().catch(() => {});
+    }
+    for (const [layer, voice] of this.voices) if (!active.has(layer)) {
+      voice.pause();
+      this.voices.delete(layer);
+    }
+>>>>>>> 378e9d3
   }
 }

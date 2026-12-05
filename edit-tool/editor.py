@@ -5,6 +5,7 @@ import base64, hashlib, io, json, math, os, re, subprocess, sys, tempfile, threa
 from pathlib import Path
 import clip
 import creation_media
+import creation_sound
 from motion_links import parent_chain
 
 HERE = Path(__file__).parent
@@ -190,11 +191,27 @@ def clean_picks(items):
             if not pieces or len(json.dumps(pieces)) > 500000: continue
             for x in pieces:
                 for k in ("t0", "t1", "path"): x.pop(k, None)
+<<<<<<< HEAD
                 x["rt0"] = max(0.0, float(x.get("rt0") or 0)); x["rt1"] = max(x["rt0"] + (0 if x.get("sound") else .1), float(x.get("rt1") or x["rt0"] + 1))
+=======
+                if x["type"] == "sound":
+                    sound = x["sound"]
+                    duration = float(sound["duration"])
+                    offset = float(x.get("in", 0))
+                    if not (math.isfinite(duration) and 0 <= offset < duration and
+                            re.fullmatch(r"[0-9a-f]{64}\.wav", sound["asset"])):
+                        raise ValueError("Invalid template sound.")
+                    x["rt0"] = max(0, float(x["rt0"]))
+                    x["rt1"] = min(float(x["rt1"]), x["rt0"] + duration - offset)
+                    if not x["rt0"] < x["rt1"]:
+                        raise ValueError("Empty sound.")
+                    continue
+                x["rt0"] = max(0.0, float(x.get("rt0") or 0)); x["rt1"] = max(x["rt0"] + .1, float(x.get("rt1") or x["rt0"] + 1))
+>>>>>>> 378e9d3
             out.append({"id": re.sub(r"[^a-z0-9_-]+", "-", str(m.get("id") or "pick").lower()).strip("-") or "pick", "kind": "creation", "name": str(m.get("name") or "Creation")[:80],
                         "category": str(m.get("category") or "").strip()[:60],
                         "doc": {"len": min(60.0, max(.5, float(doc.get("len") or 3))), "bg": doc.get("bg") if doc.get("bg") in ("black", "white", "gray") else "black", "pieces": pieces}})
-        except (TypeError, ValueError): continue
+        except (KeyError, TypeError, ValueError): continue
     return out
 
 
@@ -222,6 +239,29 @@ def save_one_pick(item, previous):
         elif i is None or items[i] != entry:
             raise ValueError("The saved template changed. Reopen it or save a new copy.")
         return save_template_file(PICK_FILE, items)
+
+
+def delete_template_folder(kind, name, expected_ids):
+    """Delete only the confirmed contents, including if two editor windows are open."""
+    with TEMPLATE_LOCK:
+        if kind == "category" and name:
+            items = pick_lib()
+            targets = [x for x in items if x.get("category") == name]
+            file = PICK_FILE
+        elif kind == "stacks":
+            items = targets = stack_lib()
+            file = STACK_FILE
+        elif kind == "styles":
+            # Only user-created style records live in this virtual folder.
+            items = template_file(MOTION_FILE) or []
+            targets = [x for x in items if x.get("styleOf")]
+            file = MOTION_FILE
+        else:
+            raise ValueError("Choose a user template folder.")
+        ids = {x["id"] for x in targets}
+        if ids != set(expected_ids):
+            raise ValueError("Folder contents changed. Reload before deleting.")
+        save_template_file(file, [x for x in items if x.get("id") not in ids])
 
 
 def motion_metadata(item):
@@ -278,7 +318,12 @@ def save_stack_lib(items):
         ls = [dict(l) for l in (st.get("layers") or []) if isinstance(l, dict) and l.get("type") in ("text", "motion", "sound")][:12]
         for l in ls:
             for k in ("t0", "t1", "path"): l.pop(k, None)
+<<<<<<< HEAD
             l["rt0"] = max(0.0, float(l.get("rt0") or 0)); l["rt1"] = max(l["rt0"] + (0 if l.get("sound") else .2), float(l.get("rt1") or l["rt0"] + 1))
+=======
+            if l["type"] == "sound": continue
+            l["rt0"] = max(0.0, float(l.get("rt0") or 0)); l["rt1"] = max(l["rt0"] + .2, float(l.get("rt1") or l["rt0"] + 1))
+>>>>>>> 378e9d3
         if ls: out.append({"id": re.sub(r"[^a-z0-9_-]+", "-", str(st.get("id") or "stack").lower()).strip("-") or "stack", "name": str(st.get("name") or "Stack")[:60], "layers": ls})
     return save_template_file(STACK_FILE, out)
 
@@ -884,17 +929,23 @@ def render_layers(p):
             return spans[-1][1]
 
         def end_for(piece):
-            return duration if piece["rt1"] >= layer["length"] else min(duration, piece["rt1"])
+            return duration if piece.get("type") != "sound" and piece["rt1"] >= layer["length"] else min(duration, piece["rt1"])
 
         for piece in layer["pieces"]:
             start, stop = piece["rt0"], end_for(piece)
             if piece.get("off") or start >= stop:
                 continue
+<<<<<<< HEAD
             if piece.get("sound"):
                 stop = min(stop, piece["rt1"], start + piece["sound"]["duration"] - piece.get("sourceOffset", 0))
                 if stop > start:
                     layers.append({**piece, "type":"sound", "path":str(creation_media.asset_path(piece["sound"]["asset"])),
                                    "t0":source_at(start), "t1":source_at(stop, end=True), "mute":layer.get("mute") or piece.get("mute")})
+=======
+            if piece.get("type") == "sound":
+                layers.append({**piece, "t0": source_at(start), "t1": source_at(stop, end=True),
+                               "row": layer.get("row"), "mute": layer.get("mute") or piece.get("mute")})
+>>>>>>> 378e9d3
                 continue
             layers.append({**piece, "type": "motion", "t0": source_at(start), "t1": source_at(stop, end=True),
                            "row": layer.get("row"), "mute": layer.get("mute") or piece.get("mute"),
@@ -941,9 +992,20 @@ def build_cmd(d, p, audio=True):
         wins = windows(L["t0"], L["t1"], segs)
         if not wins: continue
         if L["type"] == "sound":  # a sound effect: plays from its start, cut at its end, mixed with the main sound below
+<<<<<<< HEAD
             if not audio or L.get("mute") or not Path(L["path"]).is_file(): continue
             ins += ["-ss", str(L.get("sourceOffset", 0)), "-i", L["path"]]; n += 1; ln = wins[-1][1] - wins[0][0]
             fc.append(f"[{n}:a]atrim=0:{ln:.3f},asetpts=PTS-STARTPTS,volume={float(L.get('vol', 1)):.3f},adelay={round(wins[0][0] * 1000)}:all=1[a{n}]"); aud.append(f"a{n}")
+=======
+            if not audio or L.get("mute"): continue
+            file = creation_sound.asset_path(L["sound"]["asset"]) if L.get("sound") else Path(L["path"])
+            if not file.is_file(): continue
+            ins += ["-i", str(file)]; n += 1
+            fc.append(creation_sound.filter_audio(n, float(L.get("in", 0)), wins[-1][1] - wins[0][0],
+                                                  wins[0][0], float(L.get("vol", 1)), f"a{n}",
+                                                  L.get("fadeIn", 0), L.get("fadeOut", 0)))
+            aud.append(f"a{n}")
+>>>>>>> 378e9d3
             continue
         if L["type"] == "fx":
             if L.get("off"): continue
@@ -1174,7 +1236,7 @@ def pick(kind, start=""):
     ini = start or {"image": settings()["image_dir"], "clip": settings()["broll_dir"], "transition": str(HERE / "Assets" / "sfx"), "sound": str(HERE / "Assets" / "Transitions")}.get(kind, "")
     ask = f"f.askdirectory(initialdir={ini!r} or None)" if kind == "folder" else f"f.askopenfilename(filetypes={ft}, initialdir={ini!r} or None)"
     code = f"import tkinter as t, tkinter.filedialog as f\nr = t.Tk(); r.withdraw(); r.attributes('-topmost', True)\nprint({ask})"
-    return {"path": subprocess.check_output([sys.executable, "-c", code]).decode().strip().replace("/", "\\")}
+    return {"path": os.path.normpath(result) if (result := subprocess.check_output([sys.executable, "-c", code], text=True).strip()) else ""}
 
 
 # ---------------------------------------------------------------- HTTP (called by server.py)
@@ -1198,6 +1260,16 @@ def serve_file(h, f, ctype):
 
 def get(h, path, q):
     if path == "/editor": return h.send(200, (HERE / "editor.html").read_bytes(), "text/html; charset=utf-8")
+    if path == "/api/ed/sfx-preview":
+        folder = settings().get("sfx_dir")
+        if not folder or folder != q.get("folder"): raise ValueError("The SFX folder changed. Refresh the list.")
+        source = creation_sound.source_path(folder, q["file"])
+        wav = cached(source, "sfx-preview", "wav", creation_sound.decode_audio)
+        return serve_file(h, wav, "audio/wav")
+    if path == "/api/ed/sfx-asset":
+        return serve_file(h, creation_sound.asset_path(q.get("id")), "audio/wav")
+    if path == "/api/ed/sfx-folder":
+        return h.send(200, creation_sound.list_folder(settings().get("sfx_dir")))
     if path == "/api/ed/media":
         asset = creation_media.asset_path(q.get("id"))
         return serve_file(h, asset, "image/png" if asset.suffix == ".png" else "audio/wav" if asset.suffix == ".wav" else "video/webm")
@@ -1264,6 +1336,20 @@ def get(h, path, q):
 
 
 def post(h, path, b):
+    if path == "/api/ed/sfx-folder":
+        folder = Path(b["folder"]).expanduser()
+        if not folder.is_dir(): raise ValueError("Choose an existing SFX folder.")
+        cfg = settings()
+        cfg["sfx_dir"] = str(folder.resolve())
+        save_settings(cfg)
+        return h.send(200, creation_sound.list_folder(cfg["sfx_dir"]))
+    if path == "/api/ed/delete-template-folder":
+        delete_template_folder(b["kind"], b.get("name"), b["ids"])
+        return h.send(200, {"ok": True})
+    if path == "/api/ed/import-sfx":
+        folder = settings().get("sfx_dir")
+        if not folder or folder != b.get("folder"): raise ValueError("The SFX folder changed. Refresh the list.")
+        return h.send(200, creation_sound.import_sound(folder, b["file"]))
     if path == "/api/ed/savepick": return h.send(200, {"items": save_one_pick(b["item"], b.get("previous"))})
     if path == "/api/ed/importfont": return h.send(200, import_font(b["name"], b["data"]))
     if path == "/api/ed/template-code":
