@@ -150,8 +150,15 @@
       box.style.width = "fit-content"; box.style.filter = fl.join(" ");  // on the outermost wrapper, so no animation can replace it
     },
     fontFamily(font) { return JSON.stringify("f:" + font); },
+    wordStyle(L, index) {
+      const individual = L.wordStyles?.[index];
+      return L.allWordStyle ? {...L.allWordStyle, ...individual} : individual;
+    },
+    sceneWordStyles(L) {
+      return L.allWordStyle ? (L.words || []).map((_, i) => MOCORE.wordStyle(L, i)) : L.wordStyles || [];
+    },
     fonts(L) {
-      return [...new Set([L.font, ...(L.accent || []).map(a => a.font), ...(L.wordStyles || []).map(a => a?.font)].filter(Boolean))];
+      return [...new Set([L.font, L.allWordStyle?.font, ...(L.accent || []).map(a => a.font), ...(L.wordStyles || []).map(a => a?.font)].filter(Boolean))];
     },
     build(L, W, H, fixed) {
       if (L.shape) return MOCORE.buildShape(L, W);
@@ -164,7 +171,7 @@
       // L.accent = [{w:"word", color:"#..", font:"file.ttf", size:.75, italic:true}] styles single words differently (the reference clips mix a green italic accent word into white type)
       const acc = (L.accent || []).map(a => ({...a, w: String(a.w || "").toLowerCase()}));
       const chars = [], words = [], aeChars = [];
-      const styled = (L.wordStyles || []).some(Boolean) || L.stack;
+      const styled = L.allWordStyle || (L.wordStyles || []).some(Boolean) || L.stack;
       const lines = L.stack ? MOCORE.words(L.text) : (L.text || "").split("\n");
       if (fixed && !styled) box.textContent = (L.text || "").replace(/\n/g, " ");  // the AE presets split the text themselves
       else lines.forEach((line, lineIndex) => {
@@ -175,7 +182,7 @@
           else ln.appendChild(document.createTextNode(" "));
         };
         MOCORE.words(line).forEach((w, i, arr) => {
-          const style = L.wordStyles?.[words.length];
+          const style = MOCORE.wordStyle(L, words.length);
           const ws = document.createElement("span"); ws.style.cssText = "display:inline-block;white-space:pre"; words.push(ws);
           const a = acc.find(x => x.w == w.toLowerCase() || x.w == line.toLowerCase());
           if (a) {

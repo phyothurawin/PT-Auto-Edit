@@ -27,7 +27,7 @@ function cropBounds(bounds, W, H, pad) {
       fs.mkdirSync(it.out, {recursive: true}); for (const f of fs.readdirSync(it.out)) fs.unlinkSync(path.join(it.out, f));
       if (it.scene) {
         const files = fs.existsSync(job.fontsDir) ? fs.readdirSync(job.fontsDir).filter(f => /\.(ttf|otf)$/i.test(f)) : [];
-        const faces = fontFaces(job.fontsDir, files, true) + fontFaces(job.fontsDir, (L.wordStyles || []).map(style => style?.font));
+        const faces = fontFaces(job.fontsDir, files, true) + fontFaces(job.fontsDir, [L.allWordStyle?.font, ...(L.wordStyles || []).map(style => style?.font)]);
         const sh = path.join(it.out, "page.html");
         fs.writeFileSync(sh, `<!doctype html><html><head><meta charset="utf-8"><style>${faces}html,body{margin:0;background:transparent;overflow:hidden}#ov{position:relative;width:${W}px;height:${H}px}#e{position:absolute;left:0;top:0;width:${W}px;height:${H}px}</style></head><body><div id="ov"><div id="e"></div></div><script src="${V("gsap.min.js")}"></script><script src="${V("CustomEase.min.js")}"></script><script src="${V("ui-kit.js")}"></script><script src="${V("scene-core.js")}"></script><script src="${V("motion-core.js")}"></script></body></html>`);
         const pg = await b.newPage(); await pg.setViewport({width: W, height: H, deviceScaleFactor: 1}); await pg.goto(pathToFileURL(sh).href);
@@ -36,7 +36,7 @@ function cropBounds(bounds, W, H, pad) {
           const host = document.getElementById("e");
           host.style.rotate = layer.rot ? layer.rot + "deg" : "";
           host.style.filter = MOCORE.shadow(layer, H);
-          window.TL = SCENE_CORE.build(code, layer.words, host, W, H, layer.wordStyles || [], {colors: layer.colors, scale: layer.sc}); await document.fonts.ready; return TL.duration();
+          window.TL = SCENE_CORE.build(code, layer.words, host, W, H, MOCORE.sceneWordStyles(layer), {colors: layer.colors, scale: layer.sc, allWordStyle: layer.allWordStyle}); await document.fonts.ready; return TL.duration();
         }, it.code, L, W, H);
         const rate = L.templateRate || 1;
         const n = Math.max(1, Math.ceil(len / rate * fps - 1e-6) + 1);
@@ -55,7 +55,7 @@ function cropBounds(bounds, W, H, pad) {
         fs.writeFileSync(path.join(it.out, "meta.json"), JSON.stringify({dx: clip.x - W / 2, dy: clip.y - H / 2, w: clip.width, h: clip.height, frames: n, fps}));
         continue;
       }
-      const faces = fontFaces(job.fontsDir, [L.font, ...(L.accent || []).map(a => a.font), ...(L.wordStyles || []).map(a => a?.font)]);
+      const faces = fontFaces(job.fontsDir, [L.font, L.allWordStyle?.font, ...(L.accent || []).map(a => a.font), ...(L.wordStyles || []).map(a => a?.font)]);
       const html = path.join(it.out, "page.html");
       fs.writeFileSync(html, `<!doctype html><html><head><meta charset="utf-8"><style>${faces}html,body{margin:0;background:transparent;overflow:hidden}#ov{position:relative;width:${W}px;height:${H}px}#e{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}</style></head><body><div id="ov"><div id="e"></div></div><script src="${V("gsap.min.js")}"></script><script src="${V("ffx-presets.js")}"></script><script src="${V("motion-core.js")}"></script></body></html>`);
       const page = await b.newPage(); await page.setViewport({width: W, height: H, deviceScaleFactor: 1});

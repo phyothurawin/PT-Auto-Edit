@@ -356,13 +356,17 @@ def test_current_template_save_preserves_other_entries_and_rejects_stale_edits(t
     assert editor.pick_lib() == [updated, other]
 
 
-def test_shape_morph_export_has_four_round_corners(tmp_path):
+def require_motion_renderer():
     import os
-    from PIL import Image
     import shutil
     if not shutil.which("node") or not (os.environ.get("PUPPETEER_EXECUTABLE_PATH") or
             (Path.home() / "AppData/Roaming/npm/node_modules/puppeteer").exists()):
         pytest.skip("Puppeteer and Chrome are needed for the rendered-frame check")
+
+
+def test_shape_morph_export_has_four_round_corners(tmp_path):
+    from PIL import Image
+    require_motion_renderer()
     layer = {"type": "motion", "anim": "", "shape": "rect", "sw": .5, "sh": .2,
              "fill": "#ffffff", "t0": 0, "t1": 1,
              "kf": [{"t": 0, "geom": {"sw": .5, "sh": .2, "rx": 0, "ry": 0}},
@@ -378,3 +382,33 @@ def test_shape_morph_export_has_four_round_corners(tmp_path):
     assert first.size == (80, 32) and last.size == (80, 80) and first.height < mid.height < last.height
     assert all(last.getpixel((x,y)) == 0 for x in (2,77) for y in (2,77))
     assert last.getpixel((40,40)) == 255
+
+
+@pytest.mark.parametrize("kind", ["text", "scene"])
+def test_all_text_renders_like_matching_per_word_settings(tmp_path, kind):
+    from PIL import Image
+    require_motion_renderer()
+    scene = """// Size: 200x200
+    function initMotion(host) {
+      const left_text_content = "One";
+      const right_text_content = "Two";
+      const root = host.querySelector(".main-group");
+      UI.text(root, left_text_content, 30, 80, {size: 24});
+      UI.text(root, right_text_content, 110, 80, {size: 24});
+      return gsap.timeline();
+    }"""
+    base = {"type": "motion", "anim": "test", "text": "One Two", "words": ["One", "Two"],
+            "x": .5, "y": .5, "size": .1, "color": "white", "t0": 0, "t1": 1}
+    shared = {**base, "allWordStyle": {"scale": 140}, "wordStyles": [None, {"y": 10}]}
+    per_word = {**base, "wordStyles": [{"scale": 140}, {"scale": 140, "y": 10}]}
+    project = {"width": 200, "height": 200, "fps": 2, "segs": [[0, 1]], "layers": [base, shared, per_word]}
+    rendered = editor.motion_clips(project, cache=tmp_path, library=[
+        {"id": "test", "kind": kind, "code": scene if kind == "scene" else ""}])
+
+    def pixels(layer):
+        folder, meta = rendered[id(layer)]
+        with Image.open(folder / "0001.png") as image:
+            return meta["dx"], meta["dy"], image.size, image.tobytes()
+
+    assert pixels(shared) == pixels(per_word)
+    assert pixels(shared) != pixels(base)

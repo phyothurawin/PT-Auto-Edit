@@ -1111,7 +1111,7 @@ function setLayerField(L, key, value) {
   L[key] = value;
 }
 // "Make default" in Creation: the look a new piece starts with, per kind (text, shape, and each particle effect), kept in this browser
-const CRDEFKEYS = {text: ["font", "size", "color", "grad", "color2", "gang", "gpos", "stroke", "scolor", "shadow", "upper", "maxw", "autoWidth", "align", "lh", "d", "out", "od"],
+const CRDEFKEYS = {text: ["font", "size", "color", "grad", "color2", "gang", "gpos", "stroke", "scolor", "shadow", "upper", "maxw", "autoWidth", "align", "lh", "allWordStyle", "d", "out", "od"],
   shape: ["shape", "sw", "sh", "fill", "bd", "bdc", "rad", "op", "eo", "ea", "d", "out", "od"], pfx: ["fill", "sw", "sh", "op", "d", "out", "od"]};
 let CRDEF = (() => { try { return JSON.parse(localStorage.getItem("creation-defaults")) || {}; } catch (e) { return {}; } })();
 const crDefKey = L => isParticle(L) ? L.anim : isShape(L) ? "shape" : "text", crDefKind = L => isParticle(L) ? "pfx" : isShape(L) ? "shape" : "text";
@@ -1195,7 +1195,10 @@ function crPlay(st, kind, m, w, h) {
   try {
     if (kind == "scene") {
       const host = document.createElement("div"); host.style.cssText = `position:relative;width:${w}px;height:${h}px;overflow:hidden`; st.appendChild(host);
-      tl = SCENE_CORE.build(m.code, m.defaults?.words || SCENE_CORE.words(m.code), host, w, h, []);
+      const layer = {...m.defaults, words: m.defaults?.words || SCENE_CORE.words(m.code)};
+      loadMotionFonts(MOCORE.fonts(layer));
+      tl = SCENE_CORE.build(m.code, layer.words, host, w, h, MOCORE.sceneWordStyles(layer),
+        {colors: layer.colors, scale: layer.sc, allWordStyle: layer.allWordStyle});
     } else {
       const ld = kind == "graphic" ? {...GR, sw: .36, sh: .2, ...(pfxId(m.id) ? {...m.defaults, sw: .75, sh: .75} : {})} : motionAppearance({...defText(), ...(m.defaults || {})}, m);
       if (kind == "text") { if (!(m.defaults && m.defaults.text)) ld.text = MOSAMPLE || "Your words"; ld.size = Math.min(.3, Math.max(ld.size || 0, .24)); ld.maxw = .96; loadMotionFonts(MOCORE.fonts(ld)); }
@@ -1265,11 +1268,22 @@ function renderCreation() {
 }
 // ---- the pieces
 function crPut(pieces) {
-  CRDOC.len = Math.max(CRDOC.len, ...pieces.map(p => p.rt1)); CRDOC.pieces.push(...pieces); CRPICK = pieces[pieces.length - 1];
-  crSaveDraft(); renderCrStage(); renderCrInsp(); CRT = 0; crRun(true);
+  if (!pieces.length) return;
+  const first = Math.min(...pieces.map(p => p.rt0));
+  const end = CRT + (Math.max(...pieces.map(p => p.rt1)) - first);
+  if (end > 60 + 1e-6) return toast("Move the playhead earlier to fit this motion within 60 seconds.");
+  for (const p of pieces) {
+    p.rt0 = CRT + (p.rt0 - first);
+    p.rt1 = Math.min(60, CRT + (p.rt1 - first));
+  }
+  CRDOC.len = Math.max(CRDOC.len, Math.min(60, end));
+  CRDOC.pieces.push(...pieces); CRPICK = pieces[pieces.length - 1];
+  crSaveDraft(); renderCrStage(); renderCrInsp();
 }
 function crAdd(kind, id) {
-  const m = MOLIB.find(x => x.id == id); if (!m) return; const len = CRDOC.len;
+  const m = MOLIB.find(x => x.id == id); if (!m) return;
+  const remaining = CRDOC.len - CRT;
+  const len = remaining >= .1 ? remaining : Math.max(.1, Math.min(3, 60 - CRT));
   if (kind == "graphic") { const g = {...GR, ...SHADOW_DEFAULT, ...structuredClone(m.defaults || {}), ...structuredClone(CRDEF[pfxId(id) ? id : "shape"] || {})}; return crPut([{type: "motion", anim: id, d: 1, ...g, text: pfxId(id) ? m.name : shapeName(g.shape), x: .5, y: .5, rt0: 0, rt1: len}]); }
   if (kind == "scene") {
     const words = m.defaults?.words?.slice() || SCENE_CORE.words(m.code); let dur = len;
@@ -1304,7 +1318,7 @@ function renderCrStage() {
       <button id="crClear" title="Take every piece off the canvas">Clear canvas</button><button id="crUpdate">Save Changes</button><button id="crSend" class="on">Save to My library</button><button id="crDiscard" title="Restore the last saved version">Discard</button></div>
     <div id="crArea"><div id="crCanvas"><div id="crKfGuide" hidden><span></span></div><button type="button" id="crAnchor" hidden aria-label="Keyframe anchor" title="Drag to move the keyframe pivot">+</button><div id="crRzh" title="Drag to resize"></div></div></div>
     <div id="crBar"><button id="crPlayB"></button><div class="crscrub"><input type="range" id="crScrub" min="0" max="${CRDOC.len}" step=".01" value="${Math.min(CRT, CRDOC.len)}"></div><span id="crTime" class="note" style="margin:0;min-width:84px"></span>
-      <label class="crchk"><input type="checkbox" id="crLoop" ${CRLOOP ? "checked" : ""}> Loop</label><label class="crchk">Length <input type="number" id="crLen" min=".5" max="30" step=".1" value="${CRDOC.len}"> s</label></div>
+      <label class="crchk"><input type="checkbox" id="crLoop" ${CRLOOP ? "checked" : ""}> Loop</label><label class="crchk">Length <input type="number" id="crLen" min=".5" max="60" step=".1" value="${CRDOC.len}"> s</label></div>
     <div id="crLayers"></div>`;
   mid.querySelectorAll("[data-bg]").forEach(b => b.onclick = () => { CRDOC.bg = b.dataset.bg; crSaveDraft(); renderCrStage(); });
   $("#crClear").onclick = () => { if (CRDOC.pieces.length && !confirm("Take every piece off the canvas?")) return; CRDOC.pieces = []; CRPICK = null; crSaveDraft(); crDraw(); renderCrInsp(); };
@@ -1318,7 +1332,7 @@ function renderCrStage() {
   $("#crScrub").oninput = e => { crRun(false); CRT = +e.target.value; crDraw(); if (CRPICK && !isScene(CRPICK)) renderCrInsp(); };
   $("#crLoop").onchange = e => { CRLOOP = e.target.checked; };
   $("#crLen").onchange = e => {
-    const old = CRDOC.len, len = Math.min(30, Math.max(.5, +e.target.value || old)); CRDOC.len = len;
+    const old = CRDOC.len, len = Math.min(60, Math.max(.5, +e.target.value || old)); CRDOC.len = len;
     CRDOC.pieces.forEach(p => { if (p.rt1 >= old - .001 || p.rt1 > len) p.rt1 = len; p.rt0 = Math.min(p.rt0, len - .1); });  // pieces that lasted to the end still do
     CRT = Math.min(CRT, len); crSaveDraft(); renderCrStage(); renderCrInsp();
   };
@@ -1635,6 +1649,9 @@ function crBindInsp(el, L) {
 const templateCategories = () => [...new Set(PICKS.map(item => item.category).filter(Boolean))].sort((a, b) => a.localeCompare(b));
 function chooseTemplateCategory(title, category = "", name) {
   const pop = $("#pop"), card = $("#card"), categories = templateCategories();
+  const saving = name !== undefined, full = saving && PICKS.length >= 300;
+  const targets = [...PICKS].sort((a, b) => (a.category || "").localeCompare(b.category || "") || a.name.localeCompare(b.name));
+  const canReplace = saving && targets.length > 0;
   card.innerHTML = `<h3>${esc(title)}</h3><form id="templateForm">
     ${name === undefined ? "" : `<div class="row"><label for="templateName">Name</label><input id="templateName" required maxlength="80" value="${esc(name)}"></div>`}
     <div class="row"><label for="templateCategory">Category</label><select id="templateCategory">
@@ -1642,7 +1659,16 @@ function chooseTemplateCategory(title, category = "", name) {
       ${categories.map((group, i) => `<option value="${i}" ${group === category ? "selected" : ""}>${esc(group)}</option>`).join("")}
       <option value="new">New category…</option></select></div>
     <div class="row" id="templateNewRow" style="display:none"><label for="templateNew">New category</label><input id="templateNew" maxlength="60"></div>
-    <div class="row"><button type="submit" class="on">Save</button><button type="button" id="templateCancel">Cancel</button></div></form>`;
+    ${full ? '<p class="note">My library is full. Choose a template to replace.</p>' : ""}
+    <div class="row"><button type="submit" class="on" ${full ? "disabled" : ""}>Save</button>
+    ${saving ? `<button type="button" id="templateReplace" ${canReplace ? "" : "disabled"}>Replace existing template</button>` : ""}
+    <button type="button" id="templateCancel">Cancel</button></div></form>
+    ${canReplace ? `<form id="replacementForm" hidden>
+      <div class="row"><label for="replacementTarget">Template to replace</label><select id="replacementTarget" required>
+        <option value="">Choose a template…</option>
+        ${targets.map(t => `<option value="${esc(t.id)}">${esc(t.category || "Uncategorised")} / ${esc(t.name)}</option>`).join("")}</select></div>
+      <p class="note">The selected template keeps its name and category.</p>
+      <div class="row"><button class="on" type="submit" disabled>Replace template</button><button type="button" id="replacementBack">Back</button><button type="button" id="replacementCancel">Cancel</button></div></form>` : ""}`;
   const form = $("#templateForm"), list = $("#templateCategory"), newInput = $("#templateNew");
   list.onchange = () => {
     const isNew = list.value === "new";
@@ -1658,9 +1684,24 @@ function chooseTemplateCategory(title, category = "", name) {
     const backdrop = e => { if (e.target === pop) close(null); };
     pop.addEventListener("click", backdrop);
     $("#templateCancel").onclick = () => close(null);
-    form.onkeydown = e => { if (e.key === "Escape") { e.preventDefault(); close(null); } };
+    const escape = e => { if (e.key === "Escape") { e.preventDefault(); close(null); } };
+    form.onkeydown = escape;
+    if (canReplace) {
+      const replacement = $("#replacementForm"), target = $("#replacementTarget"), submit = replacement.querySelector('[type="submit"]');
+      $("#templateReplace").onclick = () => { form.hidden = true; replacement.hidden = false; target.focus(); };
+      $("#replacementBack").onclick = () => { replacement.hidden = true; form.hidden = false; $("#templateReplace").focus(); };
+      $("#replacementCancel").onclick = () => close(null);
+      replacement.onkeydown = escape;
+      target.onchange = () => { submit.disabled = !target.value; };
+      replacement.onsubmit = e => {
+        e.preventDefault();
+        const item = targets.find(t => t.id === target.value);
+        if (item) close({replace: item});
+      };
+    }
     form.onsubmit = e => {
       e.preventDefault();
+      if (full) return;
       const value = list.value === "new" ? newInput.value.trim() : list.value === "" ? "" : categories[Number(list.value)];
       const newName = $("#templateName")?.value.trim();
       if ((list.value === "new" && !value) || (name !== undefined && !newName)) return;
@@ -1689,26 +1730,28 @@ async function crSend(asCopy = false) {
   if (CRDOC.pieces.length > 40) return toast("A template can include up to 40 layers.");
   const selected = !asCopy && CREDT && PICKS.find(item => item.id === CREDT.id);
   if (!asCopy && CREDT && !selected) return toast("This template is no longer in My library.");
-  if (!selected && PICKS.length >= 300) return toast("My library is full.");
   CRPENDING = true;
   try {
-    const details = selected || await chooseTemplateCategory("Save template to My library", "", CRDOC.pieces.map(crName).join(" + ").slice(0, 80));
+    const details = selected ? {replace: selected} : await chooseTemplateCategory("Save template to My library", "", CRDOC.pieces.map(crName).join(" + ").slice(0, 80));
     if (!details) return;
+    const target = details.replace;
     const doc = structuredClone(CRDOC);
-    const item = {...details, id: selected?.id || "pick-" + crypto.randomUUID(), kind: "creation", doc};
-    PICKS = (await api("/api/ed/savepick", {item, previous: selected?.doc})).items;
+    const item = {...(target || details), id: target?.id || "pick-" + crypto.randomUUID(), kind: "creation", doc};
+    const previous = target && (CREDT?.id === target.id ? CREDT.previous : target.doc);
+    PICKS = (await api("/api/ed/savepick", {item, previous})).items;
     const saved = JSON.stringify(doc);
-    CREDT = {id: item.id, draft: CREDT?.draft ?? null, saved};
+    const entry = PICKS.find(pk => pk.id === item.id);
+    CREDT = {id: item.id, draft: CREDT?.draft ?? null, saved, previous: entry.doc};
     if (CREDT.draft == null) {
       CRBASE = saved;
       try { localStorage.setItem("creation-checkpoint", CRBASE); } catch (e) {}
     }
-    toast("Saved in My library.");
+    toast(target && asCopy ? "Replaced " + entry.name + " in My library." : "Saved in My library.");
   } catch (err) { toast(err.message); }
   finally { CRPENDING = false; }
 }
 function crEditTemplate(item) {
-  CREDT = {id: item.id, draft: JSON.stringify(CRDOC), saved: JSON.stringify(item.doc)};
+  CREDT = {id: item.id, draft: JSON.stringify(CRDOC), saved: JSON.stringify(item.doc), previous: item.doc};
   CRT = 0; crRestoreDoc(CREDT.saved); openCreation("graphics");
 }
 // ---------------------------------------------------------------- main screen: My library (what Creation sent)
@@ -1774,9 +1817,16 @@ async function updateLibrary(update) {
   catch (err) { toast(err.message); }
   finally { CRPENDING = false; }
 }
-function addPick(pk) {  // My library -> the timeline: every piece becomes its own layer, starting at the red line (or at the picked part)
-  const part = pickedPart(), base = part ? part[0] : vid.currentTime || 0;
-  const made = pk.doc.pieces.map(p => { const L = structuredClone(p); delete L.rt0; delete L.rt1; L.t0 = +Math.min(DUR() - .2, base + p.rt0).toFixed(2); L.t1 = +Math.min(DUR(), base + p.rt1).toFixed(2); return L; }).filter(L => L.t1 > L.t0);
+function addPick(pk) {
+  const base = timelineTime(vid.currentTime || 0), end = timelineDuration();
+  const first = Math.min(...pk.doc.pieces.map(p => p.rt0));
+  const made = [];
+  for (const piece of pk.doc.pieces) {
+    const {rt0, rt1, ...layer} = structuredClone(piece);
+    const start = base + (rt0 - first), stop = Math.min(end, base + (rt1 - first));
+    if (stop <= start) continue;
+    made.push({...layer, t0: sourceTime(start), t1: sourceTime(stop, true)});
+  }
   if (!made.length) return toast("Move the red line earlier: it does not fit before the end.");
   P.layers.push(...made); changed(false);
   if (made.length == 1) select(made[0]); else { MULTI = made; sel = null; renderSide(); renderTL(); drawOv(); }
@@ -1806,7 +1856,7 @@ function motionHead(L) {
       ${motionStyles(L)}
       <div class="row"><label for="stackWords">Stack words</label><input type="checkbox" id="stackWords" ${motionAppearance(L).stack ? "checked" : ""}></div>`;
 }
-const MOTION_STYLE_KEYS = [...SHADOW_KEYS, "wght", "grad", "color2", "gang", "gpos", "font", "size", "color", "stroke", "scolor", "shadow", "bg", "pad", "upper", "maxw", "autoWidth", "align", "lh", "accent", "stack", "wordStyles", "x", "y", "rot", "blend", "d", "sfx", "sfx_vol", "sfx_at", "sfx_len"];
+const MOTION_STYLE_KEYS = [...SHADOW_KEYS, "wght", "grad", "color2", "gang", "gpos", "font", "size", "color", "stroke", "scolor", "shadow", "bg", "pad", "upper", "maxw", "autoWidth", "align", "lh", "accent", "stack", "allWordStyle", "wordStyles", "x", "y", "rot", "blend", "d", "sfx", "sfx_vol", "sfx_at", "sfx_len"];
 const motionWordSelection = new WeakMap();
 function motionStyles(L) {
   const m = MOLIB.find(item => item.id === L.anim);
@@ -1828,26 +1878,43 @@ function renderMotionWords(L, root = $("#motionWordControls"), done = () => { ch
   if (!root) return;
   const words = isScene(L) ? L.words || [] : MOCORE.words(L.text);
   if (!words.length) { root.innerHTML = ""; return; }
-  const index = Math.min(motionWordSelection.get(L) || 0, words.length - 1);
-  const style = L.wordStyles?.[index] || {};
+  const index = Math.min(motionWordSelection.get(L) ?? -1, words.length - 1), all = index === -1;
+  const style = (all ? L.allWordStyle : MOCORE.wordStyle(L, index)) || {};
+  const overrides = L.wordStyles?.some(Boolean);
+  const canReset = all ? L.allWordStyle || overrides : L.wordStyles?.[index];
   root.innerHTML = `<h4>Word controls</h4>
-    <div class="row"><label>Word</label><select data-word-choice aria-label="Word">${words.map((word, i) => `<option value="${i}" ${i === index ? "selected" : ""}>${i + 1}. ${esc(word)}</option>`).join("")}</select></div>
+    <div class="row"><label>Word</label><select data-word-choice aria-label="Word"><option value="-1" ${all ? "selected" : ""}>All text</option>${words.map((word, i) => `<option value="${i}" ${i === index ? "selected" : ""}>${i + 1}. ${esc(word)}</option>`).join("")}</select></div>
+    ${all && overrides ? '<div class="note" data-word-note>Some words have individual settings. Changing a setting here applies it to every word.</div>' : ""}
     <div class="row"><label>Font</label><select data-word-font aria-label="Word font"><option value="">Use original font</option>
       ${style.font && !MOTION_FONTS.some(f => f.file === style.font) ? `<option selected value="${esc(style.font)}">${esc(style.font)}</option>` : ""}${fontOpts(style.font, MOTION_FONTS)}</select></div>
     ${[["x", "X offset", -150, 150, 0], ["y", "Y offset", -150, 150, 0], ["scale", "Scale", 10, 500, 100]].map(([key, label, min, max, initial]) =>
       numberControl(label, "data-word-style", key, style[key] ?? initial, min, max, 1)).join("")}
-    <button data-word-reset ${L.wordStyles?.[index] ? "" : "disabled"}>Reset this word</button>`;
+    <button data-word-reset ${canReset ? "" : "disabled"}>${all ? "Reset all text" : "Reset this word"}</button>`;
   const reset = root.querySelector("[data-word-reset]");
   root.querySelector("[data-word-choice]").onchange = e => { motionWordSelection.set(L, +e.target.value); renderMotionWords(L, root, done); };
   const update = (key, value) => {
-    L.wordStyles ||= [];
-    L.wordStyles[index] = {...L.wordStyles[index], [key]: value};
+    if (all) {
+      L.allWordStyle = {...L.allWordStyle, [key]: value};
+      L.wordStyles?.forEach((word, i) => {
+        if (!word || !(key in word)) return;
+        delete word[key];
+        if (!Object.keys(word).length) L.wordStyles[i] = null;
+      });
+      if (!L.wordStyles?.some(Boolean)) root.querySelector("[data-word-note]")?.remove();
+    } else {
+      L.wordStyles ||= [];
+      L.wordStyles[index] = {...L.wordStyles[index], [key]: value};
+    }
     reset.disabled = false;
     done();
   };
   root.querySelector("[data-word-font]").onchange = e => update("font", e.target.value);
   root.querySelectorAll("[data-word-style]").forEach(input => bindNumberControl(input, value => update(input.dataset.wordStyle, value)));
-  reset.onclick = () => { L.wordStyles[index] = null; renderMotionWords(L, root, done); done(); };
+  reset.onclick = () => {
+    if (all) { delete L.allWordStyle; delete L.wordStyles; }
+    else L.wordStyles[index] = null;
+    renderMotionWords(L, root, done); done();
+  };
 }
 function bindMotion(s, L) {
   renderMotionWords(L);

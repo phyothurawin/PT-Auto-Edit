@@ -1,15 +1,19 @@
 # PT Auto Edit motion handoff
 
-## Apply the download to an existing checkout
+## Install the update on Windows
 
-Extract the ZIP into a separate folder. In a terminal opened in your existing PT-Auto-Edit checkout, use the path to the extracted Git bundle:
+1. Close both PT tools and their server windows.
+2. Save **PT-Auto-Edit-Update.zip** in **Downloads**. Right-click it, choose **Extract All** and accept **Downloads\PT-Auto-Edit-Update** as the destination. Open that extracted folder to find this handoff, the Git bundle and **Update-files**.
+3. Open your existing **PT-Auto-Edit** folder, the one containing **Edit Tool.bat**, **Livestream Clip Tool.bat**, **edit-tool** and **clip-tool**. If you cloned this folder from GitHub, open PowerShell here and run:
 
-```sh
-git fetch "/path/to/PT-Auto-Edit-Motions.bundle" feat/transcript-motions
-git merge FETCH_HEAD
+```powershell
+git fetch "$env:USERPROFILE\Downloads\PT-Auto-Edit-Update\PT-Auto-Edit-Motions.bundle" feat/transcript-motions
+git merge --no-edit FETCH_HEAD
 ```
 
-This merges the feature commit with your local history. Keep your existing template library, fonts and projects in place. You can also launch the tools from the extracted folder to try them before merging.
+If you extracted somewhere else, use the full path to your extracted bundle in the first command. Run the merge after the fetch succeeds. Git installs the update in your current branch. Keep using the launchers in your existing folder. If Git reports a conflict with local edits, give local Codex this handoff and the Git message so it can merge both sets of changes. The bundle includes the previous motion integration and this update.
+
+**If your existing installation came from an extracted ZIP and has no Git history**, copy the two folders **inside Update-files** (`clip-tool` and `edit-tool`) into your existing **PT-Auto-Edit** folder. In Windows Explorer, choose **Replace the files in the destination** for those program files. Copy this **HANDOFF.md** alongside the two launchers if you want local Codex to find it there. The update covers only changed program and test files. Your template JSON, media, projects and fonts are outside the update. If you have edited the program files locally, let local Codex compare your copy to **Update-files** before replacing those files.
 
 ## Use the update
 
@@ -21,7 +25,11 @@ In **Edit Tool → Creation**, add a text animation or motion graphic. Position 
 
 **Fit width to words** sizes new animated text from the typed line and follows font and size changes. An explicit line break or stacked-words preset still lays out multiple lines. Turn fitting off for the manual **Max width** control. Existing templates keep their saved width settings. Drag the numeric fields or click to type. Drag the gradient direction dial to set its angle. **Add font** under the font selector accepts local TTF and OTF files. The renderer and preview use the Edit Tool's fonts directory.
 
-**Save Changes** updates the library template open for editing. On a new canvas it saves a local checkpoint. **Save to My library** creates a separate named entry. **Discard** returns to the last saved state.
+**Word controls → All text** sets the font, X offset, Y offset or scale for every word in the selected animation or scene, including words added later. Choose a single word for an exception. Changing one property under **All text** also updates that property on words with individual settings. **Reset this word** restores the shared settings. **Reset all text** clears shared and individual word styling.
+
+**Save Changes** updates the library template open for editing. On a new canvas it saves a local checkpoint. Under **Save to My library**, **Save** creates a separate entry. **Replace existing template** lets you choose by category and name, then **Replace template** saves the current canvas into that entry. It keeps the template ID, name and category so existing Short placements still find it. **Discard** returns to the last saved state.
+
+New text animations and motion graphics start at the Creation playhead. Paused playback stays paused. On the main timeline, click a saved template to place its first layer at the playhead. Its other layers keep their timing relative to the first, including when video gaps are hidden.
 
 ## Code paths
 

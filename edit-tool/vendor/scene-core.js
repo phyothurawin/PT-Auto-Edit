@@ -20,14 +20,33 @@
         return w == null ? m : `const ${n} = ${JSON.stringify(String(w))};`;
       });
       let ci = 0; src = src.replace(CRE, (m, n) => { const c = opt.colors?.[ci++]; return /^#[0-9a-fA-F]{3,8}$/.test(c || "") ? `const ${n} = "${c}";` : m; });
-      if (styles.some(Boolean)) src = src.replace(/(\w+)\.textContent\s*=\s*(\w+);/g, (m, node, name) =>
-        indices.has(name) ? `${m} ${node}.setAttribute("data-motion-word", "${indices.get(name)}");` : m);
-      const tl = new Function("gsap", "CustomEase", "host", src + "\nreturn initMotion(host);")(gsap, window.CustomEase, host);
+      const tagWord = (index, make, ...args) => {
+        const result = make(...args);
+        (result.g || result).setAttribute("data-motion-word", index);
+        return result;
+      };
+      if (styles.some(Boolean)) {
+        src = src.replace(/(\w+)\.textContent\s*=\s*(\w+);/g, (m, node, name) =>
+          indices.has(name) ? `${m} ${node}.setAttribute("data-motion-word", "${indices.get(name)}");` : m);
+        // The UI templates draw a label as one SVG text node or a group of rolling digits.
+        src = src.replace(/\bUI\.(text|odometer)\(([^,\n]+,\s*(?:[^,\n]+,\s*)?)(\w+_text_content)\s*,/g,
+          (m, method, args, name) => indices.has(name) ? `tagWord(${indices.get(name)}, UI.${method}, ${args}${name},` : m);
+      }
+      const tl = new Function("gsap", "CustomEase", "host", "tagWord", src + "\nreturn initMotion(host);")(gsap, window.CustomEase, host, tagWord);
       tl.pause();
-      host.querySelectorAll("text[data-motion-word]").forEach(node => {
-        const style = styles[+node.dataset.motionWord];
+      if (!styles.some(Boolean) && !opt.allWordStyle) return tl;
+      host.querySelectorAll("[data-motion-word], text").forEach(node => {
+        if (node.parentElement.closest("[data-motion-word]")) return;
+        const text = node.textContent, slot = words?.indexOf(text);
+        const index = node.hasAttribute("data-motion-word") ? +node.dataset.motionWord
+          : slot >= 0 && slot === words.lastIndexOf(text) ? slot : -1;
+        const style = styles[index] || opt.allWordStyle;
         if (!style) return;
-        if (style.font) node.style.fontFamily = JSON.stringify("f:" + style.font) + ", sans-serif";
+        if (style.font) {
+          const family = JSON.stringify("f:" + style.font) + ", sans-serif";
+          node.style.fontFamily = family;
+          node.querySelectorAll("text").forEach(child => child.style.fontFamily = family);
+        }
         const group = document.createElementNS(node.namespaceURI, "g");
         group.style.transformBox = "fill-box";
         group.style.transformOrigin = "center";
