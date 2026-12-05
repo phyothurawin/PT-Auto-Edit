@@ -1,0 +1,167 @@
+"""Bind PT templates to retained speech and composite the same layers shown in preview."""
+from bisect import bisect_left
+from copy import deepcopy
+from functools import lru_cache
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+EDIT = Path(__file__).resolve().parents[1] / "edit-tool"
+VENDOR = ("gsap.min.js", "CustomEase.min.js", "ui-kit.js", "ffx-presets.js", "motion-core.js", "scene-core.js", "motion-player.js")
+
+
+def bridge(action, job=None):
+    result = subprocess.run([sys.executable, str(EDIT / "clip_motion_bridge.py"), action],
+                            input=json.dumps(job).encode(), capture_output=True, cwd=EDIT)
+    if result.returncode:
+        raise ValueError("PT motion " + action + " failed: " + result.stderr.decode(errors="replace")[-600:])
+    return json.loads(result.stdout)
+
+
+def catalog_stamp():
+    settings_dir = Path(os.environ.get("APPDATA", EDIT)) / "clip-tool"
+    files = [settings_dir / name for name in ("editor.json", "my-library.json", "text-stacks.json", "motion-library.json")]
+    files += [EDIT / "editor.py", EDIT / "clip_motion_bridge.py",
+             *sorted((EDIT / "template-library").glob("*.json")), *sorted((EDIT / "templates").glob("*.js"))]
+    return tuple((str(f), f.stat().st_mtime_ns) for f in files if f.is_file())
+
+
+@lru_cache(maxsize=1)
+def catalog(stamp):
+    return bridge("catalog")
+
+
+def resolve(p, c, segments, words, assignments=None):
+    """Rebuild visible words and output times after every trim, split, reorder or caption edit."""
+    assignments = p["decisions"].get(c, {}).get("motions", []) if assignments is None else assignments
+    if not assignments:
+        return []
+    library = catalog(catalog_stamp())
+    result = []
+    for entry in assignments:
+        template = library["templates"].get(entry["template"])
+        item = {**entry, "layers": [], "ranges": [], "name": template["name"] if template else entry["name"]}
+        result.append(item)
+        if not template or not words:
+            item["error"] = "Template is missing." if not template else "Word timings are missing."
+            continue
+        lo, hi = entry["source"]
+        offset = 0
+        runs = []
+        covered_until = None
+        for start, end in segments:
+            a, b = max(lo, start), min(hi, end)
+            if b > a:
+                first = bisect_left(words, a, key=lambda w: (w[1] + w[2]) / 2)
+                last = bisect_left(words, b, key=lambda w: (w[1] + w[2]) / 2)
+                if first < last:
+                    x, y = max(a, words[first][1]), min(b, words[last-1][2])
+                    t = offset + x - start
+                    text = [p.get("caption_edits", {}).get(str(i), words[i][0]) for i in range(first, last)]
+                    # Join only consecutive kept intervals. Unrelated speech between them stays clear.
+                    if runs and covered_until is not None and abs(covered_until - (offset + a - start)) < .001:
+                        runs[-1][1] = offset + y - start
+                        runs[-1][2].extend(text)
+                    else:
+                        runs.append([t, offset + y - start, text])
+                    item["ranges"].append([x, y])
+                    covered_until = offset + b - start
+            offset += end-start
+        try:
+            for t, end, text in runs:
+                item["layers"].extend(bind(template["doc"], text, t, end, library["motions"]))
+        except ValueError as error:
+            item["layers"].clear()
+            item["error"] = str(error)
+    return result
+
+
+def bind(doc, words, start, end, definitions):
+    pieces = deepcopy(doc["pieces"])
+    slots = []
+    for layer in sorted(pieces, key=lambda p: p["rt0"]):
+        anim = layer.get("anim", "")
+        if anim and anim not in definitions:
+            raise ValueError("Missing component in PT template: " + anim)
+        if layer.get("shape"):
+            continue
+        if definitions.get(anim, {}).get("kind") == "scene":
+            slots.extend((layer, i) for i in range(len(layer.get("words", []))))
+        else:
+            slots.append((layer, None))
+    if not slots:
+        label = {"type": "motion", "anim": "", "autoWidth": True, "size": .05, "color": "#ffffff",
+                 "x": .5, "y": .5, "rt0": 0, "rt1": doc["len"]}
+        pieces.append(label)
+        slots.append((label, None))
+    for i, (layer, slot) in enumerate(slots):
+        # Preserve reading order, giving the earliest slots the extra words.
+        count, extra = divmod(len(words), len(slots))
+        first = i * count + min(i, extra)
+        text = " ".join(words[first:first + count + (i < extra)])
+        if slot is None:
+            layer["text"] = text
+        else:
+            layer["words"][slot] = text
+    scale = (end - start) / doc["len"]
+    layers = []
+    for layer in pieces:
+        layer["t0"] = start + max(0, layer["rt0"]) * scale
+        layer["t1"] = min(end, start + layer["rt1"] * scale)
+        if layer["t1"] <= layer["t0"] or layer.get("off"):
+            continue
+        layer["d"] = max(.001, layer.get("d", 1) * scale)
+        definition = definitions.get(layer.get("anim"), {})
+        if definition.get("fixed") or definition.get("kind") == "scene":
+            layer["templateRate"] = 1 / scale
+        if layer.get("od") is not None:
+            layer["od"] *= scale
+        for key in layer.get("kf", []):
+            key["t"] *= scale
+        layers.append(layer)
+    return layers
+
+
+def export_signature(items):
+    library = catalog(catalog_stamp())
+    ids = {layer["anim"] for item in items for layer in item["layers"] if layer.get("anim")}
+    font_dir = Path(library["fonts_dir"])
+    font_stamp = [(f.name, f.stat().st_mtime_ns) for f in sorted(font_dir.glob("*")) if f.is_file()]
+    files = [EDIT / "render_motion.js", *(EDIT / "vendor" / f for f in VENDOR)]
+    return [items, [library["motions"].get(k) for k in sorted(ids)], font_stamp, [f.stat().st_mtime_ns for f in files]]
+
+
+def composite(items, size, fps, duration, work, inputs, graph):
+    layers = []
+    for item in items:
+        if item.get("error"):
+            raise ValueError(item["name"] + ": " + item["error"])
+        layers.extend(item["layers"])
+    if not layers:
+        return graph
+    w, h = size
+    project = {"width": w, "height": h, "fps": fps, "segs": [[0, duration]], "layers": layers}
+    frames = bridge("frames", {"project": project, "work": str(work)})
+    graph = graph.removesuffix("[v]") + "[premotion]"
+    current = "premotion"
+    idx = inputs.count("-i")
+    for i, (layer, (folder, meta)) in enumerate(zip(layers, frames, strict=True)):
+        inputs += ["-framerate", str(meta["fps"]), "-start_number", "1", "-i", str(Path(folder) / "%04d.png")]
+        x, y = layer.get("x", .5) * w + meta["dx"], layer.get("y", .5) * h + meta["dy"]
+        a, b = layer["t0"], layer["t1"]
+        label = "v" if i == len(layers) - 1 else f"motion{i}"
+        graph += f";[{idx+i}:v]format=rgba,settb=AVTB,setpts=PTS-STARTPTS+{a:.6f}/TB[pt{i}]"
+        position = f"x={x:.2f}:y={y:.2f}:enable='gte(t,{a:.6f})*lt(t,{b:.6f})'"
+        mode = {"screen": "screen", "add": "addition", "lighten": "lighten",
+                "multiply": "multiply", "darken": "darken"}.get(layer.get("blend"))
+        if mode:
+            neutral = "white" if mode in ("multiply", "darken") else "black"
+            graph += (f";color=c={neutral}:s={w}x{h}:r={fps}:d={duration:.6f},format=rgba[neutral{i}];"
+                      f"[neutral{i}][pt{i}]overlay={position},format=gbrp[paint{i}];"
+                      f"[{current}]format=gbrp[under{i}];[under{i}][paint{i}]blend=all_mode={mode},format=yuv420p[{label}]")
+        else:
+            graph += f";[{current}][pt{i}]overlay={position}[{label}]"
+        current = label
+    return graph

@@ -133,11 +133,12 @@ body:has(#C.setup){grid-template-areas:"top top top" "L C C" "L C C"}body:has(#C
 .caption-options{padding:8px 0;border-bottom:1px solid var(--ln);margin-bottom:9px}
 .caption-options label{display:inline-flex;align-items:center;gap:4px;margin:4px}
 .caption-options input[type=range]{width:85px}
+#motion-overlay{position:absolute;overflow:hidden;pointer-events:none}#motion-overlay .pt-layer{position:absolute;transform:translate(-50%,-50%)}.pt-motions{padding:7px 0;border-bottom:1px solid var(--ln)}.pt-motions select{max-width:100%}.pt-motions summary{cursor:pointer;font-weight:600}
 </style></head><body>
 <header id="top"><div class="brand"><span class="logo">✂</span>Clip tool</div><button type="button" hidden data-pt-open="edit" title="Switch to Edit Tool">Edit Tool ↗</button><nav id="tnav"></nav><div id="tmid"></div><div id="tright"></div></header>
 <section id="L"></section>
 <section id="C"><div id="back"><button title="Back to the review screen" onclick="goReview()">← Back to review</button></div><div id="setup"></div><div id="head"></div>
-  <div class="stage"><span id="caption-overlay" hidden></span><video preload="metadata" onclick="togglePlay()"></video><canvas id="lutcv"></canvas><button id="fsbtn" title="Full screen (Esc to leave). The title card shows too; Space plays and pauses." onclick="toggleFS()">⛶</button><div id="blurlay"></div><div id="blay"><video id="brollv" muted playsinline preload="auto"></video><img id="brollimg" alt="" style="display:none"></div><div id="cardlay"><img id="cardov" alt="" draggable="false" title="Drag the title to move it. It is burned into the video when you export."></div></div>
+  <div class="stage"><span id="caption-overlay" hidden></span><video preload="metadata" onclick="togglePlay()"></video><canvas id="lutcv"></canvas><button id="fsbtn" title="Full screen (Esc to leave). The title card shows too; Space plays and pauses." onclick="toggleFS()">⛶</button><div id="blurlay"></div><div id="blay"><video id="brollv" muted playsinline preload="auto"></video><img id="brollimg" alt="" style="display:none"></div><div id="cardlay"><img id="cardov" alt="" draggable="false" title="Drag the title to move it. It is burned into the video when you export."></div><div id="motion-overlay"></div></div>
   <div class="xport"><div class="tcbox"><b id="tc">00:00:00:00</b> <span id="tcd">/ 00:00:00:00</span></div><span class="sp"></span>
     <button title="Go to the start of this clip" onclick="jumpClip(0)">⏮</button><button title="Back one frame (or hold the left arrow)" onclick="stepFrame(-1)">◁</button><button class="pp" id="pp" title="Play or pause (Space)" onclick="togglePlay()">▶</button><button title="Forward one frame" onclick="stepFrame(1)">▷</button><button title="Go to the end of this clip" onclick="jumpClip(1)">⏭</button>
     <span class="sp"></span><button id="mute" title="Sound on or off (only for listening here)" onclick="V().muted=!V().muted;this.textContent=V().muted?'🔇':'🔊'">🔊</button><input type="range" id="vol" min="0" max="500" value="100" style="width:90px" title="Volume of the export: you hear it here. It is set for ALL clips at once (and for clips you make later). 100% = as recorded." oninput="volLive(this.value)" onchange="decide('vol',{value:this.value/100})"><span id="volv" class="mu" style="width:40px;font-size:11px">100%</span></div>
@@ -154,6 +155,14 @@ body:has(#C.setup){grid-template-areas:"top top top" "L C C" "L C C"}body:has(#C
     <div class="lh2">Audio</div><div id="wavebox" title="Audio waveform of the visible range (green = kept by this clip). Click to jump. Drag the white edges to trim." onclick="seekFrac(event)"><canvas></canvas><div id="wov" onmousedown="dragEdge(event)"></div><div id="wph"></div></div>
     <div class="lh2"></div><div id="tlscroll" title="Drag to scroll the timeline"><i onmousedown="tlPan(event)"></i></div>
   </div></section><div id="toast"></div><button id="helpbtn" title="How to use this tool (press ?)" onclick="toggleHelp()">?</button><div id="help" onclick="if(event.target==this)toggleHelp()"><div class="card" id="helpcard"></div></div>
+<script src="/pt-vendor/gsap.min.js"></script>
+<script src="/pt-vendor/CustomEase.min.js"></script>
+<script src="/pt-vendor/ui-kit.js"></script>
+<script src="/pt-vendor/ffx-presets.js"></script>
+<script src="/pt-vendor/motion-core.js"></script>
+<script src="/pt-vendor/scene-core.js"></script>
+<script src="/pt-vendor/motion-player.js"></script>
+<script src="/pt-motions.js"></script>
 <script>
 try { document.documentElement.dataset.theme = localStorage.getItem("clipTheme") || "dark"; } catch (e) { document.documentElement.dataset.theme = "dark"; }
 let OPEN = new Set(), MOREOPEN = false, SRCSET, D, OUT, CUR, KIND = "all", SRC = "orig", CHIP = {reason: null, scope: null}, PLAY = null, MSG = "", VIEW = null, SETSRC = "", SUMMARY = false, TT, MARK = null, HIST = false, PLANV = false, PANEL = null, FIND = "", FILL = [], CAPT = null, EXP = {}, DRAGGED = false, KEYS = (() => { try { return JSON.parse(localStorage.getItem("clipKeys") || "{}"); } catch (e) { return {}; } })(), PROJ = [], MODE = "sel", SEL = null, WAVE = {}, CB = [];
@@ -564,6 +573,7 @@ async function startResolve() {
   catch (e) { if (button) { button.disabled = false; button.nextElementSibling?.closest(".review-activity")?.remove(); } say(e.message); throw e; }
 }
 function load(d) {
+  motionDraft = null;
   D = d; document.body.classList.toggle("portrait", d.p.height > d.p.width); applyDTab(); if (!Object.keys(D.p.resolved).length) { $("#L").innerHTML = projBar(); setup(); return; } let n = 0; CB = D.cues.map(c => { const b = n; n += c[2].split(/\s+/).filter(Boolean).length; return b; }); if (!CUR || !D.p.resolved[CUR]) { CUR = names()[0]; VIEW = null; }
   if (!SRCSET) { SRC = D.p.codec !== "hevc" || ["probably", "maybe"].includes(document.createElement("video").canPlayType('video/mp4; codecs="hvc1.1.6.L120.B0"')) || !D.proxy ? "orig" : "proxy"; SRCSET = 1; }
   draw();
@@ -876,6 +886,7 @@ function markNow(t) {  // highlight the segment under the playhead and keep it i
   const el = i >= 0 && document.querySelector(`#tbl .sg[data-i="${i}"]`); if (el) { el.classList.add("now"); if (!V().paused) el.scrollIntoView({block: "nearest", behavior: "smooth"}); }
 }
 function tick() {
+  paintMotions();
   paintCaptions();
   const v = V(), ph = $("#ph"), [a, b] = VIEW || [0, D.p.duration], t = v.currentTime; syncTC(t);
   if (ph) ph.style.left = ((t - a) / (b - a) * 100) + "%"; markNow(t); brollTick(); lutDraw();
@@ -954,7 +965,8 @@ async function enableCaptions() {
   }
   await setCaption({enabled:true});
 }
-function captionControls() {
+function captionControls() { return motionCard() + clipCaptionControls(); }
+function clipCaptionControls() {
   const s=captionStyle();
   if (!s.enabled) return '<div class="caption-options"><button class="go" onclick="enableCaptions()">Add caption</button></div>';
   const select=(label,key,options)=>`<label>${label} <select onchange="setCaption({${key}:${key==="group"?"Number(this.value)":"this.value"}})">${options.map(([v,t])=>`<option value="${esc(String(v))}" ${v===s[key]?"selected":""}>${esc(t)}</option>`).join("")}</select></label>`;
@@ -1188,6 +1200,7 @@ function fitPop() {  // the menu always opens under the bar; if the window is sh
 // the title card over the preview: sits exactly on the picture (inside the black bars), drag to move, burned in at export
 let CARDKEY = "";
 function layCard() {
+  paintMotions();
   paintCaptions();
   const lay = $("#cardlay"), st = document.querySelector(".stage"), v = V(); if (!lay || !st || !D) return;
   const sw = st.clientWidth, sh = st.clientHeight, vw = v.videoWidth || D.p.width, vh = v.videoHeight || D.p.height, k = Math.min(sw / vw, sh / vh), w = vw * k, h = vh * k;

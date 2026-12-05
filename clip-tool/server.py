@@ -8,6 +8,7 @@ from urllib.parse import urlparse, parse_qs
 from uuid import uuid4
 import chatgpt_review
 import captions
+import motions
 import codex_client
 import broll, clip, icons, learn, titlecard
 
@@ -216,7 +217,8 @@ def payload(a):
     sf = d / ".cache" / "silence.json"
     fonts = {k:captions.family(f) for k,f in captions.imported(clip.APPDATA/"caption-fonts").items()}
     rows = {c:clip.caption_rows(p,c) for c in p["resolved"] if captions.style(p,c)["enabled"] and clip.words_of(p)}
-    return {"caption_fonts":fonts,"caption_rows":rows,"p": p, "cues": [[s, e, clip.clean(t)] for s, e, t in clip.parse_srt(p["srt"])] if p.get("srt") else [],
+    placements = {c: clip.clip_motions(p, c) for c in p["resolved"] if p["decisions"].get(c, {}).get("motions")}
+    return {"motions": placements, "motion_defs": motion_defs([item for items in placements.values() for item in items]), "caption_fonts":fonts,"caption_rows":rows,"p": p, "cues": [[s, e, clip.clean(t)] for s, e, t in clip.parse_srt(p["srt"])] if p.get("srt") else [],
             "sil": json.loads(sf.read_text()) if sf.exists() else [], "proxy": (d / ".cache" / "proxy.mp4").exists(),
             "names": {c: clip.eff_name(p, c) for c in p["resolved"]}, "hist": history(p, d), "plan_newer": plan_newer(p, d), "default_dest": str(clip.default_dest(a.folder, p.get("mode"))),
             "words": json.loads((d / ".cache" / "words.json").read_text()) if (d / ".cache" / "words.json").exists() else []}
@@ -864,6 +866,39 @@ def broll_at_playhead(p, c, b):
     return {"id": uuid4().hex, "file": file, "src": clip.clip_source_at(segs, t), "t": t, "dur": dur}, old
 
 
+def motion_defs(items):
+    keys = {layer.get("anim") for item in items for layer in item["layers"] if layer.get("anim")}
+    if not keys:
+        return {}
+    library = motions.catalog(motions.catalog_stamp())
+    definitions = library["motions"]
+    selected = {k: definitions[k] for k in keys if k in definitions}
+    if any(m.get("kind") == "scene" for m in selected.values()):
+        files = [f.name for f in Path(library["fonts_dir"]).glob("*") if f.suffix.lower() in {".ttf", ".otf"}]
+        return {k: ({**m, "sceneFonts": files} if m.get("kind") == "scene" else m) for k,m in selected.items()}
+    return selected
+
+
+def selected_motion(p, b):
+    c = b["clip"]
+    if c not in p["resolved"] or p["mode"] != "vertical":
+        raise ValueError("Choose a Short first.")
+    library = motions.catalog(motions.catalog_stamp())
+    template = library["templates"].get(b["template"])
+    if not template:
+        raise ValueError("Refresh the template library and choose a template.")
+    words = clip.words_of(p) or []
+    first, last = sorted((int(b["first"]), int(b["last"])))
+    if not 0 <= first <= last < len(words):
+        raise ValueError("Select transcript words in this Short.")
+    entry = {"id": uuid4().hex, "template": b["template"], "name": template["name"],
+             "source": [words[first][1], words[last][2]]}
+    preview, = motions.resolve(p, c, clip.eff_segs(p,c), words, [entry])
+    if not preview["layers"]:
+        raise ValueError(preview.get("error") or "Select words inside a retained segment.")
+    return entry, preview
+
+
 def decide(a, b):
     p, c = clip.load(a), b.get("clip")
     act, st = b["action"], UNDO.setdefault(a.out, [])
@@ -881,6 +916,8 @@ def decide(a, b):
         p["resolved"], p["decisions"] = res, dec
         for k, v in p["decisions"].items(): v["log"] = logs.get(k, [])
         c = c if c in res else next(iter(res), None); clip.log_decision(a, p, c, act); clip.save(a, p); return c  # None when the project has no clips (e.g. undoing a sync into an empty project)
+    if act == "motionadd":
+        entry, _ = selected_motion(p, b)
     if act in ("brolladd", "brolltrim", "brollcut", "brollpos"):
         for i, item in enumerate(p.get("broll_add", {}).get(c, [])):
             item.setdefault("id", f"legacy-{i}")
@@ -912,7 +949,11 @@ def decide(a, b):
              "de": round(b["e"] - x["e"] - n0.get("de", 0), 2) if b.get("e") is not None else 0}; act = "nudge"
     segs = p["resolved"][c]["segments"] if c in p["resolved"] else []
     kw0, ret = {}, None
-    if act == "captionstyle":
+    if act == "motionadd":
+        d.setdefault("motions", []).append(entry)
+    elif act == "motionremove":
+        d["motions"] = [x for x in d.get("motions", []) if x["id"] != b["id"]]
+    elif act == "captionstyle":
         d["caption"] = captions.validate({**captions.style(p,c), **b["style"]}, clip.APPDATA/"caption-fonts")
     elif act == "captiondefault":
         p["caption_default"] = captions.style(p,c)
@@ -1124,6 +1165,20 @@ class H(BaseHTTPRequestHandler):
         u = urlparse(self.path); q = {k: v[0] for k, v in parse_qs(u.query).items()}
         try:
             if u.path == "/": return self.send(200, (HERE / "ui.html").read_bytes(), "text/html; charset=utf-8")
+            if u.path == "/pt-motions.js":
+                return self.send(200, (HERE / "pt-motions.js").read_bytes(), "text/javascript")
+            if u.path.startswith("/pt-vendor/") and u.path[11:] in motions.VENDOR:
+                return self.send(200, (motions.EDIT / "vendor" / u.path[11:]).read_bytes(), "text/javascript")
+            if u.path == "/api/motions":
+                catalog = motions.catalog(motions.catalog_stamp())
+                return self.send(200, [{"id": k, "name": t["name"]} for k,t in catalog["templates"].items()])
+            if u.path == "/api/motionfont":
+                filename = q["font"]
+                folder = Path(motions.catalog(motions.catalog_stamp())["fonts_dir"]).resolve()
+                font = (folder / filename).resolve()
+                if font.parent != folder or font.suffix.lower() not in {".ttf",".otf",".ttc",".otc"} or not font.is_file():
+                    return self.send(404, {"error": "Font unavailable"})
+                return self.send(200, font.read_bytes(), "application/octet-stream")
             if u.path == "/api/projects": return self.send(200, [{**x, "name": Path(x["folder"]).name, "where": where(x["folder"]), **project_info(x)} for x in registry()])
             if u.path == "/api/tracker": return self.send(200, tracker())
             if u.path == "/api/learn": return self.send(200, learn.listing())
@@ -1220,6 +1275,9 @@ class H(BaseHTTPRequestHandler):
                 with LOCK: broll.save_descriptions(b.get("descriptions"))
                 return self.send(200, {})
             a = args_for(b.get("out", ""))
+            if self.path == "/api/motionpreview":
+                _, item = selected_motion(clip.load(a), b)
+                return self.send(200, {"item": item, "defs": motion_defs([item])})
             if self.path == "/api/importfont":
                 return self.send(200,{"font":captions.import_font(b["file"],clip.APPDATA/"caption-fonts")})
             if self.path == "/api/retrysetup":

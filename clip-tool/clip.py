@@ -14,6 +14,7 @@ Exports are ALWAYS cut from the original source in project.json; the proxy is fo
 """
 import argparse, hashlib, json, os, re, statistics, subprocess, sys, time, urllib.parse
 import captions
+import motions
 from tempfile import TemporaryDirectory
 import context_review
 from bisect import bisect_left, bisect_right
@@ -1188,6 +1189,8 @@ def clip_key(p, c, enc):  # same key = same cut from the same file made the same
     k = [eff_segs(p, c), p["source"], os.path.getsize(p["source"]), enc] + ([card] if card else []) + ([["vol", vol(p, c)]] if vol(p, c) != 1 else []) + ([["blur", blurs(p, c)]] if blurs(p, c) else []) + ([["frame", frame_of(p, c)]] if frame_of(p, c) != (0.0, 0.0, 1.0) else []) + ([bkey] if brs else []) + ([["lut", lut_of(p, c), os.path.getmtime(lut_of(p, c)[0])]] if lut_of(p, c) else [])  # unchanged clips keep their old key
     style = captions.style(p,c)
     if style["enabled"]: k.extend([style,caption_rows(p,c)])
+    if d.get("motions"):
+        k.append(motions.export_signature(clip_motions(p, c)))
     target = long_export_size(p)
     if target == (1080, 1920): k.append(["output_size", target])
     return hashlib.md5(json.dumps(k, sort_keys=True).encode()).hexdigest()[:12]
@@ -1196,6 +1199,12 @@ def clip_key(p, c, enc):  # same key = same cut from the same file made the same
 def long_export_size(p):
     if p["mode"] == "landscape":  # the project mode describes the workflow, regardless of the source orientation
         return (1080, 1920) if p["height"] > p["width"] else (1920, 1080)
+
+
+def clip_motions(p, c):
+    if not p["decisions"].get(c, {}).get("motions"):
+        return []
+    return motions.resolve(p, c, eff_segs(p, c), words_of(p))
 
 
 def caption_rows(p,c):
@@ -1207,7 +1216,7 @@ def caption_rows(p,c):
 def copy_ok(p, c):  # a stream copy is only possible for a clip that is one piece from start to end: no cut in the middle, nothing joined
     target = long_export_size(p)
     if target == (1080, 1920) and (target != (p["width"], p["height"]) or p.get("rotation")): return False
-    return not captions.style(p,c)["enabled"] and len(eff_segs(p, c)) == 1 and not burn(p, c) and vol(p, c) == 1 and not blurs(p, c) and frame_of(p, c) == (0.0, 0.0, 1.0) and not broll_of(p, c) and not lut_of(p, c)  # a burned-in title, a changed volume, a blur box, a moved picture, B-roll or a colour look needs a re-encode
+    return not p["decisions"].get(c, {}).get("motions") and not captions.style(p,c)["enabled"] and len(eff_segs(p, c)) == 1 and not burn(p, c) and vol(p, c) == 1 and not blurs(p, c) and frame_of(p, c) == (0.0, 0.0, 1.0) and not broll_of(p, c) and not lut_of(p, c)  # a burned-in title, a changed volume, a blur box, a moved picture, B-roll or a colour look needs a re-encode
 
 
 def keyframe_before(src, t):
@@ -1324,6 +1333,10 @@ def cmd_export(a):
                 with TemporaryDirectory(prefix="clip-caption-") as work:
                     style = captions.style(p,c)
                     video_label = "[v]"
+                    if p["decisions"].get(c, {}).get("motions"):
+                        print("Rendering PT motion graphics: " + name, flush=True)
+                        fc = motions.composite(clip_motions(p, c), long_size or (vw, vh), p.get("fps") or 30,
+                                               sum(e-s for s,e in segs), Path(work) / "motion", ins, fc)
                     if style["enabled"]:
                         fc += captions.render_filter(Path(work),caption_rows(p,c),style,long_size or (vw,vh),APPDATA/"caption-fonts")
                         video_label = "[captioned]"

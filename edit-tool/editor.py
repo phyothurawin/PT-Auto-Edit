@@ -1,7 +1,7 @@
 """Edit Tool: the layered editor (subtitles, text, PNG overlays on one video). Served by server.py at /editor.
 Everything the page shows is made by the same code that makes the export, so the preview and the export match.
 Times in layers and subtitles are SOURCE seconds; `segs` maps them to the exported video (Phase 1: the whole video)."""
-import hashlib, json, math, os, re, subprocess, sys, tempfile, threading, time, urllib.parse
+import base64, hashlib, io, json, math, os, re, subprocess, sys, tempfile, threading, time, urllib.parse
 from pathlib import Path
 import clip
 
@@ -178,7 +178,7 @@ def pick_lib():
     return template_file(PICK_FILE) or []
 
 
-def save_pick_lib(items):
+def clean_picks(items):
     """Each item is a creation sent from the Creation screen: a name and doc = {len, bg, pieces}; each piece is a motion layer whose rt0 / rt1 are its start / end inside the creation."""
     out = []
     for m in items[:300] if isinstance(items, list) else []:
@@ -193,7 +193,30 @@ def save_pick_lib(items):
                         "category": str(m.get("category") or "").strip()[:60],
                         "doc": {"len": min(60.0, max(.5, float(doc.get("len") or 3))), "bg": doc.get("bg") if doc.get("bg") in ("black", "white", "gray") else "black", "pieces": pieces}})
         except (TypeError, ValueError): continue
-    return save_template_file(PICK_FILE, out)
+    return out
+
+
+def save_pick_lib(items):
+    return save_template_file(PICK_FILE, clean_picks(items))
+
+
+def save_one_pick(item, previous):
+    cleaned = clean_picks([item])
+    if not cleaned or len(cleaned[0]["doc"]["pieces"]) != len(item["doc"]["pieces"]):
+        raise ValueError("The template exceeds the layer or size limit.")
+    entry, = cleaned
+    with TEMPLATE_LOCK:
+        items = list(pick_lib())
+        i = next((i for i, old in enumerate(items) if old["id"] == entry["id"]), None)
+        if previous is None and i is None:
+            if len(items) >= 300:
+                raise ValueError("My library is full.")
+            items.append(entry)
+        elif i is not None and items[i]["doc"] == previous:
+            items[i] = {**items[i], "doc": entry["doc"]}
+        elif i is None or items[i] != entry:
+            raise ValueError("The saved template changed. Reopen it or save a new copy.")
+        return save_template_file(PICK_FILE, items)
 
 
 def motion_metadata(item):
@@ -207,10 +230,10 @@ def motion_metadata(item):
     return item
 
 
-def motion_lib():
+def motion_lib(*, migrate=True):
     with TEMPLATE_LOCK:
         files = folder_templates()
-        saved = template_file(MOTION_FILE)
+        saved = template_file(MOTION_FILE) if migrate else read_template_file(MOTION_FILE if MOTION_FILE.exists() else APPDATA / MOTION_FILE.name)
         items = []
         records = []
         migrated = False
@@ -230,7 +253,7 @@ def motion_lib():
             else:
                 item = {**record, "sourcePath": str((MOTION_FILE if saved is not None else HERE / "editor.py").resolve())}
             items.append(motion_metadata(item))
-        if migrated: write_template_file(MOTION_FILE, records)
+        if migrated and migrate: write_template_file(MOTION_FILE, records)
         present = {item["id"] for item in items}
         items = with_presets(items)
         for item in items:
@@ -304,6 +327,8 @@ def settings():
     if SETTINGS.exists():
         try: s.update(json.loads(SETTINGS.read_text(encoding="utf-8")))
         except Exception: pass
+    if s["fonts_dir"] == DEFAULTS["fonts_dir"] and not Path(s["fonts_dir"]).is_dir():
+        s["fonts_dir"] = str(APPDATA / "fonts")
     return s
 
 
@@ -426,6 +451,31 @@ def fonts(include_variable=False):
             except Exception: _FONTS[f.name] = None
         if _FONTS[f.name] and (include_variable or not _FONTS[f.name]["variable"]): out.append(_FONTS[f.name])
     return out
+
+
+def import_font(name, encoded):
+    from PIL import ImageFont
+    if not isinstance(name, str) or name != Path(name).name or any(c in name for c in '/\\:') or Path(name).suffix.lower() not in {".ttf", ".otf"}:
+        raise ValueError("Choose a TTF or OTF font.")
+    if len(encoded) > 45_000_000:
+        raise ValueError("Choose a font under 32 MB.")
+    raw = base64.b64decode(encoded, validate=True)
+    ImageFont.truetype(io.BytesIO(raw), 20)
+    folder = Path(settings()["fonts_dir"])
+    folder.mkdir(parents=True, exist_ok=True)
+    with TEMPLATE_LOCK:
+        target = folder / name
+        if target.exists() and target.read_bytes() != raw:
+            target = target.with_name(f"{target.stem}-{hashlib.sha256(raw).hexdigest()[:12]}{target.suffix}")
+        if not target.exists():
+            with tempfile.NamedTemporaryFile(dir=folder, delete=False) as f:
+                f.write(raw)
+            try:
+                os.replace(f.name, target)
+            finally:
+                Path(f.name).unlink(missing_ok=True)
+        _FONTS.pop(target.name, None)
+    return {"file": target.name, "fonts": fonts(include_variable=True)}
 
 
 def font_path(name):
@@ -551,20 +601,21 @@ def gradient_image(size, box, c1, c2, ang, pos):
 
 # ---------------------------------------------------------------- moving text (rendered frame by frame in headless Chrome, cached)
 SHADOW_KEYS = ("shadowOn", "shadowColor", "shadowOpacity", "shadowX", "shadowY", "shadowBlur")
-TEXT_KEYS = SHADOW_KEYS + ("text", "font", "size", "color", "stroke", "scolor", "shadow", "bg", "pad", "upper", "maxw", "align", "lh", "accent", "stack", "wordStyles",
+TEXT_KEYS = SHADOW_KEYS + ("text", "font", "size", "color", "stroke", "scolor", "shadow", "bg", "pad", "upper", "maxw", "autoWidth", "templateRate", "align", "lh", "accent", "stack", "wordStyles",
              "wght", "grad", "color2", "gang", "gpos", "shape", "sw", "sh", "fill", "bd", "bdc", "rad", "op", "eo", "ea", "out", "od", "kf", "kax", "kay", "rot", "tps", "tpe", "mb")  # kax / kay: keyframe pivot within the layer
 
 
-def motion_clips(p, report=None):
+def motion_clips(p, report=None, *, cache=None, library=None):
     """Transparent PNG frames for every motion layer. Returns {id(layer): (folder, meta)}. A layer is rendered once and reused until its look or animation changes (position is not part of it)."""
-    W, H, fps = p["width"], p["height"], round(p.get("fps") or 30); lib = {m["id"]: m for m in motion_lib()}
+    W, H, fps = p["width"], p["height"], round(p.get("fps") or 30); lib = {m["id"]: m for m in (motion_lib() if library is None else library)}
     vend = HERE / "vendor"; stamp = [(vend / f).stat().st_mtime for f in ("gsap.min.js", "ffx-presets.js", "motion-core.js", "scene-core.js", "CustomEase.min.js", "ui-kit.js")] + [(HERE / "render_motion.js").stat().st_mtime]
+    cache = CACHE if cache is None else cache
     found, todo = {}, []
     for L in p["layers"]:
         if L["type"] != "motion" or L.get("off"): continue
         m = lib.get(L.get("anim"))
         if m is None:
-            if L.get("shadowOn") is None: continue
+            if not L.get("kf") and not L.get("autoWidth") and L.get("shadowOn") is None: continue
             m = {"code": ""}
         fixed = bool(m.get("fixed") or m.get("kind") == "scene")
         d = 1 if fixed else round(L.get("d") or 1, 3)
@@ -572,6 +623,7 @@ def motion_clips(p, report=None):
         scene = m.get("kind") == "scene"; fixed = fixed or scene
         spec = {"words": [str(x) for x in L.get("words") or []], "wordStyles": L.get("wordStyles"), "colors": [str(c) for c in L.get("colors") or []], "sc": float(L.get("sc") or 1)} if scene else {k: L.get(k) for k in TEXT_KEYS}
         if scene:
+            spec["templateRate"] = L.get("templateRate") or 1
             spec["rot"] = L.get("rot") or 0
             spec.update({key: L.get(key) for key in SHADOW_KEYS})
         if m.get("stackPreset"):
@@ -579,16 +631,20 @@ def motion_clips(p, report=None):
         # with an exit or keyframes, the frames cover the whole time the layer is on screen (cuts removed), so they end where the layer ends
         wins = windows(L["t0"], L["t1"], p["segs"]); total = round(wins[-1][1] - wins[0][0], 3) if (L.get("out") or L.get("kf")) and not scene and wins else 0
         key = hashlib.md5(json.dumps([spec, m["code"], fixed, d, W, H, fps, stamp, total], sort_keys=True).encode()).hexdigest()[:16]
-        out = CACHE / f"m{key}"; mf = out / "meta.json"
+        out = cache / f"m{key}"; mf = out / "meta.json"
         if not mf.exists() and not any(t["out"] == str(out) for t in todo): todo.append({"out": str(out), "layer": spec, "code": m["code"], "fixed": fixed, "d": d, "scene": scene, "total": total})
         found[id(L)] = out
     if todo:
         if report: report(f"Rendering {len(todo)} moving text layer" + ("s" if len(todo) > 1 else ""))
-        CACHE.mkdir(parents=True, exist_ok=True); jf = CACHE / "motion-job.json"
+        cache.mkdir(parents=True, exist_ok=True); jf = cache / "motion-job.json"
         jf.write_text(json.dumps({"W": W, "H": H, "fps": fps, "fontsDir": str(settings()["fonts_dir"]), "vendor": str(vend), "items": todo}), encoding="utf-8")
         env = dict(os.environ); env.setdefault("NODE_PATH", str(Path(os.environ.get("APPDATA", "")) / "npm" / "node_modules"))
         r = subprocess.run(["node", str(HERE / "render_motion.js"), str(jf)], capture_output=True, env=env, creationflags=0x08000000 if os.name == "nt" else 0)
-        if r.returncode: raise RuntimeError("Moving text could not be rendered: " + r.stderr.decode(errors="replace")[-500:])
+        if r.returncode:
+            error = r.stderr.decode(errors="replace")
+            if "Cannot find module 'puppeteer'" in error:
+                raise RuntimeError("Install Puppeteer for the motion renderer with npm install -g puppeteer.")
+            raise RuntimeError("Moving text could not be rendered: " + error[-600:])
     return {k: (v, json.loads((v / "meta.json").read_text())) for k, v in found.items()}
 
 
@@ -1129,6 +1185,8 @@ def get(h, path, q):
 
 
 def post(h, path, b):
+    if path == "/api/ed/savepick": return h.send(200, {"items": save_one_pick(b["item"], b.get("previous"))})
+    if path == "/api/ed/importfont": return h.send(200, import_font(b["name"], b["data"]))
     if path == "/api/ed/template-code":
         with TEMPLATE_LOCK:
             item = folder_templates().get(b.get("id"))

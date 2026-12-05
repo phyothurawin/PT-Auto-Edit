@@ -34,13 +34,54 @@
     // Keyframes, L.kf = [{t, dx, dy, s, r, o, e}]: t = seconds from the layer's start; dx / dy move it by a fraction of the frame, s scales, r turns (degrees), o is opacity, e the ease into that key.
     // They move a wrapper of their own (outside the exit's), so entrance, keyframes and exit all add up. Before the first key it holds the first; after the last, the last.
     KEASE: {smooth: "power2.inOut", linear: "none", elastic: "elastic.out(1, .45)", bounce: "bounce.out", back: "back.out(1.7)"},
-    keyframes(tl, el, L, W, H) {
+    keyEase(key) {
+      const ease = MOCORE.KEASE[key.e] || MOCORE.KEASE.smooth;
+      if (key.strength == null || key.strength === 1) return ease;
+      const curve = gsap.parseEase(ease), strength = Math.min(1, Math.max(0, key.strength));
+      return t => t + (curve(t) - t) * strength;
+    },
+    shapeGeometry(layer) {
+      const {shape, sw = .5, sh = .28, rad = .25, tps = 0, tpe = .8} = layer;
+      const radius = shape === "pill" ? Math.min(sw, sh) / 2 : shape === "rounded" ? Math.min(sw, sh) * rad : 0;
+      return {shape, sw, sh, rad, tps, tpe, rx: shape === "circle" ? sw / 2 : radius,
+        ry: shape === "circle" ? sh / 2 : radius, left: shape === "line" ? tps * 50 : 0,
+        right: shape === "line" ? tpe * 50 : 0};
+    },
+    geometryAt(L, time) {
+      const base = MOCORE.shapeGeometry(L), keys = L.kf || [];
+      const geometry = k => ({...base, ...k.geom});
+      if (!keys.length) return base;
+      if (time <= keys[0].t) return geometry(keys[0]);
+      const i = keys.findIndex(k => k.t >= time);
+      if (i < 0) return geometry(keys[keys.length - 1]);
+      const a = geometry(keys[i - 1]), b = geometry(keys[i]);
+      const eased = gsap.parseEase(MOCORE.keyEase(keys[i]))((time - keys[i-1].t) / (keys[i].t - keys[i-1].t));
+      const result = {...b};
+      for (const k of Object.keys(b)) if (typeof b[k] === "number") result[k] = a[k] + eased * (b[k] - a[k]);
+      return result;
+    },
+    keyframes(tl, el, L, W, H, box) {
       const ks = (L.kf || []).filter(k => k && isFinite(k.t)).slice().sort((a, b) => a.t - b.t); if (!ks.length) return false;
       const v = k => ({x: (k.dx || 0) * W, y: (k.dy || 0) * H, scale: k.s ?? 1, rotation: k.r || 0, opacity: k.o ?? 1});
       const x = L.kax ?? .5, y = L.kay ?? .5;
       if (x !== .5 || y !== .5) el.style.transformOrigin = `${x * 100}% ${y * 100}%`;
       tl.set(el, v(ks[0]), 0);
-      for (let i = 1; i < ks.length; i++) tl.to(el, {...v(ks[i]), duration: Math.max(.001, ks[i].t - ks[i - 1].t), ease: MOCORE.KEASE[ks[i].e] || "power2.inOut", immediateRender: false}, ks[i - 1].t);
+      for (let i = 1; i < ks.length; i++) tl.to(el, {...v(ks[i]), duration: Math.max(.001, ks[i].t - ks[i - 1].t), ease: MOCORE.keyEase(ks[i]), immediateRender: false}, ks[i - 1].t);
+      if (box?._morphBody) {
+        const base = MOCORE.shapeGeometry(L);
+        ks.forEach((k, i) => {
+          const g = {...base, ...k.geom};
+          const size = {width: g.sw * W, height: g.sh * W};
+          const radius = `${g.rx * W}px ${g.ry * W}px`;
+          const look = {borderTopLeftRadius: radius, borderTopRightRadius: radius,
+            borderBottomLeftRadius: radius, borderBottomRightRadius: radius,
+            clipPath: `polygon(0% ${g.left}%, 100% ${g.right}%, 100% ${100-g.right}%, 0% ${100-g.left}%)`};
+          for (const [node, vars] of [[box, size], [box._morphBody, look]]) {
+            if (!i) tl.set(node, vars, 0);
+            else tl.to(node, {...vars, duration: k.t - ks[i-1].t, ease: MOCORE.keyEase(k), immediateRender: false}, ks[i-1].t);
+          }
+        });
+      }
       return true;
     },
     // The wrappers a layer is drawn in, outermost first: motion blur rig > keyframes (with the text gradient's filter) > exit > the layer itself.
@@ -77,7 +118,12 @@
       const box = document.createElement("div"), w = (L.sw ?? .5) * W, h = (L.sh ?? .28) * W, bd = (L.bd || 0) * W; box.className = "mt";
       const paint = L.grad ? `linear-gradient(${L.gang ?? 90}deg, ${L.fill || "#ff2d55"}, ${L.gpos ?? 50}%, ${L.color2 || "#ffd400"})` : L.fill || "#ff2d55";
       Object.assign(box.style, {width: w + "px", height: h + "px", boxSizing: "border-box", opacity: L.op ?? 1, rotate: L.rot ? L.rot + "deg" : ""});
-      if (L.shape == "line") {  // the taper is cut on an inner piece, so presets that clip the box (Wipe, Shoot forward) still work
+      if (L.kf?.some(k => k.geom)) {
+        const body = document.createElement("div");
+        Object.assign(body.style, {width: "100%", height: "100%", boxSizing: "border-box", background: paint,
+          border: bd ? `${bd}px solid ${L.bdc || "#ffffff"}` : "0"});
+        box.appendChild(body); box._morphBody = body;
+      } else if (L.shape == "line") {  // the taper is cut on an inner piece, so presets that clip the box (Wipe, Shoot forward) still work
         const a = Math.min(1, Math.max(0, L.tps || 0)) * 50, b = Math.min(1, Math.max(0, L.tpe ?? .8)) * 50, body = document.createElement("div");
         body.style.cssText = `width:100%;height:100%;clip-path:polygon(0% ${a}%, 100% ${b}%, 100% ${100 - b}%, 0% ${100 - a}%)`; body.style.background = paint; box.appendChild(body);
       } else {
@@ -113,8 +159,8 @@
       const ol = (L.stroke || 0) * H, sh = L.shadowOn == null ? (L.shadow || 0) * H : 0, sd = [];
       if (ol) for (let a = 0; a < 8; a++) sd.push(`${(Math.cos(a * .785) * ol).toFixed(1)}px ${(Math.sin(a * .785) * ol).toFixed(1)}px 0 ${L.scolor}`);
       if (sh) sd.push(`${sh}px ${sh}px ${sh}px rgba(0,0,0,.6)`);
-      Object.assign(box.style, {width: (L.maxw || .8) * W + "px", textAlign: L.align || "center", fontFamily: MOCORE.fontFamily(L.font), fontVariationSettings: L.wght ? `"wght" ${L.wght}` : "", fontSize: L.size * H + "px", lineHeight: L.lh || 1.15, color: L.color, textShadow: L.grad ? "none" : sd.join(","), textTransform: L.upper ? "uppercase" : "none", whiteSpace: "normal"});
-      box._W = W; box._H = H; if (L.grad) Object.assign(box.style, {width: "fit-content", maxWidth: (L.maxw || .8) * W + "px"});  // gradient layers: the box hugs the words, so the gradient spans them
+      Object.assign(box.style, {width: L.autoWidth ? "max-content" : (L.maxw || .8) * W + "px", textAlign: L.align || "center", fontFamily: MOCORE.fontFamily(L.font), fontVariationSettings: L.wght ? `"wght" ${L.wght}` : "", fontSize: L.size * H + "px", lineHeight: L.lh || 1.15, color: L.color, textShadow: L.grad ? "none" : sd.join(","), textTransform: L.upper ? "uppercase" : "none", whiteSpace: "normal"});
+      box._W = W; box._H = H;
       // L.accent = [{w:"word", color:"#..", font:"file.ttf", size:.75, italic:true}] styles single words differently (the reference clips mix a green italic accent word into white type)
       const acc = (L.accent || []).map(a => ({...a, w: String(a.w || "").toLowerCase()}));
       const chars = [], words = [], aeChars = [];

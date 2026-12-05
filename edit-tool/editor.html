@@ -717,10 +717,21 @@ function ctl(label, key, obj, type, extra) {
   const v = obj[key]; extra = extra || "";
   if (type == "chk") return `<div class="row"><label>${label}</label><input type="checkbox" data-k="${key}" ${v ? "checked" : ""}></div>`;
   if (type == "color") return `<div class="row"><label>${label}</label><input type="color" data-k="${key}" value="${(v || "#000000").slice(0, 7)}"></div>`;
-  if (type == "font") return `<div class="row"><label>${label}</label><select data-k="${key}">${fontOpts(v)}</select></div>`;
+  if (type == "font") return `<div class="row"><label>${label}</label><select data-k="${key}">${fontOpts(v)}</select></div>
+    <div class="row"><label>Add font… <input type="file" data-add-font accept=".ttf,.otf"></label></div>`;
   if (type == "area") return `<div class="row"><label>${label}</label><textarea data-k="${key}" rows="3">${esc(v || "")}</textarea></div>`;
   if (type == "sel") return `<div class="row"><label>${label}</label><select data-k="${key}">${extra.map(o => `<option value="${o[0]}" ${o[0] == v ? "selected" : ""}>${o[1]}</option>`).join("")}</select></div>`;
   return `<div class="row"><label>${label}</label><input type="range" data-k="${key}" value="${v}" ${extra}></div>`;
+}
+function motionWidth(L) {
+  return ctl("Fit width to words", "autoWidth", L, "chk") +
+    (L.autoWidth ? "" : numberControl("Max width", "data-k", "maxw", L.maxw ?? .8, 5, 200, .5, "scrub", 100));
+}
+function motionNumber(key, L) {
+  if (key === "gang") return numberControl("Direction", "data-k", key, L.gang ?? 90, 0, 360, 1, "dial");
+  if (key === "gpos") return numberControl("Position", "data-k", key, L.gpos ?? 50, 5, 95, 1);
+  if (key === "stroke") return numberControl("Outline", "data-k", key, L.stroke ?? 0, 0, 2, .05, "scrub", 100);
+  return numberControl("Size", "data-k", "size", L.size ?? .06, 1.5, 50, .1, "scrub", 100);
 }
 function numberControl(label, attr, key, value, min, max, step, kind = "scrub", factor = 1) {
   const name = esc(label), dial = kind === "dial";
@@ -753,6 +764,7 @@ function bindNumberControl(input, update) {
     if (e.button !== 0 || drag) return;
     e.preventDefault();
     handle.setPointerCapture(e.pointerId);
+    if (dial && min === 0 && max === 360 && angle(e) != null) { apply(Math.round((angle(e) + 360) % 360)); finish(); }
     drag = {id: e.pointerId, x: e.clientX, start: last, value: last, angle: dial ? angle(e) : null, moved: false};
   };
   handle.onpointermove = e => {
@@ -760,7 +772,8 @@ function bindNumberControl(input, update) {
     if (dial) {
       const next = angle(e);
       if (next == null) return;
-      if (drag.angle != null) drag.value += ((next - drag.angle + 540) % 360) - 180;
+      if (min === 0 && max === 360) drag.value = (next + 360) % 360;
+      else if (drag.angle != null) drag.value += ((next - drag.angle + 540) % 360) - 180;
       drag.angle = next;
     } else {
       const dx = e.clientX - drag.x;
@@ -780,13 +793,42 @@ function bindNumberControl(input, update) {
   };
   handle.onpointercancel = handle.onlostpointercapture = () => { drag = null; };
 }
+function bindFontImport(root) {
+  const input = root.querySelector("[data-add-font]");
+  if (!input) return;
+  input.onchange = async () => {
+    const file = input.files[0];
+    if (!file) return;
+    try {
+      if (file.size > 32 * 1024 * 1024) throw Error("Choose a font under 32 MB.");
+      const reader = new FileReader();
+      const data = await new Promise((ok, fail) => {
+        reader.onload = () => ok(reader.result.split(",")[1]);
+        reader.onerror = () => fail(Error("Could not read the font."));
+        reader.readAsDataURL(file);
+      });
+      const r = await api("/api/ed/importfont", {name: file.name, data});
+      FONTS = MOTION_FONTS = r.fonts;
+      const url = "url(/api/ed/fontfile?f=" + encodeURIComponent(r.file) + ")";
+      for (const family of ["f:" + r.file, r.file.replace(/\.\w+$/, "")]) {
+        document.fonts.add(await new FontFace(family, url).load());
+      }
+      const select = root.querySelector('select[data-k="font"]');
+      if (!input.isConnected || !select) return;
+      select.innerHTML = fontOpts(r.file);
+      select.dispatchEvent(new Event("change"));
+    } catch (err) { toast(err.message); }
+    finally { input.value = ""; }
+  };
+}
 function bind(root, obj, afterEvents) {
+  bindFontImport(root);
   root.querySelectorAll("[data-k]").forEach(el => {
     const k = el.dataset.k, fn = value => {
       setLayerField(obj, k, value);
       if (k == "bgon") return;
       if (k == "grad" && obj.grad) { obj.color2 ||= "#ffd400"; obj.gang ??= 90; obj.gpos ??= 50; }  // the gradient starts from sensible values
-      changed(afterEvents); drawOv(); if (obj === P.subs || k == "text" || k == "t0" || k == "t1" || k == "kind") renderTL(); if (k == "kind" || k == "grad" || k == "font") renderSide();
+      changed(afterEvents); drawOv(); if (obj === P.subs || k == "text" || k == "t0" || k == "t1" || k == "kind") renderTL(); if (k == "kind" || k == "autoWidth" || k == "grad" || k == "font") renderSide();
     };
     if (el.matches("[data-scrub],[data-dial]")) bindNumberControl(el, fn);
     else { const read = () => fn(el.type == "checkbox" ? el.checked : el.type == "range" ? +el.value : el.value); el.oninput = read; if (el.tagName == "SELECT") el.onchange = read; }
@@ -869,14 +911,14 @@ function renderSide0() {
       ${L.kind == "blur" ? ctl("How far in", "size", L, "r", 'min=".1" max="1" step=".01"') : ""}
       ${TIMED[L.kind] ? `<button id="fxsnap">Move to the start of the clip at the red line</button>` : ""}
       <div class="note">${FXH[L.kind] || ""} ${TIMED[L.kind] ? "It sits where you put it: drag the pink bar to move it, drag its ends to make it longer or shorter." : "It covers the part you had selected. Drag its pink bar, or type the times below, to change where it sits."} The preview moves while you play. It is close to the export; press <b>Exact frame</b> to see exactly what the export will look like.</div>` : (L.type == "text" || L.type == "motion") ? isShape(L) ? shapePanel(L) : isScene(L) ? sceneHead(L) + sceneWords(L) + motSfxBlock(L) : `${L.type == "motion" ? `<h4>Animation</h4>` + motionHead(L) + `<h4>Sound</h4>` + motSfxBlock(L) : ""}
-      <h4>Text</h4>${ctl("Words", "text", L, "area")}${ctl("Font", "font", L, "font")}${wghtCtl(L)}${ctl("Size", "size", L, "r", 'min=".015" max=".2" step=".001"')}
+      <h4>Text</h4>${ctl("Words", "text", L, "area")}${ctl("Font", "font", L, "font")}${wghtCtl(L)}${motionNumber("size", L)}
       <div class="row"><button id="saveDefText" title="Keeps this look (font, size, color, outline, box, place) as the start for new text boxes. New animations start with this size.">Make default</button>${Object.keys(userDef()).length ? ' <button id="clearDefText" title="Go back to the built-in default">Clear default</button>' : ""}</div>
-      <h4>Look</h4>${ctl("Color", "color", L, "color")}${ctl("Gradient", "grad", L, "chk")}${L.grad ? ctl("Color 2", "color2", {color2: L.color2 || "#ffd400"}, "color") + ctl("Direction", "gang", {gang: L.gang ?? 90}, "r", 'min="0" max="360" step="1"') + ctl("Position", "gpos", {gpos: L.gpos ?? 50}, "r", 'min="5" max="95" step="1"') : ""}${ctl("Uppercase", "upper", L, "chk")}
-      ${ctl("Outline", "stroke", L, "r", 'min="0" max=".02" step=".0005"')}${ctl("Outline color", "scolor", L, "color")}
+      <h4>Look</h4>${ctl("Color", "color", L, "color")}${ctl("Gradient", "grad", L, "chk")}${L.grad ? ctl("Color 2", "color2", {color2: L.color2 || "#ffd400"}, "color") + motionNumber("gang", L) + motionNumber("gpos", L) : ""}${ctl("Uppercase", "upper", L, "chk")}
+      ${motionNumber("stroke", L)}${ctl("Outline color", "scolor", L, "color")}
       ${L.type == "text" ? ctl("Shadow", "shadow", L, "r", 'min="0" max=".02" step=".0005"') : ""}
       ${ctl("Box color", "bg", {bg: L.bg || "#000000"}, "color")}<div class="row"><label>Box</label><input type="checkbox" id="boxon" ${L.bg ? "checked" : ""}></div>
       <h4>Layout</h4>${ctl("Align", "align", L, "sel", [["center", "Center"], ["left", "Left"], ["right", "Right"]])}
-      ${ctl("Max width", "maxw", L, "r", 'min=".2" max=".95" step=".01"')}
+      ${(L.type === "motion" ? motionWidth(L) : ctl("Max width", "maxw", L, "r", 'min=".2" max=".95" step=".01"'))}
       <h4>Place</h4>${positionControls(L)}
       ${L.type == "motion" ? '<h4>Each word</h4><div id="motionWordControls"></div>' : ""}` : L.type == "screen" ? `
       ${ctl("Color", "color", L, "color")}${ctl("Opacity", "op", {op: L.op ?? 1}, "r", 'min="0" max="1" step=".01"')}
@@ -1069,7 +1111,7 @@ function setLayerField(L, key, value) {
   L[key] = value;
 }
 // "Make default" in Creation: the look a new piece starts with, per kind (text, shape, and each particle effect), kept in this browser
-const CRDEFKEYS = {text: ["font", "size", "color", "grad", "color2", "gang", "gpos", "stroke", "scolor", "shadow", "upper", "maxw", "align", "lh", "d", "out", "od"],
+const CRDEFKEYS = {text: ["font", "size", "color", "grad", "color2", "gang", "gpos", "stroke", "scolor", "shadow", "upper", "maxw", "autoWidth", "align", "lh", "d", "out", "od"],
   shape: ["shape", "sw", "sh", "fill", "bd", "bdc", "rad", "op", "eo", "ea", "d", "out", "od"], pfx: ["fill", "sw", "sh", "op", "d", "out", "od"]};
 let CRDEF = (() => { try { return JSON.parse(localStorage.getItem("creation-defaults")) || {}; } catch (e) { return {}; } })();
 const crDefKey = L => isParticle(L) ? L.anim : isShape(L) ? "shape" : "text", crDefKind = L => isParticle(L) ? "pfx" : isShape(L) ? "shape" : "text";
@@ -1234,7 +1276,7 @@ function crAdd(kind, id) {
     try { dur = SCENE_CORE.build(m.code, words, document.createElement("div"), 100, 100).duration() || len; } catch (err) { toast("This scene has a mistake: " + err.message); }
     return crPut([{...defText(), ...SHADOW_DEFAULT, colors: SCENE_CORE.colors(m.code), ...structuredClone(m.defaults || {}), type: "motion", anim: id, d: 1, words, text: words.join(" "), x: .5, y: .5, rt0: 0, rt1: Math.max(len, +dur.toFixed(2))}]);
   }
-  const L = motionAppearance({...defText(), ...SHADOW_DEFAULT, d: 1, x: .5, y: .5, ...structuredClone(m.defaults || {}), type: "motion", anim: id, rt0: 0, rt1: len}, m);
+  const L = motionAppearance({...defText(), ...SHADOW_DEFAULT, autoWidth: true, d: 1, x: .5, y: .5, ...structuredClone(m.defaults || {}), type: "motion", anim: id, rt0: 0, rt1: len}, m);
   if (!L.text) L.text = MOSAMPLE || "Your words";
   if (!m.styleOf) { const u = userDef(); if (u.size) L.size = u.size; }
   if (!m.styleOf && !m.defaults) Object.assign(L, structuredClone(CRDEF.text || {}));  // the user's default look; saved styles and designed presets keep their own
@@ -1259,20 +1301,21 @@ function crPick(L) { if (CRPICK === L) return; CRPICK = L; renderCrInsp(); crDra
 function renderCrStage() {
   const mid = $("#crMid"); if (!mid) return; mid.classList.remove("lib"); $("#crInsp").style.display = "";
   mid.innerHTML = `<div class="crtool"><span class="note" style="margin:0 4px 0 0">Background</span>${Object.keys(CRBG).map(b => `<button data-bg="${b}" class="${CRDOC.bg == b ? "on" : ""}">${b[0].toUpperCase() + b.slice(1)}</button>`).join("")}<span style="flex:1"></span>
-      <button id="crClear" title="Take every piece off the canvas">Clear canvas</button><button id="crDiscard" title="Restore the last saved version">Discard</button><button id="crSend" class="on">${CREDT ? "Save changes" : "Save to My library"}</button></div>
+      <button id="crClear" title="Take every piece off the canvas">Clear canvas</button><button id="crUpdate">Save Changes</button><button id="crSend" class="on">Save to My library</button><button id="crDiscard" title="Restore the last saved version">Discard</button></div>
     <div id="crArea"><div id="crCanvas"><div id="crKfGuide" hidden><span></span></div><button type="button" id="crAnchor" hidden aria-label="Keyframe anchor" title="Drag to move the keyframe pivot">+</button><div id="crRzh" title="Drag to resize"></div></div></div>
     <div id="crBar"><button id="crPlayB"></button><div class="crscrub"><input type="range" id="crScrub" min="0" max="${CRDOC.len}" step=".01" value="${Math.min(CRT, CRDOC.len)}"></div><span id="crTime" class="note" style="margin:0;min-width:84px"></span>
       <label class="crchk"><input type="checkbox" id="crLoop" ${CRLOOP ? "checked" : ""}> Loop</label><label class="crchk">Length <input type="number" id="crLen" min=".5" max="30" step=".1" value="${CRDOC.len}"> s</label></div>
     <div id="crLayers"></div>`;
   mid.querySelectorAll("[data-bg]").forEach(b => b.onclick = () => { CRDOC.bg = b.dataset.bg; crSaveDraft(); renderCrStage(); });
   $("#crClear").onclick = () => { if (CRDOC.pieces.length && !confirm("Take every piece off the canvas?")) return; CRDOC.pieces = []; CRPICK = null; crSaveDraft(); crDraw(); renderCrInsp(); };
-  $("#crSend").onclick = crSend;
+  $("#crUpdate").onclick = () => crSend(false);
+  $("#crSend").onclick = () => crSend(true);
   $("#crDiscard").onclick = () => {
     if (CRPENDING) return;
     crRun(false); crRestoreDoc(CREDT?.saved ?? CRBASE); renderCrStage(); renderCrInsp();
   };
   $("#crPlayB").onclick = () => crRun(!CRRAF);
-  $("#crScrub").oninput = e => { crRun(false); CRT = +e.target.value; crDraw(); if (CRPICK && isShape(CRPICK)) renderCrInsp(); };
+  $("#crScrub").oninput = e => { crRun(false); CRT = +e.target.value; crDraw(); if (CRPICK && !isScene(CRPICK)) renderCrInsp(); };
   $("#crLoop").onchange = e => { CRLOOP = e.target.checked; };
   $("#crLen").onchange = e => {
     const old = CRDOC.len, len = Math.min(30, Math.max(.5, +e.target.value || old)); CRDOC.len = len;
@@ -1329,7 +1372,7 @@ function crSyncBar() {
 function crDrag(ev, L, e) {
   ev.preventDefault(); ev.stopPropagation(); crPick(L);
   // with keyframes, dragging changes the ◆ at the playhead (making one there if needed); without, it moves the piece itself
-  const r = $("#crCanvas").getBoundingClientRect(), k = isShape(L) && L.kf && L.kf.length ? (crRun(false), crKfEnsure(L)) : null, o = k || L, xk = k ? "dx" : "x", yk = k ? "dy" : "y";
+  const r = $("#crCanvas").getBoundingClientRect(), k = !isScene(L) && L.kf && L.kf.length ? (crRun(false), crKfEnsure(L)) : null, o = k || L, xk = k ? "dx" : "x", yk = k ? "dy" : "y";
   const x0 = o[xk] ?? (k ? 0 : .5), y0 = o[yk] ?? (k ? 0 : .5), px = ev.clientX, py = ev.clientY, lo = k ? -2 : -.5, hi = k ? 2 : 1.5; e.setPointerCapture(ev.pointerId);
   e.onpointermove = m => { o[xk] = +Math.min(hi, Math.max(lo, x0 + (m.clientX - px) / r.width)).toFixed(4); o[yk] = +Math.min(hi, Math.max(lo, y0 + (m.clientY - py) / r.height)).toFixed(4); crDraw(); };
   e.onpointerup = () => { e.onpointermove = e.onpointerup = null; crSaveDraft(); renderCrInsp(); };
@@ -1351,7 +1394,7 @@ function crKeyframeGuides() {
   const canvas = $("#crCanvas"), guide = $("#crKfGuide"), anchor = $("#crAnchor");
   const L = CRPICK, e = L && CREL.get(L), target = e?._keyframeBox;
   guide.hidden = anchor.hidden = true;
-  if (CRRAF || !target || !e.isConnected || e.style.display === "none" || !isShape(L)) return;
+  if (CRRAF || !target || !e.isConnected || e.style.display === "none" || isScene(L)) return;
   anchor.hidden = false;
   const [x, y] = crPivot(e, L);
   anchor.style.left = x + "px"; anchor.style.top = y + "px";
@@ -1388,10 +1431,10 @@ function crDragAnchor(ev) {
 function crResize(ev) {  // the blue corner scales a keyed shape about its anchor
   const L = CRPICK, e = L && CREL.get(L), h = ev.currentTarget; if (!e) return; ev.preventDefault(); ev.stopPropagation();
   const b = (e.querySelector(".mt") || e).getBoundingClientRect(), canvas = $("#crCanvas").getBoundingClientRect();
-  const keyed = isShape(L) && L.kf?.length;
+  const keyed = !isScene(L) && L.kf?.length;
   const [cx, cy] = keyed ? crPivot(e, L).map((value, axis) => value + (axis ? canvas.top : canvas.left)) : [b.left + b.width / 2, b.top + b.height / 2];
   const d0 = Math.max(10, Math.hypot(ev.clientX - cx, ev.clientY - cy)), s0 = L.size || .06, sw0 = L.sw, sh0 = L.sh;
-  const key = isShape(L) && L.kf && L.kf.length ? (crRun(false), crKfEnsure(L)) : null, ks0 = key ? key.s ?? 1 : 1;  // with keyframes the corner sets that ◆'s scale
+  const key = !isScene(L) && L.kf && L.kf.length ? (crRun(false), crKfEnsure(L)) : null, ks0 = key ? key.s ?? 1 : 1;  // with keyframes the corner sets that ◆'s scale
   h.setPointerCapture(ev.pointerId);
   h.onpointermove = m => { const k = Math.hypot(m.clientX - cx, m.clientY - cy) / d0; if (key) key.s = +Math.min(8, Math.max(.02, ks0 * k)).toFixed(3); else if (isShape(L)) { L.sw = +Math.min(1.2, Math.max(.03, sw0 * k)).toFixed(4); L.sh = +Math.min(1.8, Math.max(.01, sh0 * k)).toFixed(4); } else L.size = +Math.min(.5, Math.max(.015, s0 * k)).toFixed(4); crDraw(); };
   h.onpointerup = () => { h.onpointermove = h.onpointerup = null; crSaveDraft(); renderCrInsp(); };
@@ -1417,50 +1460,61 @@ function renderCrInsp() {
   if (!L) { el.innerHTML = (CRDOC.pieces.length ? `<h3>Nothing picked</h3><div class="note">Click a piece on the canvas or its layer under the canvas to change it. Drag it to move it, drag the blue corner to resize it, double-click text to retype it. The top layer is in front.</div>`
     : `<h3>Empty canvas</h3><div class="note">Click a text animation, a motion graphic or particles on the left to put it on the canvas.</div>`) + keys; return crBindInsp(el, null); }
   const m = MOLIB.find(x => x.id == L.anim), sc = isScene(L), sh = isShape(L), len = CRDOC.len, rng = (lab, k, obj, ex) => ctl(lab, k, obj, "r", ex);
+  const geometry = sh && !isParticle(L) ? MOCORE.geometryAt(L, CRT - L.rt0) : L;
   const pf = isParticle(L), kinds = pf ? PARTICLES() : sh ? GRAPHICS() : MOTEXT(), anims = kinds.map(x => [x.id, esc(x.name)]);
   if (!sh) anims.unshift(["", "None (still text)"]); if (L.anim && !kinds.some(x => x.id == L.anim)) anims.push([L.anim, esc(m?.name || L.anim)]);
-  const look = pf ? `<h4>Particles</h4>${ctl("Color", "fill", L, "color")}${rng("Size", "sw", L, 'min=".1" max="2" step=".01"')}${rng("Opacity", "op", {op: L.op ?? 1}, 'min="0" max="1" step=".01"')}
+  const look = pf ? `<h4>Particles</h4>${ctl("Color", "fill", L, "color")}${rng("Size", "sw", geometry, 'min=".1" max="2" step=".01"')}${rng("Opacity", "op", {op: L.op ?? 1}, 'min="0" max="1" step=".01"')}
       <div class="note">The burst starts small in the middle and spreads to the edge of this size. Length sets how fast.</div>`
-    : sh ? `<h4>Shape</h4><div class="btns">${SHAPES.map(([k, n]) => `<button data-shp="${k}" class="${L.shape == k ? "on" : ""}">${n}</button>`).join("")}</div>
-      ${ctl("Color", "fill", L, "color")}${rng("Opacity", "op", {op: L.op ?? 1}, 'min="0" max="1" step=".01"')}${rng("Width", "sw", L, 'min=".03" max="1.2" step=".005"')}${rng("Height", "sh", L, 'min=".01" max="1.8" step=".005"')}
-      ${L.shape == "rounded" ? rng("Corners", "rad", {rad: L.rad ?? .25}, 'min="0" max=".5" step=".01"') : ""}${rng("Outline", "bd", {bd: L.bd || 0}, 'min="0" max=".03" step=".001"')}${ctl("Outline color", "bdc", L, "color")}`
+    : sh ? `<h4>Shape</h4><div class="btns">${SHAPES.map(([k, n]) => `<button data-shp="${k}" class="${geometry.shape == k ? "on" : ""}">${n}</button>`).join("")}</div>
+      ${ctl("Color", "fill", L, "color")}${rng("Opacity", "op", {op: L.op ?? 1}, 'min="0" max="1" step=".01"')}${rng("Width", "sw", geometry, 'min=".03" max="1.2" step=".005"')}${rng("Height", "sh", geometry, 'min=".01" max="1.8" step=".005"')}
+      ${geometry.shape == "rounded" ? rng("Corners", "rad", geometry, 'min="0" max=".5" step=".01"') : ""}${rng("Outline", "bd", {bd: L.bd || 0}, 'min="0" max=".03" step=".001"')}${ctl("Outline color", "bdc", L, "color")}`
     : sc ? `<h4>Words</h4><div class="note">Double-click the scene on the canvas to retype them.</div>` + sceneWordRows(L) + sceneLook(L)
-    : `<h4>Text</h4>${ctl("Words", "text", L, "area")}${ctl("Font", "font", L, "font")}${wghtCtl(L)}${rng("Size", "size", L, 'min=".015" max=".3" step=".001"')}
-      ${ctl("Color", "color", L, "color")}${ctl("Gradient", "grad", L, "chk")}${L.grad ? ctl("Color 2", "color2", {color2: L.color2 || "#ffd400"}, "color") + rng("Direction", "gang", {gang: L.gang ?? 90}, 'min="0" max="360" step="1"') + rng("Position", "gpos", {gpos: L.gpos ?? 50}, 'min="5" max="95" step="1"') + `<div class="note">Direction turns the blend (90 = left to right, 0 = bottom to top). Position moves where the two colours meet.</div>` : ""}
-      ${ctl("Uppercase", "upper", L, "chk")}${rng("Outline", "stroke", {stroke: L.stroke || 0}, 'min="0" max=".02" step=".0005"')}${ctl("Outline color", "scolor", L, "color")}
-      ${ctl("Align", "align", {align: L.align || "center"}, "sel", [["center", "Center"], ["left", "Left"], ["right", "Right"]])}${rng("Max width", "maxw", {maxw: L.maxw || .8}, 'min=".2" max=".95" step=".01"')}`;
+    : `<h4>Text</h4>${ctl("Words", "text", L, "area")}${ctl("Font", "font", L, "font")}${wghtCtl(L)}${motionNumber("size", L)}
+      ${ctl("Color", "color", L, "color")}${ctl("Gradient", "grad", L, "chk")}${L.grad ? ctl("Color 2", "color2", {color2: L.color2 || "#ffd400"}, "color") + motionNumber("gang", L) + motionNumber("gpos", L) + `<div class="note">Direction turns the blend (90 = left to right, 0 = bottom to top). Position moves where the two colours meet.</div>` : ""}
+      ${ctl("Uppercase", "upper", L, "chk")}${motionNumber("stroke", L)}${ctl("Outline color", "scolor", L, "color")}
+      ${ctl("Align", "align", {align: L.align || "center"}, "sel", [["center", "Center"], ["left", "Left"], ["right", "Right"]])}${motionWidth(L)}`;
   const num = (lab, k) => `<div class="row"><label>${lab}</label><input type="number" data-k="${k}" min="0" max="${len}" step=".05" value="${L[k]}"></div>`;
   const motion = `<h4>${sc ? "Timing" : "Entrance"}</h4>${sc ? `<div class="note">${esc(m ? m.name : L.anim)}: a whole scene with its own animation.</div>` : ctl("Animation", "anim", L, "sel", anims)}
       ${!sc && m && !m.fixed ? rng("Length", "d", L, 'min=".2" max="4" step=".05"') : ""}
       ${sh && !pf ? `<div class="btns">${EASES.map(([k, n]) => `<button data-eo="${k}" class="${(L.eo || "smooth") == k ? "on" : ""}">${n}</button>`).join("")}</div>${rng("Bounciness", "ea", {ea: L.ea ?? .5}, 'min="0" max="1" step=".01"')}` : ""}
       ${num("Starts at (s)", "rt0")}${num("Ends at (s)", "rt1")}
-      ${sh ? crKfPanel(L) : ""}
+      ${!sc ? crKfPanel(L) : ""}
       ${sc ? "" : `<h4>Exit</h4>` + exitCtl(L)}
       <h4>Place</h4>${positionControls(L)}`;
   el.innerHTML = pcs + look + shadowControls(L) + motion + (sh ? "" : "<div data-motion-words></div>") + `<div class="btns" style="margin-top:12px"><button id="crFront">To front</button><button id="crToBack">To back</button><button id="crDup">Duplicate</button><button id="crDel" style="border-color:#7a1f24">Remove</button></div>
     ${sc ? "" : `<div class="btns"><button id="crDefSet" title="New ${pf ? "pieces of this particle effect" : sh ? "shapes" : "text animations"} start with this look${pf || sh ? "" : " (presets with a design of their own keep theirs)"}">Make default</button>${CRDEF[crDefKey(L)] ? `<button id="crDefClr" title="New ones start with the built-in look again">Reset default</button>` : ""}</div>`}`;
   crBindInsp(el, L);
 }
-// ---- keyframes (shapes and particles): each ◆ holds where the piece is, its size, turn and opacity at one moment; it moves between them
+// Keyframes animate a layer's transform and opacity. Shape layers can also interpolate their geometry.
 const crKeyAt = L => (L.kf || []).findIndex(k => Math.abs(k.t - (CRT - L.rt0)) < .02);
 function crKfNow(L) {  // what the keyframes show at the playhead (no keys: where it was put)
   const e = CREL.get(L), kw = e?._kf && e._keyframeBox, cv = $("#crCanvas"); if (!kw || !cv) return {dx: 0, dy: 0, s: 1, r: 0, o: 1};
   const g = k => +gsap.getProperty(kw, k);
   return {dx: +(g("x") / cv.clientWidth).toFixed(4), dy: +(g("y") / cv.clientHeight).toFixed(4), s: +g("scale").toFixed(3), r: +g("rotation").toFixed(1), o: +g("opacity").toFixed(3)};
 }
+function setCreationField(L, key, value) {
+  if (isShape(L) && !isParticle(L) && L.kf?.length && ["shape","sw","sh","rad","tps","tpe"].includes(key)) {
+    crRun(false);
+    const keyframe = crKfEnsure(L);
+    const g = {...L, ...keyframe.geom, [key]: value};
+    if (key === "shape" && value === "circle") g.sh = g.sw;
+    keyframe.geom = MOCORE.shapeGeometry(g);
+  } else setLayerField(L, key, value);
+}
 function crKfEnsure(L) {  // the key at the playhead, made from what shows there when there is none
   const i = crKeyAt(L); if (i >= 0) return L.kf[i];
   const k = {t: +Math.max(0, Math.min(L.rt1 - L.rt0, CRT - L.rt0)).toFixed(2), ...crKfNow(L), e: "smooth"};
+  if (isShape(L) && !isParticle(L)) k.geom = MOCORE.geometryAt(L, k.t);
   L.kf = [...(L.kf || []), k].sort((a, b) => a.t - b.t); return k;
 }
 function crKfPanel(L) {
   const ks = L.kf || [], at = crKeyAt(L), k = at >= 0 ? ks[at] : null, rng = (lab, key, v, ex) => `<div class="row"><label>${lab}</label><input type="range" data-kk="${key}" value="${v}" ${ex}></div>`;
-  return `<h4>Keyframes</h4><div class="note">Add a keyframe, then drag or resize the shape. Drag the + on the canvas to set the scale and rotation pivot.</div>
+  return `<h4>Keyframes</h4><div class="note">Add a keyframe, then drag or resize the layer. Drag the + on the canvas to set the scale and rotation pivot.</div>
     ${numberControl("Anchor X", "data-k", "kax", L.kax ?? .5, 0, 100, .5, "scrub", 100)}${numberControl("Anchor Y", "data-k", "kay", L.kay ?? .5, 0, 100, .5, "scrub", 100)}
     <button id="crAnchorReset">Center anchor</button>
-    <button id="crKfAdd" style="width:100%">◆ Add keyframe at ${Math.max(0, CRT - L.rt0).toFixed(2)} s</button>
-    ${ks.map((q, i) => `<div class="crkf ${i == at ? "on" : ""}"><button data-kfgo="${i}" title="Go to this keyframe">◆ ${q.t.toFixed(2)} s</button><select data-kfe="${i}" title="How it moves into this keyframe" ${i ? "" : "disabled"}>${KEASES.map(([v, n]) => `<option value="${v}" ${(q.e || "smooth") == v ? "selected" : ""}>${n}</option>`).join("")}</select><button data-kfx="${i}" title="Remove this keyframe">×</button></div>`).join("")}
-    ${k ? `<div class="note" style="margin-top:8px">Keyframe at ${k.t.toFixed(2)} s</div>${numberControl("X offset", "data-kk", "dx", k.dx || 0, -100, 100, .5, "scrub", 100)}${numberControl("Y offset", "data-kk", "dy", k.dy || 0, -100, 100, .5, "scrub", 100)}
+    <button id="crKfAdd" style="width:100%" ${CRT < L.rt0 || CRT > L.rt1 ? "disabled" : ""}>◆ Add keyframe at ${Math.max(0, CRT - L.rt0).toFixed(2)} s</button>
+    ${ks.map((q, i) => `<div class="crkf ${i == at ? "on" : ""}"><button data-kfgo="${i}" title="Go to this keyframe">◆ ${q.t.toFixed(2)} s</button><select data-kfe="${i}" aria-label="Keyframe easing" title="How it moves and morphs into this keyframe" ${i ? "" : "disabled"}>${KEASES.map(([v, n]) => `<option value="${v}" ${(q.e || "smooth") == v ? "selected" : ""}>${n}</option>`).join("")}</select><button data-kfx="${i}" title="Remove this keyframe">×</button></div>`).join("")}
+    ${k ? `<div class="note" style="margin-top:8px">Keyframe at ${k.t.toFixed(2)} s</div>${at > 0 && k.e !== "linear" ? numberControl("Easing strength", "data-kk", "strength", k.strength ?? 1, 0, 100, 1, "scrub", 100) : ""}${numberControl("X offset", "data-kk", "dx", k.dx || 0, -100, 100, .5, "scrub", 100)}${numberControl("Y offset", "data-kk", "dy", k.dy || 0, -100, 100, .5, "scrub", 100)}
       ${rng("Scale", "s", k.s ?? 1, 'min="0" max="4" step=".01"')}${numberControl("Rotation offset", "data-kk", "r", k.r || 0, -720, 720, 1, "dial")}${rng("Opacity", "o", k.o ?? 1, 'min="0" max="1" step=".01"')}`
       : ks.length ? `<div class="note" style="margin-top:6px">Put the playhead on a ◆ (click it here or on its layer under the canvas) to change it.</div>` : ""}`;
 }
@@ -1498,7 +1552,7 @@ function renderCrLayers() {
       if (m.pointerId !== ev.pointerId) return;
       box.onpointermove = box.onpointerup = box.onpointercancel = box.onlostpointercapture = null;
       if (m.type === "pointerup") seek(m.clientX);
-      if (CRPICK && isShape(CRPICK)) renderCrInsp();
+      if (CRPICK && !isScene(CRPICK)) renderCrInsp();
     };
     box.onpointerup = box.onpointercancel = box.onlostpointercapture = finish;
   };
@@ -1539,6 +1593,7 @@ function crBindInsp(el, L) {
   renderCrLayers();
   if (!L) return;
   const done = re => { crSaveDraft(); crDraw(); if (re) renderCrInsp(); else renderCrLayers(); };
+  bindFontImport(el);
   const words = el.querySelector("[data-motion-words]");
   const updateWords = () => renderMotionWords(L, words, () => done(false));
   if (words) updateWords();
@@ -1546,16 +1601,16 @@ function crBindInsp(el, L) {
     const k = i.dataset.k, fn = () => {
       let v = i.type == "checkbox" ? i.checked : i.type == "range" || i.type == "number" ? +i.value : i.value;
       if (k == "rt0") v = Math.max(0, Math.min(v, L.rt1 - .1)); if (k == "rt1") v = Math.min(CRDOC.len, Math.max(v, L.rt0 + .1));
-      setLayerField(L, k, v); if (k == "sw" && isParticle(L)) L.sh = v;  // a burst stays round
+      setCreationField(L, k, v); if (k == "sw" && isParticle(L)) L.sh = v;  // a burst stays round
       if (k == "anim") { const m = MOLIB.find(x => x.id == v); if (m?.stackPreset) { L.stack = true; L.shadow ||= .006; } }
       if (k == "grad" && v) { L.color2 ??= "#ffd400"; L.gang ??= 90; L.gpos ??= 50; }  // the gradient starts as the sliders show it
-      done(k == "anim" || k == "out" || k == "font" || k == "grad");
+      done(k == "anim" || k == "out" || k == "font" || k == "grad" || k == "autoWidth");
       if (k == "text" && words) updateWords();
     };
-    if (i.matches("[data-scrub],[data-dial]")) bindNumberControl(i, v => { setLayerField(L, k, v); done(false); });
+    if (i.matches("[data-scrub],[data-dial]")) bindNumberControl(i, v => { setCreationField(L, k, v); done(false); });
     else if (i.tagName == "SELECT" || i.type == "number") i.onchange = fn; else i.oninput = fn;
   });
-  el.querySelectorAll("[data-shp]").forEach(b => b.onclick = () => { L.shape = b.dataset.shp; L.text = shapeName(L.shape); done(true); });
+  el.querySelectorAll("[data-shp]").forEach(b => b.onclick = () => { setCreationField(L, "shape", b.dataset.shp); if (!L.kf?.length) L.text = shapeName(L.shape); done(true); });
   el.querySelectorAll("[data-eo]").forEach(b => b.onclick = () => { L.eo = b.dataset.eo; done(true); });
   el.querySelectorAll("[data-sw]").forEach(i => i.onchange = () => { L.words[+i.dataset.sw] = i.value; L.text = L.words.join(" "); done(false); if (words) updateWords(); });
   bindSceneColors(el, L, () => done(false));
@@ -1563,7 +1618,7 @@ function crBindInsp(el, L) {
   const resetAnchor = $("#crAnchorReset");
   if (resetAnchor) resetAnchor.onclick = () => { delete L.kax; delete L.kay; done(true); };
   el.querySelectorAll("[data-kfgo]").forEach(b => b.onclick = () => crKfGo(L, +b.dataset.kfgo));
-  el.querySelectorAll("[data-kfe]").forEach(s => s.onchange = () => { L.kf[+s.dataset.kfe].e = s.value; done(false); });
+  el.querySelectorAll("[data-kfe]").forEach(s => s.onchange = () => { L.kf[+s.dataset.kfe].e = s.value; done(true); });
   el.querySelectorAll("[data-kfx]").forEach(b => b.onclick = () => { L.kf.splice(+b.dataset.kfx, 1); if (!L.kf.length) delete L.kf; done(true); });
   const keyframe = L.kf?.[crKeyAt(L)];
   el.querySelectorAll("[data-kk]").forEach(i => {
@@ -1613,10 +1668,15 @@ function chooseTemplateCategory(title, category = "", name) {
     };
   });
 }
-async function crSend() {
+async function crSend(asCopy = false) {
   if (CRPENDING) return;
   if (!CRDOC.pieces.length) return toast("Put something on the canvas first.");
-  if (CREDT?.stack) {
+  if (!asCopy && !CREDT) {
+    CRBASE = JSON.stringify(CRDOC);
+    localStorage.setItem("creation-checkpoint", CRBASE);
+    crSaveDraft(); toast("Canvas changes saved."); return;
+  }
+  if (!asCopy && CREDT?.stack) {
     if (CRDOC.pieces.length > 12) return toast("A stack can include up to 12 layers.");
     CRPENDING = true;
     try {
@@ -1627,8 +1687,8 @@ async function crSend() {
     return;
   }
   if (CRDOC.pieces.length > 40) return toast("A template can include up to 40 layers.");
-  const selected = CREDT && PICKS.find(item => item.id === CREDT.id);
-  if (CREDT && !selected) return toast("This template is no longer in My library.");
+  const selected = !asCopy && CREDT && PICKS.find(item => item.id === CREDT.id);
+  if (!asCopy && CREDT && !selected) return toast("This template is no longer in My library.");
   if (!selected && PICKS.length >= 300) return toast("My library is full.");
   CRPENDING = true;
   try {
@@ -1636,10 +1696,9 @@ async function crSend() {
     if (!details) return;
     const doc = structuredClone(CRDOC);
     const item = {...details, id: selected?.id || "pick-" + crypto.randomUUID(), kind: "creation", doc};
-    await savePicks(selected ? PICKS.map(other => other.id === selected.id ? item : other) : [...PICKS, item], item.id);
+    PICKS = (await api("/api/ed/savepick", {item, previous: selected?.doc})).items;
     const saved = JSON.stringify(doc);
-    if (CREDT) CREDT.saved = saved;
-    else { CREDT = {id: item.id, draft: null, saved}; $("#crSend").textContent = "Save changes"; }
+    CREDT = {id: item.id, draft: CREDT?.draft ?? null, saved};
     if (CREDT.draft == null) {
       CRBASE = saved;
       try { localStorage.setItem("creation-checkpoint", CRBASE); } catch (e) {}
@@ -1747,7 +1806,7 @@ function motionHead(L) {
       ${motionStyles(L)}
       <div class="row"><label for="stackWords">Stack words</label><input type="checkbox" id="stackWords" ${motionAppearance(L).stack ? "checked" : ""}></div>`;
 }
-const MOTION_STYLE_KEYS = [...SHADOW_KEYS, "wght", "grad", "color2", "gang", "gpos", "font", "size", "color", "stroke", "scolor", "shadow", "bg", "pad", "upper", "maxw", "align", "lh", "accent", "stack", "wordStyles", "x", "y", "rot", "blend", "d", "sfx", "sfx_vol", "sfx_at", "sfx_len"];
+const MOTION_STYLE_KEYS = [...SHADOW_KEYS, "wght", "grad", "color2", "gang", "gpos", "font", "size", "color", "stroke", "scolor", "shadow", "bg", "pad", "upper", "maxw", "autoWidth", "align", "lh", "accent", "stack", "wordStyles", "x", "y", "rot", "blend", "d", "sfx", "sfx_vol", "sfx_at", "sfx_len"];
 const motionWordSelection = new WeakMap();
 function motionStyles(L) {
   const m = MOLIB.find(item => item.id === L.anim);
@@ -1978,7 +2037,7 @@ function motionDialog(item, kind = "text") {
 }
 
 // ------------------------------------------------------------ adding layers
-const DEFKEYS = ["wght", "grad", "color2", "gang", "gpos", "font", "size", "color", "stroke", "scolor", "shadow", "bg", "pad", "upper", "maxw", "align", "lh", "x", "y", "rot"], MOKEYS = ["size", "x", "y", "rot", "maxw", "align"];  // what "save as default" keeps; an animation keeps only the size and placement (its own preset decides the look)
+const DEFKEYS = ["wght", "grad", "color2", "gang", "gpos", "font", "size", "color", "stroke", "scolor", "shadow", "bg", "pad", "upper", "maxw", "align", "lh", "x", "y", "rot"], MOKEYS = ["size", "x", "y", "rot", "maxw", "autoWidth", "align"];  // what "save as default" keeps; an animation keeps only the size and placement (its own preset decides the look)
 const userDef = () => { try { return JSON.parse(localStorage.getItem("edit-text-default") || "null") || {}; } catch (e) { return {}; } };
 const defText = () => ({...defTextBase(), ...userDef()});
 const defTextBase = () => ({type: "text", text: "Your text", font: (FONTS.find(f => f.file == "Poppins-Bold.ttf") || FONTS[0] || {}).file, size: .06, color: "#FFFFFF", stroke: .003, scolor: "#000000", shadow: 0, bg: "", pad: .012, upper: false, maxw: .8, align: "center", x: .5, y: .35});

@@ -339,3 +339,42 @@ def test_motion_library_keeps_text_scenes_whole(tmp_path, monkeypatch):
     big = "export function initMotion(root){}\n" + "// x\n" * 50000
     out = editor.save_motion_lib([{"name": "Scene", "kind": "scene", "code": big}])
     assert out[0]["kind"] == "scene" and out[0]["code"] == big
+
+
+def test_current_template_save_preserves_other_entries_and_rejects_stale_edits(tmp_path, monkeypatch):
+    monkeypatch.setattr(editor, "PICK_FILE", tmp_path / "picks.json")
+    monkeypatch.setattr(editor, "APPDATA", tmp_path)
+    piece = {"type": "motion", "text": "hello", "rt0": 0, "rt1": 1}
+    item = {"id": "a", "kind": "creation", "name": "A", "doc": {"len": 1, "bg": "gray", "pieces": [piece]}}
+    original, = editor.save_one_pick(item, None)
+    editor.save_one_pick({**item, "id": "b", "name": "B"}, None)
+    edited = {**item, "doc": {**item["doc"], "pieces": [{**piece, "text": "updated"}]}}
+    updated, other = editor.save_one_pick(edited, original["doc"])
+    assert updated["doc"]["pieces"][0]["text"] == "updated" and other["id"] == "b"
+    with pytest.raises(ValueError, match="changed"):
+        editor.save_one_pick(item, original["doc"])
+    assert editor.pick_lib() == [updated, other]
+
+
+def test_shape_morph_export_has_four_round_corners(tmp_path):
+    import os
+    from PIL import Image
+    import shutil
+    if not shutil.which("node") or not (os.environ.get("PUPPETEER_EXECUTABLE_PATH") or
+            (Path.home() / "AppData/Roaming/npm/node_modules/puppeteer").exists()):
+        pytest.skip("Puppeteer and Chrome are needed for the rendered-frame check")
+    layer = {"type": "motion", "anim": "", "shape": "rect", "sw": .5, "sh": .2,
+             "fill": "#ffffff", "t0": 0, "t1": 1,
+             "kf": [{"t": 0, "geom": {"sw": .5, "sh": .2, "rx": 0, "ry": 0}},
+                    {"t": 1, "e": "elastic", "strength": .5,
+                     "geom": {"shape": "circle", "sw": .5, "sh": .5, "rx": .25, "ry": .25}}]}
+    project = {"width": 160, "height": 240, "fps": 4, "segs": [[0, 1]], "layers": [layer]}
+    folder, _ = editor.motion_clips(project, cache=tmp_path, library=[{"id": "", "code": ""}])[id(layer)]
+    def mask(n):
+        with Image.open(folder / f"{n:04}.png") as image:
+            alpha = image.getchannel("A").point(lambda x: 255 if x > 150 else 0)
+            return alpha.crop(alpha.getbbox())
+    first, mid, last = mask(1), mask(3), mask(5)
+    assert first.size == (80, 32) and last.size == (80, 80) and first.height < mid.height < last.height
+    assert all(last.getpixel((x,y)) == 0 for x in (2,77) for y in (2,77))
+    assert last.getpixel((40,40)) == 255
