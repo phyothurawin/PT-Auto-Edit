@@ -1,0 +1,125 @@
+E2: stereo mix, 91.8s, cuts 50, words 313
+   0.29 snap    len 0.11 +33.6dB  cut 0.13   a
+   0.72 click   len 0.06 +38.5dB  cut 0.50   in
+   1.42 BOOM    len 0.02 +19.5dB  cut 1.20   entrepreneurship
+   1.42 click   len 0.01 +35.1dB  cut 1.20   entrepreneurship
+   1.58 BOOM    len 0.02 +19.4dB  cut 1.40   entrepreneurship
+   1.59 click   len 0.01 +35.0dB  cut 1.40   entrepreneurship
+   1.78 BOOM    len 0.02 +19.8dB             journey
+   1.78 click   len 0.01 +35.0dB             journey
+   1.99 BOOM    len 0.03 +19.2dB             journey
+   1.99 click   len 0.02 +34.9dB             journey
+   2.19 BOOM    len 0.02 +20.0dB  cut 2.40   journey
+   2.19 click   len 0.01 +34.9dB  cut 2.40   journey
+   2.38 BOOM    len 0.03 +19.6dB  cut 2.40   where
+   2.39 click   len 0.02 +35.1dB  cut 2.40   where
+   2.59 BOOM    len 0.03 +19.6dB  cut 2.40   I
+   2.59 click   len 0.01 +34.8dB  cut 2.40   I
+   2.79 BOOM    len 0.03 +20.0dB             genuinely
+   2.79 click   len 0.02 +34.8dB             genuinely
+   2.98 click   len 0.02 +34.8dB             genuinely
+   2.99 BOOM    len 0.03 +19.3dB             genuinely
+   3.19 BOOM    len 0.03 +19.6dB  cut 3.27   thought
+   3.19 click   len 0.03 +34.8dB  cut 3.27   thought
+   3.29 click   len 0.02 +34.8dB  cut 3.27   thought
+   4.38 click   len 0.03 +27.1dB             shut
+   4.51 click   len 0.03 +20.5dB             the
+   5.01 whoosh  len 0.55 +26.7dB             down.
+  10.29 whoosh  len 0.45 +22.5dB             shareholder
+  16.53 click   len 0.01 +35.0dB  cut 16.52  (gap) next 'We' +0.19
+  17.57 click   len 0.05 +24.6dB             people.
+  18.57 BOOM    len 0.03 +19.7dB  cut 18.55  new
+  18.57 click   len 0.01 +35.0dB  cut 18.55  new
+  18.73 click   len 0.02 +35.1dB  cut 18.55  office.
+  18.73 BOOM    len 0.02 +18.9dB  cut 18.55  office.
+  18.90 BOOM    len 0.03 +19.9dB  cut 18.72  office.
+  18.90 click   len 0.04 +34.9dB  cut 18.72  office.
+  19.07 BOOM    len 0.03 +19.9dB  cut 18.89  office.
+  19.07 click   len 0.01 +35.0dB  cut 18.89  office.
+  19.23 BOOM    len 0.03 +20.1dB  cut 19.05  (gap) next 'We' +0.49
+  19.23 click   len 0.02 +35.1dB  cut 19.05  (gap) next 'We' +0.49
+  19.46 BOOM    len 0.02 +19.3dB  cut 19.22  (gap) next 'We' +0.25
+  19.46 click   len 0.02 +35.1dB  cut 19.22  (gap) next 'We' +0.25
+  19.63 BOOM    len 0.03 +19.5dB  cut 19.45  We
+  19.63 click   len 0.02 +35.0dB  cut 19.45  We
+  19.80 BOOM    len 0.03 +19.5dB  cut 19.62  increased
+  19.80 click   len 0.04 +34.9dB  cut 19.62  increased
+  19.96 BOOM    len 0.02 +19.7dB  cut 19.79  increased
+  19.96 click   len 0.02 +35.0dB  cut 19.79  increased
+  20.09 click   len 0.02 +34.8dB  cut 19.95  our
+  20.30 click   len 0.04 +34.9dB  cut 20.12  our
+  20.46 click   len 0.02 +35.0dB  cut 20.29  costs.
+  20.46 BOOM    len 0.02 +19.5dB  cut 20.29  costs.
+  20.72 click   len 0.02 +34.9dB  cut 20.72  (gap) next 'However,' +0.26
+  20.73 BOOM    len 0.03 +19.6dB  cut 20.72  (gap) next 'However,' +0.25
+  20.95 snap    len 0.14 +32.5dB  cut 20.72  However,
+  21.60 BOOM    len 0.03 +19.7dB  cut 21.59  the
+  21.61 click   len 0.01 +35.1dB  cut 21.59  the
+  28.85 BOOM    len 1.19 +42.5dB  cut 28.86  I
+  29.43 click   len 0.02 +29.0dB             extremely
+  29.52 click   len 0.04 +35.1dB             extremely
+  40.52 whoosh  len 0.67 +12.0dB             (gap) next 'we' +0.40
+  41.08 BOOM    len 0.03 +19.4dB  cut 40.84  might
+  41.22 BOOM    len 0.03 +19.7dB             have
+  41.38 click   len 0.01 +35.1dB             go
+  41.38 BOOM    len 0.02 +20.0dB             go
+  41.51 click   len 0.04 +34.8dB             out
+  41.52 BOOM    len 0.03 +19.0dB             out
+  41.64 click   len 0.02 +34.9dB             of
+  41.66 BOOM    len 0.03 +19.3dB             separate
+  41.88 click   len 0.02 +35.0dB             separate
+  41.88 BOOM    len 0.02 +19.4dB             separate
+  42.17 click   len 0.01 +35.0dB             ways.
+  42.18 BOOM    len 0.03 +19.5dB             ways.
+  42.45 RISER   len 0.75 +21.8dB             (gap) next 'But' +1.03
+  45.40 BOOM    len 0.17 +16.7dB             me,
+  47.08 BOOM    len 0.02 +43.0dB  cut 47.15  (gap) next 'Let's' +0.12
+  47.15 click   len 0.02 +35.0dB  cut 47.15  Let's
+  47.42 click   len 0.04 +35.0dB             fight
+  47.67 click   len 0.03 +34.9dB             until
+  47.90 click   len 0.05 + 9.2dB             the
+  48.02 click   len 0.03 +34.8dB             the
+  48.02 BOOM    len 0.03 +18.7dB             the
+  48.15 click   len 0.02 +35.1dB             end.
+  48.16 BOOM    len 0.03 +18.9dB             end.
+  49.70 click   len 0.02 +10.9dB             something
+  50.38 click   len 0.03 +14.8dB             was
+  58.09 click   len 0.02 +35.1dB  cut 58.02  And
+  58.09 BOOM    len 0.03 +19.8dB  cut 58.02  And
+  61.32 click   len 0.02 +35.1dB  cut 61.36  We
+  61.34 BOOM    len 0.02 +19.1dB  cut 61.36  We
+  64.36 BOOM    len 0.09 +10.8dB             even
+  66.33 BOOM    len 0.03 +16.0dB             dollars.
+  67.17 click   len 0.01 +12.4dB             That
+  67.86 click   len 0.03 +15.0dB             taught
+  69.03 click   len 0.02 +35.1dB  cut 69.04  First,
+  69.72 click   len 0.02 +35.0dB             not
+  69.73 BOOM    len 0.02 +20.1dB             not
+  71.19 click   len 0.04 +35.0dB  cut 71.14  (gap) next 'And' +0.15
+  71.21 BOOM    len 0.02 +20.0dB  cut 71.14  (gap) next 'And' +0.13
+  71.80 click   len 0.01 +35.1dB             (gap) next 'build' +0.16
+  71.80 BOOM    len 0.03 +19.4dB             (gap) next 'build' +0.16
+  73.73 click   len 0.01 +35.0dB             when
+  73.73 BOOM    len 0.03 +19.5dB             when
+  75.19 click   len 0.02 +35.0dB  cut 75.21  (gap) next 'And' +0.23
+  81.94 click   len 0.02 +30.1dB  cut 81.95  fine
+  81.94 BOOM    len 0.03 +14.3dB  cut 81.95  fine
+  82.41 click   len 0.02 +30.0dB             and
+  82.41 BOOM    len 0.02 +14.6dB             and
+  82.64 click   len 0.02 +30.0dB             build
+  82.94 click   len 0.02 +30.1dB             a
+  82.95 BOOM    len 0.02 +14.2dB             a
+  83.07 click   len 0.01 +29.9dB             team
+  83.35 click   len 0.02 +12.2dB             that
+  83.70 click   len 0.03 +29.9dB  cut 83.72  that
+  83.97 click   len 0.01 +30.0dB             will
+  84.20 click   len 0.03 +29.8dB             be
+  84.41 click   len 0.03 +29.9dB             there
+  84.67 click   len 0.02 +30.0dB             for
+  84.94 click   len 0.02 +30.0dB             you,
+SUMMARY E2: {'snap': 2, 'click': 67, 'BOOM': 45, 'whoosh': 3, 'RISER': 1}; per minute: snap 1, click 44, BOOM 29, whoosh 2, RISER 1
+  snap: 2/2 at a cut
+  click: 31/67 at a cut
+  BOOM: 25/45 at a cut
+  whoosh: 0/3 at a cut
+  RISER: 0/1 at a cut

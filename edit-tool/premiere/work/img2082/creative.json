@@ -1,0 +1,72 @@
+{
+  "_note": "Creative choices for the IMG_2082 'Loyalty' test, written by Claude from the transcript. B-roll picks are guesses from file names in Roy Short Clips.",
+  "name": "AutoEdit - IMG_2082 Loyalty v1",
+  "family": "founder",
+  "source": "D:/MY WORK/EMERGE Roy Kek/04_Production/November/Week 2/Done/IMG_2082.MOV",
+  "hook": {
+    "until_word": "life",
+    "texts": {
+      "Text 1": "LOYALTY",
+      "Text": "is the most overused word"
+    }
+  },
+  "cards": [
+    {
+      "word": "First",
+      "texts": {
+        "Top Text": "FIRST",
+        "Main Text": "JUDGE IT BY ACTIONS"
+      },
+      "dur": 1.3
+    },
+    {
+      "word": "Second",
+      "texts": {
+        "Top Text": "SECOND",
+        "Main Text": "WATCH THEM WHEN IT GETS HARD"
+      },
+      "dur": 1.3
+    },
+    {
+      "word": "Third",
+      "texts": {
+        "Top Text": "THIRD",
+        "Main Text": "IT RUNS BOTH WAYS"
+      },
+      "dur": 1.3
+    }
+  ],
+  "broll": [
+    {
+      "word": "business",
+      "path": "D:/MY WORK/EMERGE Roy Kek/03_Media Library/Roy Image and Videos/Roy Short Clips/Roy Stage.mp4",
+      "dur": 1.4
+    },
+    {
+      "word": "trouble",
+      "path": "D:/MY WORK/EMERGE Roy Kek/03_Media Library/Roy Image and Videos/Roy Short Clips/Indoor walking back.mp4",
+      "dur": 1.5
+    },
+    {
+      "word": "others",
+      "path": "D:/MY WORK/EMERGE Roy Kek/03_Media Library/Roy Image and Videos/Roy Short Clips/Roy Walking and talking.mp4",
+      "dur": 1.6
+    },
+    {
+      "word": "trust",
+      "path": "D:/MY WORK/EMERGE Roy Kek/03_Media Library/Roy Image and Videos/Roy Short Clips/Roy on stage with gp photo.mp4",
+      "dur": 1.6
+    }
+  ],
+  "punch": [
+    {
+      "word": "rare"
+    },
+    {
+      "word": "trouble"
+    },
+    {
+      "word": "inconvenient"
+    }
+  ]
+}

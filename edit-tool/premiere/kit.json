@@ -1,0 +1,129 @@
+{
+  "_about": "Thura's real assets the director and builder use. Values come from his Premiere projects (style/STYLE_DNA.md section 9b).",
+  "template_sequence": "AutoEdit Template 9x16",
+  "adj_stretch": [
+    56.25,
+    177.78
+  ],
+  "zoom": {
+    "intro": {
+      "from": 193,
+      "to": 100,
+      "dur": 3.32,
+      "out": 0.02,
+      "in": 1.0
+    },
+    "section": {
+      "from": 170,
+      "to": 100,
+      "dur": 0.72,
+      "out": 0.094,
+      "in": 1.0
+    },
+    "punch": {
+      "from": 100,
+      "to": 125,
+      "dur": 0.73,
+      "out": 0.8,
+      "in": 0.8
+    }
+  },
+  "titles": {
+    "hook": "C:/Users/TUF A15/AppData/Roaming/Adobe/Common/Motion Graphics Templates/Weight Change Font.mogrt",
+    "card": "C:/Users/TUF A15/AppData/Roaming/Adobe/Common/Motion Graphics Templates/Three style text.mogrt",
+    "_cached_elevenpercent": "His ELEVENPERCENT / EP / Creator Mode templates exist only as cached .aegraphic files (D:/Documents/Adobe/Premiere Pro/Project Files/Motion Graphics Template Media); importing those hangs the After Effects helper. Use .mogrt files."
+  },
+  "sfx": {
+    "hit": {
+      "path": "D:/VIDEO EDITING Items/SFX/1. COLLECT/select/MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+      "in": 0.0,
+      "dur": 0.3,
+      "lead": 0.0,
+      "db": 0
+    },
+    "shutter": {
+      "path": "D:/VIDEO EDITING Items/SFX/1. COLLECT/walkman-button-272973.mp3",
+      "in": 0.6,
+      "dur": 0.2,
+      "lead": 0.07,
+      "db": 0
+    },
+    "whoosh": {
+      "path": "D:/VIDEO EDITING Items/SFX/1. COLLECT/select/Transition Woosh @adobebasics.mp3",
+      "in": 0.0,
+      "dur": 1.2,
+      "lead": 0.13,
+      "db": -5
+    },
+    "mouse": {
+      "path": "D:/VIDEO EDITING Items/SFX/1. COLLECT/select/mouse_left_click_1.wav",
+      "in": 0.1,
+      "dur": 0.33,
+      "lead": 0.13,
+      "db": 0
+    },
+    "pop": {
+      "path": "D:/VIDEO EDITING Items/SFX/1. COLLECT/mechanical-plastic-click-08.wav",
+      "in": 0.0,
+      "dur": 0.07,
+      "lead": 0.0,
+      "db": 0
+    },
+    "typing": {
+      "path": "D:/VIDEO EDITING Items/SFX/1. COLLECT/MacKeyboardTypeStd PE262902.wav",
+      "in": 2.77,
+      "dur": 0.73,
+      "lead": 0.0,
+      "db": -5
+    },
+    "paper": {
+      "path": "D:/VIDEO EDITING Items/SFX/1. COLLECT/select/paper-movement-and-crumble.wav",
+      "in": 0.0,
+      "dur": 0.53,
+      "lead": 0.1,
+      "db": 0
+    },
+    "riser": {
+      "path": "D:/VIDEO EDITING Items/SFX/1. COLLECT/Metallic Riser.mp3",
+      "in": 0.0,
+      "dur": 2.13,
+      "lead": 2.1,
+      "db": 0
+    },
+    "word": {
+      "path": "D:/VIDEO EDITING Items/SFX/1. COLLECT/select/paper-movement-and-crumble.wav",
+      "in": 0.0,
+      "dur": 0.53,
+      "lead": 0.0,
+      "db": 0
+    },
+    "tick": {
+      "path": "D:/VIDEO EDITING Items/SFX/1. COLLECT/TICK TICK TICK TICK TICK TICK TICK.mp3",
+      "in": 4.6,
+      "dur": 0.92,
+      "lead": 0.0,
+      "db": -15
+    }
+  },
+  "music": {
+    "founder": {
+      "path": "D:/VIDEO EDITING Items/SFX/2. IG SFX/Viral Musics/Identity[rebalanced].mp3",
+      "in": 0.0,
+      "db": -5
+    },
+    "tech": {
+      "path": "D:/VIDEO EDITING Items/SFX/1. COLLECT/select/Intro seeet [rebalanced].mp3",
+      "in": 2.5,
+      "db": -5
+    }
+  },
+  "broll_library": "D:/MY WORK/EMERGE Roy Kek/03_Media Library",
+  "voice_db": 4,
+  "footage_scale": 104,
+  "fonts": {
+    "kinetic_words": "Milker",
+    "hook": "Poppins SemiBold",
+    "list": "Poppins ExtraBoldItalic",
+    "tech": "Geologica"
+  }
+}

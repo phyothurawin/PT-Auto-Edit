@@ -1,0 +1,751 @@
+{
+ "project": "p4.xml",
+ "sequence": "Reel 002 \u2014 This one file makes Claude Code dramatically easier",
+ "tracks": [
+  {
+   "track": "V1",
+   "items": [
+    {
+     "name": "Reel 002 \u2014 This one file makes Claude Code dramatically easier Linked Comp 01/Reel 002 \u2014 This one file makes Claude Code dramatically easier.aep",
+     "path": "C:\\Users\\TUF A15\\Documents\\Adobe\\After Effects 2025\\Project Files\\Reel 002 \u2014 This one file makes Claude Code dramatically easier.aep",
+     "nested": null,
+     "in": 0.0,
+     "start": 0.0,
+     "end": 6.933333333333334,
+     "fx": []
+    },
+    {
+     "name": "Reel 002 \u2014 This one file makes Claude Code dramatically easier Linked Comp 02/Reel 002 \u2014 This one file makes Claude Code dramatically easier.aep",
+     "path": "C:\\Users\\TUF A15\\Documents\\Adobe\\After Effects 2025\\Project Files\\Reel 002 \u2014 This one file makes Claude Code dramatically easier.aep",
+     "nested": null,
+     "in": 0.0,
+     "start": 6.933333333333334,
+     "end": 25.266666666666666,
+     "fx": []
+    },
+    {
+     "name": "Reel 002 \u2014 This one file makes Claude Code dramatically easier Linked Comp 03/Reel 002 \u2014 This one file makes Claude Code dramatically easier.aep",
+     "path": "C:\\Users\\TUF A15\\Documents\\Adobe\\After Effects 2025\\Project Files\\Reel 002 \u2014 This one file makes Claude Code dramatically easier.aep",
+     "nested": null,
+     "in": 0.0,
+     "start": 25.266666666666666,
+     "end": 35.7,
+     "fx": []
+    },
+    {
+     "name": "Reel 002 \u2014 This one file makes Claude Code dramatically easier Linked Comp 04/Reel 002 \u2014 This one file makes Claude Code dramatically easier.aep",
+     "path": "C:\\Users\\TUF A15\\Documents\\Adobe\\After Effects 2025\\Project Files\\Reel 002 \u2014 This one file makes Claude Code dramatically easier.aep",
+     "nested": null,
+     "in": 0.0,
+     "start": 35.7,
+     "end": 45.7,
+     "fx": []
+    },
+    {
+     "name": "Reel 002 \u2014 This one file makes Claude Code dramatically easier Linked Comp 05/Reel 002 \u2014 This one file makes Claude Code dramatically easier.aep",
+     "path": "C:\\Users\\TUF A15\\Documents\\Adobe\\After Effects 2025\\Project Files\\Reel 002 \u2014 This one file makes Claude Code dramatically easier.aep",
+     "nested": null,
+     "in": 0.0,
+     "start": 45.7,
+     "end": 53.333333333333336,
+     "fx": []
+    }
+   ]
+  },
+  {
+   "track": "V2",
+   "items": [
+    {
+     "name": "Reel 002 \u2014 This one file makes Claude Code dramatically easier Linked Comp 01_3.mp4",
+     "path": "D:\\After Effect Export\\Reel 002 \u2014 This one file makes Claude Code dramatically easier Linked Comp 01_3.mp4",
+     "nested": null,
+     "in": 0.0,
+     "start": 0.0,
+     "end": 6.933333333333334,
+     "fx": []
+    },
+    {
+     "name": "Reel 002 \u2014 This one file makes Claude Code dramatically easier Linked Comp 02_1.mp4",
+     "path": "D:\\After Effect Export\\Reel 002 \u2014 This one file makes Claude Code dramatically easier Linked Comp 02_1.mp4",
+     "nested": null,
+     "in": 0.0,
+     "start": 6.933333333333334,
+     "end": 25.266666666666666,
+     "fx": []
+    },
+    {
+     "name": "Reel 002 \u2014 This one file makes Claude Code dramatically easier Linked Comp 03_2.mp4",
+     "path": "D:\\After Effect Export\\Reel 002 \u2014 This one file makes Claude Code dramatically easier Linked Comp 03_2.mp4",
+     "nested": null,
+     "in": 0.0,
+     "start": 25.266666666666666,
+     "end": 35.7,
+     "fx": []
+    },
+    {
+     "name": "Reel 002 \u2014 This one file makes Claude Code dramatically easier Linked Comp 04_1.mp4",
+     "path": "D:\\After Effect Export\\Reel 002 \u2014 This one file makes Claude Code dramatically easier Linked Comp 04_1.mp4",
+     "nested": null,
+     "in": 0.0,
+     "start": 35.7,
+     "end": 45.7,
+     "fx": []
+    },
+    {
+     "name": "Reel 002 \u2014 This one file makes Claude Code dramatically easier Linked Comp 05_2.mp4",
+     "path": "D:\\After Effect Export\\Reel 002 \u2014 This one file makes Claude Code dramatically easier Linked Comp 05_2.mp4",
+     "nested": null,
+     "in": 0.0,
+     "start": 45.7,
+     "end": 53.333333333333336,
+     "fx": []
+    }
+   ]
+  },
+  {
+   "track": "A1",
+   "items": [
+    {
+     "name": "Reel 002 \u2014 This one file makes Claude Code dramatically easier-enhanced-v2.mp3",
+     "path": "C:\\Users\\TUF A15\\Downloads\\Music\\Reel 002 \u2014 This one file makes Claude Code dramatically easier-enhanced-v2.mp3",
+     "nested": null,
+     "in": 0.0,
+     "start": 0.0,
+     "end": 53.333333333333336,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "track": "A2",
+   "items": [
+    {
+     "name": "Cannonball[rebalanced].mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\MUSICS\\Cannonball[rebalanced].mp3",
+     "nested": null,
+     "in": 5.966666666666667,
+     "start": 0.0,
+     "end": 20.433333333333334,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "Cannonball[rebalanced].mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\MUSICS\\Cannonball[rebalanced].mp3",
+     "nested": null,
+     "in": 26.4,
+     "start": 20.433333333333334,
+     "end": 39.56666666666667,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "Cannonball[rebalanced].mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\MUSICS\\Cannonball[rebalanced].mp3",
+     "nested": null,
+     "in": 26.4,
+     "start": 39.56666666666667,
+     "end": 53.266666666666666,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "track": "A3",
+   "items": [
+    {
+     "name": "MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "nested": null,
+     "in": 0.1,
+     "start": 0.0,
+     "end": 1.6,
+     "fx": []
+    },
+    {
+     "name": "TICK TICK TICK TICK TICK TICK TICK.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\TICK TICK TICK TICK TICK TICK TICK.mp3",
+     "nested": null,
+     "in": 6.5,
+     "start": 1.8333333333333333,
+     "end": 2.1333333333333333,
+     "fx": []
+    },
+    {
+     "name": "gear-change-pack-2.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\gear-change-pack-2.wav",
+     "nested": null,
+     "in": 0.4,
+     "start": 2.2,
+     "end": 2.433333333333333,
+     "fx": []
+    },
+    {
+     "name": "circuit-breaker-shaker-002.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\Mechanical Sounds\\circuit-breaker-shaker-002.wav",
+     "nested": null,
+     "in": 0.0,
+     "start": 3.066666666666667,
+     "end": 3.6,
+     "fx": []
+    },
+    {
+     "name": "circuit-breaker-shaker-002.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\Mechanical Sounds\\circuit-breaker-shaker-002.wav",
+     "nested": null,
+     "in": 0.0,
+     "start": 3.6,
+     "end": 3.8,
+     "fx": []
+    },
+    {
+     "name": "clicking-mechanical-pencil.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\clicking-mechanical-pencil.wav",
+     "nested": null,
+     "in": 0.0,
+     "start": 3.8,
+     "end": 4.1,
+     "fx": []
+    },
+    {
+     "name": "circuit-breaker-shaker-002.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\Mechanical Sounds\\circuit-breaker-shaker-002.wav",
+     "nested": null,
+     "in": 0.6,
+     "start": 4.2,
+     "end": 4.266666666666667,
+     "fx": []
+    },
+    {
+     "name": "TICK TICK TICK TICK TICK TICK TICK.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\TICK TICK TICK TICK TICK TICK TICK.mp3",
+     "nested": null,
+     "in": 4.533333333333333,
+     "start": 4.566666666666666,
+     "end": 5.8,
+     "fx": []
+    },
+    {
+     "name": "Eytan Krief - Slick UI - Short Click.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\Eytan Krief - Slick UI - Short Click.wav",
+     "nested": null,
+     "in": 0.0,
+     "start": 6.933333333333334,
+     "end": 7.8,
+     "fx": []
+    },
+    {
+     "name": "Digital Typing Text 03.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\Digital Typing Text 03.wav",
+     "nested": null,
+     "in": 0.0,
+     "start": 8.366666666666667,
+     "end": 11.4,
+     "fx": []
+    },
+    {
+     "name": "Woosh 02.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\Woosh\\Woosh 02.mp3",
+     "nested": null,
+     "in": 0.0,
+     "start": 11.833333333333334,
+     "end": 13.833333333333334,
+     "fx": []
+    },
+    {
+     "name": "MAIN notifications-sound-127856.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\MAIN notifications-sound-127856.mp3",
+     "nested": null,
+     "in": 2.3333333333333335,
+     "start": 13.833333333333334,
+     "end": 14.3,
+     "fx": []
+    },
+    {
+     "name": "rotary-phone-dialing.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\Mechanical Sounds\\rotary-phone-dialing.wav",
+     "nested": null,
+     "in": 0.7333333333333333,
+     "start": 14.966666666666667,
+     "end": 16.7,
+     "fx": []
+    },
+    {
+     "name": "Digital Typing Text 03.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\Digital Typing Text 03.wav",
+     "nested": null,
+     "in": 0.0,
+     "start": 17.233333333333334,
+     "end": 19.566666666666666,
+     "fx": []
+    },
+    {
+     "name": "paper-movement-and-crumble.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\Tactile Sounds\\paper-movement-and-crumble.wav",
+     "nested": null,
+     "in": 0.0,
+     "start": 19.566666666666666,
+     "end": 20.1,
+     "fx": []
+    },
+    {
+     "name": "Digital Typing Text 03.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\Digital Typing Text 03.wav",
+     "nested": null,
+     "in": 2.8666666666666667,
+     "start": 20.1,
+     "end": 20.266666666666666,
+     "fx": []
+    },
+    {
+     "name": "Digital Typing Text 03.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\Digital Typing Text 03.wav",
+     "nested": null,
+     "in": 0.23333333333333334,
+     "start": 20.666666666666668,
+     "end": 22.133333333333333,
+     "fx": []
+    },
+    {
+     "name": "Digital Typing Text 03.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\Digital Typing Text 03.wav",
+     "nested": null,
+     "in": 0.23333333333333334,
+     "start": 22.133333333333333,
+     "end": 23.6,
+     "fx": []
+    },
+    {
+     "name": "Digital Typing Text 03.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\Digital Typing Text 03.wav",
+     "nested": null,
+     "in": 0.23333333333333334,
+     "start": 23.6,
+     "end": 25.066666666666666,
+     "fx": []
+    },
+    {
+     "name": "paper-movement-and-crumble.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\Tactile Sounds\\paper-movement-and-crumble.wav",
+     "nested": null,
+     "in": 0.7333333333333333,
+     "start": 25.133333333333333,
+     "end": 25.566666666666666,
+     "fx": []
+    },
+    {
+     "name": "whoosh-07-410877.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\whoosh-07-410877.mp3",
+     "nested": null,
+     "in": 0.0,
+     "start": 26.833333333333332,
+     "end": 28.733333333333334,
+     "fx": []
+    },
+    {
+     "name": "Digital Typing Text 03.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\Digital Typing Text 03.wav",
+     "nested": null,
+     "in": 0.23333333333333334,
+     "start": 29.2,
+     "end": 30.0,
+     "fx": []
+    },
+    {
+     "name": "Digital Typing Text 03.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\Digital Typing Text 03.wav",
+     "nested": null,
+     "in": 0.23333333333333334,
+     "start": 32.36666666666667,
+     "end": 33.166666666666664,
+     "fx": []
+    },
+    {
+     "name": "camera-wind-and-shutter-click-2.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\camera-wind-and-shutter-click-2.wav",
+     "nested": null,
+     "in": 0.5333333333333333,
+     "start": 35.5,
+     "end": 35.86666666666667,
+     "fx": []
+    },
+    {
+     "name": "MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "nested": null,
+     "in": 7.433333333333334,
+     "start": 36.266666666666666,
+     "end": 36.56666666666667,
+     "fx": []
+    },
+    {
+     "name": "MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "nested": null,
+     "in": 7.433333333333334,
+     "start": 37.93333333333333,
+     "end": 38.233333333333334,
+     "fx": []
+    },
+    {
+     "name": "gear-change-pack-2.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\gear-change-pack-2.wav",
+     "nested": null,
+     "in": 2.066666666666667,
+     "start": 39.06666666666667,
+     "end": 39.333333333333336,
+     "fx": []
+    },
+    {
+     "name": "mechanical-plastic-click-08.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\mechanical-plastic-click-08.wav",
+     "nested": null,
+     "in": 0.0,
+     "start": 40.233333333333334,
+     "end": 40.3,
+     "fx": []
+    },
+    {
+     "name": "mechanical-plastic-click-08.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\mechanical-plastic-click-08.wav",
+     "nested": null,
+     "in": 0.0,
+     "start": 40.53333333333333,
+     "end": 40.6,
+     "fx": []
+    },
+    {
+     "name": "mechanical-plastic-click-08.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\mechanical-plastic-click-08.wav",
+     "nested": null,
+     "in": 0.0,
+     "start": 40.93333333333333,
+     "end": 41.0,
+     "fx": []
+    },
+    {
+     "name": "mechanical-plastic-click-08.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\mechanical-plastic-click-08.wav",
+     "nested": null,
+     "in": 0.0,
+     "start": 41.13333333333333,
+     "end": 41.2,
+     "fx": []
+    },
+    {
+     "name": "Digital Typing Text 03.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\Digital Typing Text 03.wav",
+     "nested": null,
+     "in": 0.23333333333333334,
+     "start": 41.9,
+     "end": 42.7,
+     "fx": []
+    },
+    {
+     "name": "MacKeyboardTypeStd PE262902.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\MacKeyboardTypeStd PE262902.wav",
+     "nested": null,
+     "in": 13.466666666666667,
+     "start": 43.666666666666664,
+     "end": 44.63333333333333,
+     "fx": []
+    },
+    {
+     "name": "little-bell-14606.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\little-bell-14606.mp3",
+     "nested": null,
+     "in": 0.0,
+     "start": 45.13333333333333,
+     "end": 46.6,
+     "fx": []
+    },
+    {
+     "name": "MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "nested": null,
+     "in": 7.433333333333334,
+     "start": 46.93333333333333,
+     "end": 47.233333333333334,
+     "fx": []
+    },
+    {
+     "name": "MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "nested": null,
+     "in": 7.433333333333334,
+     "start": 47.766666666666666,
+     "end": 48.06666666666667,
+     "fx": []
+    },
+    {
+     "name": "MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "nested": null,
+     "in": 1.1333333333333333,
+     "start": 48.06666666666667,
+     "end": 48.53333333333333,
+     "fx": []
+    },
+    {
+     "name": "pinterestdownloader.com-1746433500.73932.mp4",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\pinterestdownloader.com-1746433500.73932.mp4",
+     "nested": null,
+     "in": 9.633333333333333,
+     "start": 49.3,
+     "end": 49.9,
+     "fx": []
+    },
+    {
+     "name": "pinterestdownloader.com-1746433500.73932.mp4",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\pinterestdownloader.com-1746433500.73932.mp4",
+     "nested": null,
+     "in": 10.233333333333333,
+     "start": 49.9,
+     "end": 51.3,
+     "fx": []
+    }
+   ]
+  },
+  {
+   "track": "A4",
+   "items": [
+    {
+     "name": "MacKeyboardTypeStd PE262902.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\MacKeyboardTypeStd PE262902.wav",
+     "nested": null,
+     "in": 13.466666666666667,
+     "start": 4.933333333333334,
+     "end": 5.9,
+     "fx": []
+    },
+    {
+     "name": "pinterestdownloader.com-1746433500.73932.mp4",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\pinterestdownloader.com-1746433500.73932.mp4",
+     "nested": null,
+     "in": 5.666666666666667,
+     "start": 7.366666666666666,
+     "end": 8.366666666666667,
+     "fx": []
+    },
+    {
+     "name": "paper-movement-and-crumble.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\Tactile Sounds\\paper-movement-and-crumble.wav",
+     "nested": null,
+     "in": 0.0,
+     "start": 15.933333333333334,
+     "end": 16.466666666666665,
+     "fx": []
+    },
+    {
+     "name": "paper-movement-and-crumble.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\Tactile Sounds\\paper-movement-and-crumble.wav",
+     "nested": null,
+     "in": 0.0,
+     "start": 17.866666666666667,
+     "end": 18.4,
+     "fx": []
+    },
+    {
+     "name": "Digital Typing Text 03.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\Digital Typing Text 03.wav",
+     "nested": null,
+     "in": 0.0,
+     "start": 19.1,
+     "end": 21.1,
+     "fx": []
+    },
+    {
+     "name": "paper-movement-and-crumble.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\Tactile Sounds\\paper-movement-and-crumble.wav",
+     "nested": null,
+     "in": 0.0,
+     "start": 21.1,
+     "end": 21.633333333333333,
+     "fx": []
+    },
+    {
+     "name": "Digital Typing Text 03.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\Digital Typing Text 03.wav",
+     "nested": null,
+     "in": 2.533333333333333,
+     "start": 21.633333333333333,
+     "end": 22.133333333333333,
+     "fx": []
+    },
+    {
+     "name": "paper-movement-and-crumble.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\Tactile Sounds\\paper-movement-and-crumble.wav",
+     "nested": null,
+     "in": 0.0,
+     "start": 22.3,
+     "end": 22.833333333333332,
+     "fx": []
+    },
+    {
+     "name": "Metallic Riser.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\Metallic Riser.mp3",
+     "nested": null,
+     "in": 3.4,
+     "start": 23.6,
+     "end": 25.266666666666666,
+     "fx": []
+    },
+    {
+     "name": "MacKeyboardTypeStd PE262902.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\MacKeyboardTypeStd PE262902.wav",
+     "nested": null,
+     "in": 13.466666666666667,
+     "start": 25.333333333333332,
+     "end": 26.3,
+     "fx": []
+    },
+    {
+     "name": "pop-402324.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\pop-402324.mp3",
+     "nested": null,
+     "in": 0.13333333333333333,
+     "start": 29.9,
+     "end": 30.466666666666665,
+     "fx": []
+    },
+    {
+     "name": "pinterestdownloader.com-1746433500.73932.mp4",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\pinterestdownloader.com-1746433500.73932.mp4",
+     "nested": null,
+     "in": 9.5,
+     "start": 30.733333333333334,
+     "end": 31.4,
+     "fx": []
+    },
+    {
+     "name": "pop-402324.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\pop-402324.mp3",
+     "nested": null,
+     "in": 0.13333333333333333,
+     "start": 32.7,
+     "end": 33.266666666666666,
+     "fx": []
+    },
+    {
+     "name": "pinterestdownloader.com-1746433500.73932.mp4",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\pinterestdownloader.com-1746433500.73932.mp4",
+     "nested": null,
+     "in": 9.5,
+     "start": 33.733333333333334,
+     "end": 34.4,
+     "fx": []
+    },
+    {
+     "name": "pinterestdownloader.com-1746433500.73932.mp4",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\pinterestdownloader.com-1746433500.73932.mp4",
+     "nested": null,
+     "in": 5.666666666666667,
+     "start": 42.53333333333333,
+     "end": 43.43333333333333,
+     "fx": []
+    },
+    {
+     "name": "Digital Typing Text 03.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\Digital Typing Text 03.wav",
+     "nested": null,
+     "in": 0.23333333333333334,
+     "start": 44.6,
+     "end": 45.233333333333334,
+     "fx": []
+    },
+    {
+     "name": "MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "nested": null,
+     "in": 7.433333333333334,
+     "start": 46.1,
+     "end": 46.4,
+     "fx": []
+    },
+    {
+     "name": "MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "nested": null,
+     "in": 7.433333333333334,
+     "start": 46.53333333333333,
+     "end": 46.833333333333336,
+     "fx": []
+    },
+    {
+     "name": "MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "nested": null,
+     "in": 7.433333333333334,
+     "start": 47.43333333333333,
+     "end": 47.733333333333334,
+     "fx": []
+    },
+    {
+     "name": "pinterestdownloader.com-1746433500.73932.mp4",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\pinterestdownloader.com-1746433500.73932.mp4",
+     "nested": null,
+     "in": 10.966666666666667,
+     "start": 51.1,
+     "end": 51.766666666666666,
+     "fx": []
+    }
+   ]
+  },
+  {
+   "track": "A5",
+   "items": [
+    {
+     "name": "video_2026-05-15_15-07-07.mp4",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\video_2026-05-15_15-07-07.mp4",
+     "nested": null,
+     "in": 0.7333333333333333,
+     "start": 5.266666666666667,
+     "end": 7.1,
+     "fx": []
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+E1: stereo mix, 38.8s, cuts 19, words 130
+   0.12 BOOM    len 0.07 +21.3dB  cut 0.03   One
+   0.15 snap    len 0.15 +12.1dB  cut 0.03   One
+   0.41 snap    len 0.08 +18.9dB             the
+   0.69 snap    len 0.08 +25.0dB             hardest
+   0.93 click   len 0.05 +27.8dB             lesson
+   3.30 click   len 0.05 +25.9dB             investor
+   3.58 click   len 0.04 +11.0dB             deal
+   3.75 click   len 0.06 +20.9dB             fell
+   4.45 click   len 0.05 +31.4dB  cut 4.54   After
+   4.67 click   len 0.01 +21.1dB  cut 4.54   After
+   4.79 click   len 0.05 +23.5dB             After
+   5.80 click   len 0.07 +13.5dB             commitments,
+   6.26 snap    len 0.08 +26.3dB             (gap) next 'on' +0.69
+   6.73 click   len 0.04 +32.8dB  cut 6.74   (gap) next 'on' +0.22
+   6.95 click   len 0.01 +21.2dB  cut 6.74   on
+   7.05 snap    len 0.12 + 8.2dB             paper
+   7.52 snap    len 0.07 +16.1dB             everything
+   8.74 click   len 0.05 +14.0dB             terms
+   8.88 click   len 0.05 +27.3dB             were
+   9.77 click   len 0.07 +30.0dB             we
+  11.38 click   len 0.04 + 9.4dB             was
+  11.46 click   len 0.04 +22.5dB             was
+  12.07 snap    len 0.10 +24.9dB  cut 12.31  ours.
+  12.76 click   len 0.04 + 8.6dB             the
+  13.37 click   len 0.03 +14.5dB             collapsed.
+  13.70 snap    len 0.12 +29.1dB             collapsed.
+  14.54 click   len 0.04 +30.3dB             something
+  15.20 snap    len 0.12 +19.4dB             hits,
+  15.41 snap    len 0.08 +29.6dB             hits,
+  15.99 click   len 0.04 + 8.2dB             (gap) next 'you' +0.14
+  16.35 snap    len 0.08 +25.2dB             tricky
+  16.86 click   len 0.07 +19.3dB             things
+  18.16 click   len 0.04 +21.0dB  cut 17.95  First,
+  18.35 snap    len 0.09 +30.7dB             First,
+  18.68 click   len 0.05 +41.7dB  cut 18.69  (gap) next 'a' +0.23
+  19.55 click   len 0.04 +25.0dB             is
+  19.89 click   len 0.06 +19.4dB             cash
+  20.07 snap    len 0.12 +22.2dB             cash
+  20.73 click   len 0.04 +14.4dB  cut 20.65  until
+  21.36 whoosh  len 0.36 +14.2dB             clears
+  22.16 snap    len 0.07 +10.5dB             account.
+  23.45 click   len 0.02 +12.1dB  cut 23.66  have
+  23.67 click   len 0.07 +22.1dB  cut 23.66  (gap) next 'Second,' +0.22
+  23.89 click   len 0.02 +36.7dB  cut 23.66  Second,
+  24.04 click   len 0.02 +35.3dB             Second,
+  24.77 snap    len 0.14 +31.5dB             you
+  26.43 click   len 0.05 +21.5dB             is
+  28.09 click   len 0.05 +25.8dB             is
+  28.43 snap    len 0.11 +22.7dB  cut 28.60  to
+  28.70 click   len 0.05 +24.7dB  cut 28.60  through
+  29.09 click   len 0.07 +28.4dB             crisis
+  29.84 click   len 0.04 + 8.9dB  cut 29.76  (gap) next 'Nobody' +0.65
+  30.45 RISER   len 0.75 +31.6dB  cut 30.50  Nobody
+  31.09 snap    len 0.12 +25.2dB             is
+  31.52 click   len 0.07 +28.7dB             to
+  31.90 click   len 0.04 +10.2dB             cash
+  32.02 snap    len 0.07 +19.6dB             cash
+  33.19 snap    len 0.12 +12.8dB             tighten
+  34.19 click   len 0.04 +16.3dB             figure
+  34.85 whoosh  len 0.20 +14.8dB             to
+  35.38 click   len 0.05 + 8.8dB             moving
+  35.84 click   len 0.04 + 9.9dB             and
+  36.30 click   len 0.04 + 8.6dB             and
+  37.49 click   len 0.03 +16.6dB  cut 37.34  you
+  37.60 snap    len 0.16 +24.3dB             just
+SUMMARY E1: {'BOOM': 1, 'snap': 20, 'click': 41, 'whoosh': 2, 'RISER': 1}; per minute: BOOM 2, snap 31, click 63, whoosh 3, RISER 2
+  BOOM: 1/1 at a cut
+  snap: 3/20 at a cut
+  click: 13/41 at a cut
+  whoosh: 0/2 at a cut
+  RISER: 1/1 at a cut

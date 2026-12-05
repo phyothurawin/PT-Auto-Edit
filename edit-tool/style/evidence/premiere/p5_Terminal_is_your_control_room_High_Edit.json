@@ -1,0 +1,853 @@
+{
+ "project": "p5.xml",
+ "sequence": "Terminal is your control room High Edit",
+ "tracks": [
+  {
+   "track": "V2",
+   "items": [
+    {
+     "name": "terminal 3.png",
+     "path": "D:\\MY WORK\\Graphic Design\\terminal 3.png",
+     "nested": null,
+     "in": 3600.0,
+     "start": 0.0,
+     "end": 0.03333333333333333,
+     "fx": []
+    },
+    {
+     "name": "Reel 001 \u2014 Your terminal is the control room Linked Comp 01_2.mp4",
+     "path": "D:\\After Effect Export\\Reel 001 \u2014 Your terminal is the control room Linked Comp 01_2.mp4",
+     "nested": null,
+     "in": 0.0,
+     "start": 0.03333333333333333,
+     "end": 7.566666666666666,
+     "fx": []
+    },
+    {
+     "name": "Reel 001 \u2014 Your terminal is the control room Linked Comp 02_4.mp4",
+     "path": "D:\\After Effect Export\\Reel 001 \u2014 Your terminal is the control room Linked Comp 02_4.mp4",
+     "nested": null,
+     "in": 0.0,
+     "start": 7.566666666666666,
+     "end": 28.5,
+     "fx": []
+    },
+    {
+     "name": "Reel 001 \u2014 Your terminal is the control room Linked Comp 03_3.mp4",
+     "path": "D:\\After Effect Export\\Reel 001 \u2014 Your terminal is the control room Linked Comp 03_3.mp4",
+     "nested": null,
+     "in": 0.0,
+     "start": 28.5,
+     "end": 49.93333333333333,
+     "fx": []
+    }
+   ]
+  },
+  {
+   "track": "V3",
+   "items": [
+    {
+     "name": "Adjustment Layer",
+     "path": "1112293707",
+     "nested": null,
+     "in": 3600.0,
+     "start": 0.0,
+     "end": 0.03333333333333333,
+     "fx": [
+      {
+       "match": "AE.Mettle SkyBox Digital Glitch",
+       "name": "VR Digital Glitch",
+       "params": {
+        "Auto VR Properties": "true",
+        "Frame Layout": "0",
+        "Horizontal Field of View": "360.",
+        "Vertical Field of View": "180.",
+        "Point of Interest": "0.5:0.5",
+        "POI Scale": "100.",
+        "POI Aspect": "0.",
+        "Master Amplitude": "100.",
+        "Distortion": "false",
+        "Color Distortion": "15.0442485809326171875",
+        "Geometry Distortion X": "0.",
+        "Geometry Distortion Y": "0.",
+        "Geometry Distortion Z": "0.",
+        "Distortion Complexity": "1.",
+        "Distortion Rate": "0.",
+        "Distortion Evolution": "0.",
+        "Color Evolution": "30.",
+        "Transform": "false",
+        "Scale X": "50.",
+        "Scale Y": "50.",
+        "Scale Z": "50.",
+        "Translate X": "0.",
+        "Translate Y": "0.",
+        "Translate Z": "0.",
+        "?": "false",
+        "Sub Settings": "false",
+        "Sub Influence": "95.",
+        "Sub Scaling": "50.",
+        "Noise": "false",
+        "Noise Strength": "0.",
+        "Noise Quantity": "100.",
+        "Noise Scale": "0.",
+        "Noise Evolution": "0.",
+        "Color Noise": "false",
+        "Random Seed": "0."
+       }
+      },
+      {
+       "match": "AE.Mettle SkyBox Digital Glitch",
+       "name": "VR Digital Glitch",
+       "params": {
+        "Auto VR Properties": "true",
+        "Frame Layout": "0",
+        "Horizontal Field of View": "360.",
+        "Vertical Field of View": "180.",
+        "Point of Interest": "0.5:0.5",
+        "POI Scale": "100.",
+        "POI Aspect": "0.",
+        "Master Amplitude": "100.",
+        "Distortion": "false",
+        "Color Distortion": "15.0442485809326171875",
+        "Geometry Distortion X": "0.",
+        "Geometry Distortion Y": "0.",
+        "Geometry Distortion Z": "0.",
+        "Distortion Complexity": "1.",
+        "Distortion Rate": "0.",
+        "Distortion Evolution": "0.",
+        "Color Evolution": "30.",
+        "Transform": "false",
+        "Scale X": "50.",
+        "Scale Y": "50.",
+        "Scale Z": "50.",
+        "Translate X": "0.",
+        "Translate Y": "0.",
+        "Translate Z": "0.",
+        "?": "false",
+        "Sub Settings": "false",
+        "Sub Influence": "95.",
+        "Sub Scaling": "50.",
+        "Noise": "false",
+        "Noise Strength": "0.",
+        "Noise Quantity": "100.",
+        "Noise Scale": "0.",
+        "Noise Evolution": "0.",
+        "Color Noise": "false",
+        "Random Seed": "0."
+       }
+      },
+      {
+       "match": "AE.ADBE Gaussian Blur 2",
+       "name": "Gaussian Blur (Legacy)",
+       "params": {
+        "Blurriness": "20.",
+        "Blur Dimensions": "0",
+        " ": "true"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Adjustment Layer",
+     "path": "1112293707",
+     "nested": null,
+     "in": 3600.0,
+     "start": 7.4,
+     "end": 7.733333333333333,
+     "fx": [
+      {
+       "match": "AE.ADBE Gaussian Blur 2",
+       "name": "Gaussian Blur (Legacy)",
+       "params": {
+        "Blurriness": {
+         "keys": [
+          {
+           "t": 3600.0,
+           "v": "0.",
+           "ease": [
+            0.0,
+            0.0,
+            0.0,
+            0.16666666666666666,
+            402.0000000003656,
+            0.16666666666666666
+           ]
+          },
+          {
+           "t": 3600.1666666666665,
+           "v": "67.",
+           "ease": [
+            0.0,
+            0.0,
+            402.0000000003656,
+            0.16666666666666666,
+            -502.4999999987432,
+            0.16666666666666666
+           ]
+          },
+          {
+           "t": 3600.3,
+           "v": "0.",
+           "ease": [
+            0.0,
+            0.0,
+            -502.4999999987432,
+            0.16666666666666666,
+            0.0,
+            0.16666666666666666
+           ]
+          }
+         ]
+        },
+        "Blur Dimensions": "0",
+        " ": "true"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Graphic",
+     "path": "1196574294",
+     "nested": null,
+     "in": 3600.0,
+     "start": 28.833333333333332,
+     "end": 29.433333333333334,
+     "fx": [
+      {
+       "match": "AE.ADBE Text",
+       "name": "Text",
+       "params": {
+        "Source Text": {
+         "text": [
+          "D3\"",
+          "Poppins-Regular",
+          "That",
+          "\u2019s enough"
+         ]
+        },
+        "Transform": "false",
+        "Position": "0.3555450439453125:0.6338348388671875",
+        "Scale": "50.",
+        "Horizontal Scale": "50.",
+        " ": "false",
+        "Rotation": "0.",
+        "Opacity": "100.",
+        "Anchor Point": "0:0",
+        "?": "false",
+        "start": "-1.",
+        "end": "-1.",
+        "Parent Width": "0.",
+        "Parent Height": "0.",
+        "Parent Rotation": "0."
+       }
+      }
+     ]
+    },
+    {
+     "name": "Graphic",
+     "path": "1196574294",
+     "nested": null,
+     "in": 3600.6,
+     "start": 29.433333333333334,
+     "end": 30.4,
+     "fx": [
+      {
+       "match": "AE.ADBE Text",
+       "name": "Text",
+       "params": {
+        "Source Text": {
+         "text": [
+          "D3\"",
+          "Poppins-Regular",
+          "to stop treating AI"
+         ]
+        },
+        "Transform": "false",
+        "Position": "0.4993981271982193:0.6338348388671875",
+        "Scale": "50.",
+        "Horizontal Scale": "50.",
+        " ": "false",
+        "Rotation": "0.",
+        "Opacity": "100.",
+        "Anchor Point": "0:0",
+        "?": "false",
+        "start": "19.",
+        "end": "19.",
+        "Parent Width": "0.",
+        "Parent Height": "0.",
+        "Parent Rotation": "0."
+       }
+      }
+     ]
+    },
+    {
+     "name": "Graphic",
+     "path": "1196574294",
+     "nested": null,
+     "in": 3601.5666666666666,
+     "start": 30.4,
+     "end": 31.1,
+     "fx": [
+      {
+       "match": "AE.ADBE Text",
+       "name": "Text",
+       "params": {
+        "Source Text": {
+         "text": [
+          "D3\"",
+          "Poppins-Regular",
+          "like a"
+         ]
+        },
+        "Transform": "false",
+        "Position": "0.49921298027038574:0.6338348388671875",
+        "Scale": "50.",
+        "Horizontal Scale": "50.",
+        " ": "false",
+        "Rotation": "0.",
+        "Opacity": "100.",
+        "Anchor Point": "0:0",
+        "?": "false",
+        "start": "6.",
+        "end": "6.",
+        "Parent Width": "0.",
+        "Parent Height": "0.",
+        "Parent Rotation": "0."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "track": "V4",
+   "items": [
+    {
+     "name": "Adjustment Layer",
+     "path": "1112293707",
+     "nested": null,
+     "in": 3600.0,
+     "start": 28.3,
+     "end": 28.633333333333333,
+     "fx": [
+      {
+       "match": "AE.ADBE Gaussian Blur 2",
+       "name": "Gaussian Blur (Legacy)",
+       "params": {
+        "Blurriness": {
+         "keys": [
+          {
+           "t": 3600.0,
+           "v": "0.",
+           "ease": [
+            0.0,
+            0.0,
+            0.0,
+            0.16666666666666666,
+            402.0000000003656,
+            0.16666666666666666
+           ]
+          },
+          {
+           "t": 3600.1666666666665,
+           "v": "67.",
+           "ease": [
+            0.0,
+            0.0,
+            402.0000000003656,
+            0.16666666666666666,
+            -502.4999999987432,
+            0.16666666666666666
+           ]
+          },
+          {
+           "t": 3600.3,
+           "v": "0.",
+           "ease": [
+            0.0,
+            0.0,
+            -502.4999999987432,
+            0.16666666666666666,
+            0.0,
+            0.16666666666666666
+           ]
+          }
+         ]
+        },
+        "Blur Dimensions": "0",
+        " ": "true"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "track": "A1",
+   "items": [
+    {
+     "name": "Reel 001 \u2014 Your terminal is the control room-enhanced-v2.mp3",
+     "path": "D:\\MY WORK\\AI Native Founder\\Reel 1\\Project Files\\Premiere Pro \u2014 Your terminal is the control room\\Reel 001 \u2014 Your terminal is the control room-enhanced-v2.mp3",
+     "nested": null,
+     "in": 0.0,
+     "start": 0.03333333333333333,
+     "end": 49.93333333333333,
+     "fx": []
+    }
+   ]
+  },
+  {
+   "track": "A2",
+   "items": [
+    {
+     "name": "clicking-mechanical-pencil.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\clicking-mechanical-pencil.wav",
+     "nested": null,
+     "in": 0.03333333333333333,
+     "start": 0.03333333333333333,
+     "end": 0.5333333333333333,
+     "fx": []
+    },
+    {
+     "name": "clicking-mechanical-pencil.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\clicking-mechanical-pencil.wav",
+     "nested": null,
+     "in": 1.5,
+     "start": 0.6,
+     "end": 1.0333333333333334,
+     "fx": []
+    },
+    {
+     "name": "circuit-breaker-shaker-002.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\circuit-breaker-shaker-002.wav",
+     "nested": null,
+     "in": 0.0,
+     "start": 1.2333333333333334,
+     "end": 1.9,
+     "fx": []
+    },
+    {
+     "name": "TICK TICK TICK TICK TICK TICK TICK.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\TICK TICK TICK TICK TICK TICK TICK.mp3",
+     "nested": null,
+     "in": 4.6,
+     "start": 3.033333333333333,
+     "end": 4.366666666666666,
+     "fx": []
+    },
+    {
+     "name": "new-notification-1-398650.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\new-notification-1-398650.mp3",
+     "nested": null,
+     "in": 0.0,
+     "start": 5.033333333333333,
+     "end": 5.533333333333333,
+     "fx": []
+    },
+    {
+     "name": "mechanical-plastic-click-08.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\mechanical-plastic-click-08.wav",
+     "nested": null,
+     "in": 0.0,
+     "start": 6.166666666666667,
+     "end": 6.233333333333333,
+     "fx": []
+    },
+    {
+     "name": "camera-wind-and-shutter-click-2.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\camera-wind-and-shutter-click-2.wav",
+     "nested": null,
+     "in": 0.26666666666666666,
+     "start": 7.266666666666667,
+     "end": 8.0,
+     "fx": []
+    },
+    {
+     "name": "MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "nested": null,
+     "in": 2.6333333333333333,
+     "start": 8.0,
+     "end": 8.766666666666667,
+     "fx": []
+    },
+    {
+     "name": "pinterestdownloader.com-1746433500.73932.mp4",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\pinterestdownloader.com-1746433500.73932.mp4",
+     "nested": null,
+     "in": 5.6,
+     "start": 9.433333333333334,
+     "end": 10.633333333333333,
+     "fx": []
+    },
+    {
+     "name": "new-notification-1-398650.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\new-notification-1-398650.mp3",
+     "nested": null,
+     "in": 0.0,
+     "start": 10.7,
+     "end": 11.2,
+     "fx": []
+    },
+    {
+     "name": "MacKeyboardTypeStd PE262902.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\MacKeyboardTypeStd PE262902.wav",
+     "nested": null,
+     "in": 0.23333333333333334,
+     "start": 11.233333333333333,
+     "end": 11.766666666666667,
+     "fx": []
+    },
+    {
+     "name": "MacKeyboardTypeStd PE262902.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\MacKeyboardTypeStd PE262902.wav",
+     "nested": null,
+     "in": 2.7666666666666666,
+     "start": 11.766666666666667,
+     "end": 12.066666666666666,
+     "fx": []
+    },
+    {
+     "name": "MacKeyboardTypeStd PE262902.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\MacKeyboardTypeStd PE262902.wav",
+     "nested": null,
+     "in": 0.23333333333333334,
+     "start": 13.733333333333333,
+     "end": 14.033333333333333,
+     "fx": []
+    },
+    {
+     "name": "MacKeyboardTypeStd PE262902.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\MacKeyboardTypeStd PE262902.wav",
+     "nested": null,
+     "in": 2.7666666666666666,
+     "start": 14.666666666666666,
+     "end": 14.966666666666667,
+     "fx": []
+    },
+    {
+     "name": "MacKeyboardTypeStd PE262902.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\MacKeyboardTypeStd PE262902.wav",
+     "nested": null,
+     "in": 0.23333333333333334,
+     "start": 16.833333333333332,
+     "end": 17.766666666666666,
+     "fx": []
+    },
+    {
+     "name": "MacKeyboardTypeStd PE262902.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\MacKeyboardTypeStd PE262902.wav",
+     "nested": null,
+     "in": 2.7666666666666666,
+     "start": 17.766666666666666,
+     "end": 18.066666666666666,
+     "fx": []
+    },
+    {
+     "name": "MacKeyboardTypeStd PE262902.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\MacKeyboardTypeStd PE262902.wav",
+     "nested": null,
+     "in": 0.23333333333333334,
+     "start": 20.266666666666666,
+     "end": 21.2,
+     "fx": []
+    },
+    {
+     "name": "MacKeyboardTypeStd PE262902.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\MacKeyboardTypeStd PE262902.wav",
+     "nested": null,
+     "in": 2.7666666666666666,
+     "start": 22.133333333333333,
+     "end": 22.433333333333334,
+     "fx": []
+    },
+    {
+     "name": "MacKeyboardTypeStd PE262902.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\MacKeyboardTypeStd PE262902.wav",
+     "nested": null,
+     "in": 0.23333333333333334,
+     "start": 23.866666666666667,
+     "end": 24.6,
+     "fx": []
+    },
+    {
+     "name": "MacKeyboardTypeStd PE262902.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\MacKeyboardTypeStd PE262902.wav",
+     "nested": null,
+     "in": 2.7666666666666666,
+     "start": 25.733333333333334,
+     "end": 26.033333333333335,
+     "fx": []
+    },
+    {
+     "name": "TICK TICK TICK TICK TICK TICK TICK.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\TICK TICK TICK TICK TICK TICK TICK.mp3",
+     "nested": null,
+     "in": 4.6,
+     "start": 27.866666666666667,
+     "end": 29.2,
+     "fx": []
+    },
+    {
+     "name": "circuit-breaker-shaker-002.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\circuit-breaker-shaker-002.wav",
+     "nested": null,
+     "in": 0.0,
+     "start": 31.133333333333333,
+     "end": 31.8,
+     "fx": []
+    },
+    {
+     "name": "walkman-button-272973.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\walkman-button-272973.mp3",
+     "nested": null,
+     "in": 0.0,
+     "start": 32.9,
+     "end": 34.6,
+     "fx": []
+    },
+    {
+     "name": "pinterestdownloader.com-1746433500.73932.mp4",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\pinterestdownloader.com-1746433500.73932.mp4",
+     "nested": null,
+     "in": 19.266666666666666,
+     "start": 38.06666666666667,
+     "end": 38.46666666666667,
+     "fx": []
+    },
+    {
+     "name": "pinterestdownloader.com-1746433500.73932.mp4",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\pinterestdownloader.com-1746433500.73932.mp4",
+     "nested": null,
+     "in": 20.766666666666666,
+     "start": 39.6,
+     "end": 40.36666666666667,
+     "fx": []
+    },
+    {
+     "name": "pinterestdownloader.com-1746433500.73932.mp4",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\pinterestdownloader.com-1746433500.73932.mp4",
+     "nested": null,
+     "in": 18.4,
+     "start": 40.43333333333333,
+     "end": 40.56666666666667,
+     "fx": []
+    },
+    {
+     "name": "pinterestdownloader.com-1746433500.73932.mp4",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\pinterestdownloader.com-1746433500.73932.mp4",
+     "nested": null,
+     "in": 18.4,
+     "start": 41.5,
+     "end": 41.63333333333333,
+     "fx": []
+    },
+    {
+     "name": "pinterestdownloader.com-1746433500.73932.mp4",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\pinterestdownloader.com-1746433500.73932.mp4",
+     "nested": null,
+     "in": 18.4,
+     "start": 42.7,
+     "end": 42.833333333333336,
+     "fx": []
+    },
+    {
+     "name": "mechanical-plastic-click-08.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\mechanical-plastic-click-08.wav",
+     "nested": null,
+     "in": 0.0,
+     "start": 44.333333333333336,
+     "end": 44.4,
+     "fx": []
+    },
+    {
+     "name": "pinterestdownloader.com-1746433500.73932.mp4",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\pinterestdownloader.com-1746433500.73932.mp4",
+     "nested": null,
+     "in": 5.7,
+     "start": 44.96666666666667,
+     "end": 45.6,
+     "fx": []
+    },
+    {
+     "name": "MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "nested": null,
+     "in": 2.6333333333333333,
+     "start": 45.93333333333333,
+     "end": 46.7,
+     "fx": []
+    }
+   ]
+  },
+  {
+   "track": "A3",
+   "items": [
+    {
+     "name": "MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "nested": null,
+     "in": 1.1,
+     "start": 1.5333333333333334,
+     "end": 2.1,
+     "fx": []
+    },
+    {
+     "name": "rotary-phone-dialing.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\rotary-phone-dialing.wav",
+     "nested": null,
+     "in": 0.6333333333333333,
+     "start": 6.133333333333334,
+     "end": 7.166666666666667,
+     "fx": []
+    },
+    {
+     "name": "MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "nested": null,
+     "in": 2.6333333333333333,
+     "start": 8.566666666666666,
+     "end": 8.833333333333334,
+     "fx": []
+    },
+    {
+     "name": "MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "nested": null,
+     "in": 2.9,
+     "start": 9.033333333333333,
+     "end": 9.533333333333333,
+     "fx": []
+    },
+    {
+     "name": "camera-olympus-sp510uz-shutter-and-focusing-mono.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\camera-olympus-sp510uz-shutter-and-focusing-mono.wav",
+     "nested": null,
+     "in": 0.3333333333333333,
+     "start": 28.1,
+     "end": 29.0,
+     "fx": []
+    },
+    {
+     "name": "pinterestdownloader.com-1746433500.73932.mp4",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\pinterestdownloader.com-1746433500.73932.mp4",
+     "nested": null,
+     "in": 9.966666666666667,
+     "start": 32.9,
+     "end": 34.666666666666664,
+     "fx": []
+    },
+    {
+     "name": "pinterestdownloader.com-1746433500.73932.mp4",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\pinterestdownloader.com-1746433500.73932.mp4",
+     "nested": null,
+     "in": 11.733333333333333,
+     "start": 34.8,
+     "end": 36.1,
+     "fx": []
+    },
+    {
+     "name": "MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "nested": null,
+     "in": 2.6333333333333333,
+     "start": 45.6,
+     "end": 45.833333333333336,
+     "fx": []
+    },
+    {
+     "name": "MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "nested": null,
+     "in": 1.0333333333333334,
+     "start": 46.1,
+     "end": 46.7,
+     "fx": []
+    },
+    {
+     "name": "MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "nested": null,
+     "in": 2.8,
+     "start": 46.833333333333336,
+     "end": 47.233333333333334,
+     "fx": []
+    },
+    {
+     "name": "MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\MAIN SOUND EFFECT [drums] (2) - Copy.mp3",
+     "nested": null,
+     "in": 2.8666666666666667,
+     "start": 47.233333333333334,
+     "end": 47.56666666666667,
+     "fx": []
+    }
+   ]
+  },
+  {
+   "track": "A4",
+   "items": [
+    {
+     "name": "Intro seeet [rebalanced].mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\Intro seeet [rebalanced].mp3",
+     "nested": null,
+     "in": 0.0,
+     "start": 0.03333333333333333,
+     "end": 2.533333333333333,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "Intro seeet [rebalanced].mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\Intro seeet [rebalanced].mp3",
+     "nested": null,
+     "in": 2.5,
+     "start": 3.533333333333333,
+     "end": 22.933333333333334,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "Intro seeet [rebalanced].mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\Intro seeet [rebalanced].mp3",
+     "nested": null,
+     "in": 22.9,
+     "start": 22.933333333333334,
+     "end": 35.56666666666667,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "Intro seeet [rebalanced].mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\Intro seeet [rebalanced].mp3",
+     "nested": null,
+     "in": 21.166666666666668,
+     "start": 35.56666666666667,
+     "end": 49.93333333333333,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

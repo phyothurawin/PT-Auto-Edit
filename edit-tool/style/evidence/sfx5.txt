@@ -1,0 +1,147 @@
+E5: stereo mix, 93.5s, cuts 24, words 193
+   0.17 click   len 0.04 +24.1dB             I
+   0.31 click   len 0.04 +21.5dB             almost
+   0.75 RISER   len 0.75 +96.1dB  cut 1.50   deleted
+   1.38 snap    len 0.07 +26.6dB  cut 1.50   Claudecote
+   1.60 click   len 0.02 +38.9dB  cut 1.50   20
+   1.95 RISER   len 2.50 +32.8dB             minutes
+   2.00 click   len 0.03 +12.9dB             minutes
+   2.13 click   len 0.04 +11.5dB             minutes
+   2.27 click   len 0.02 +21.7dB             minutes
+   2.63 click   len 0.03 + 9.5dB             after
+   2.75 click   len 0.02 +13.2dB             after
+   4.50 BOOM    len 0.23 +10.3dB             (gap) next 'Here's' +0.46
+   4.70 RISER   len 0.75 +28.9dB  cut 5.43   (gap) next 'Here's' +0.26
+   6.55 click   len 0.01 +31.9dB             (gap) next 'You' +0.33
+   6.59 BOOM    len 0.06 +33.5dB             (gap) next 'You' +0.29
+   7.13 click   len 0.04 +10.4dB             open
+   9.39 snap    len 0.09 +26.2dB             tutorial,
+   9.69 click   len 0.02 +29.7dB             tutorial,
+  10.06 snap    len 0.10 +26.5dB             handholding.
+  10.39 click   len 0.01 +29.4dB             handholding.
+  10.85 snap    len 0.10 +10.0dB             (gap) next 'You' +0.41
+  11.15 snap    len 0.12 +10.8dB             You
+  11.43 click   len 0.03 +12.5dB             type
+  11.56 click   len 0.03 + 9.6dB             something,
+  11.70 click   len 0.03 +21.7dB             something,
+  11.80 click   len 0.03 +23.1dB             something,
+  12.06 click   len 0.03 + 9.6dB             (gap) next 'nothing' +0.29
+  12.18 click   len 0.01 +13.6dB             (gap) next 'nothing' +0.18
+  12.42 click   len 0.04 +10.6dB             nothing
+  12.51 click   len 0.02 +18.9dB             nothing
+  12.70 click   len 0.03 +12.8dB             makes
+  12.83 click   len 0.03 +11.6dB             makes
+  12.96 click   len 0.03 +21.7dB             makes
+  13.34 click   len 0.02 + 9.5dB             sense.
+  13.45 click   len 0.02 +13.1dB             sense.
+  14.16 snap    len 0.10 +26.5dB             start
+  14.49 click   len 0.02 +29.4dB             stupid.
+  15.66 snap    len 0.10 +26.4dB             And
+  15.99 click   len 0.02 +29.3dB             here's
+  17.36 click   len 0.02 +12.5dB             don't
+  18.63 snap    len 0.09 +26.4dB  cut 18.57  (gap) next 'You're' +0.17
+  18.96 click   len 0.02 +29.7dB             not
+  19.32 click   len 0.02 +38.6dB             bad
+  20.18 click   len 0.03 +11.9dB             (gap) next 'The' +0.72
+  21.89 snap    len 0.09 +26.2dB             just
+  22.32 click   len 0.02 +18.9dB             broken.
+  22.46 click   len 0.04 +13.0dB             broken.
+  22.60 click   len 0.03 +11.6dB             (gap) next 'See,' +1.20
+  22.73 click   len 0.03 +21.8dB             (gap) next 'See,' +1.07
+  22.84 click   len 0.02 +22.9dB             (gap) next 'See,' +0.96
+  23.01 click   len 0.02 +12.6dB             (gap) next 'See,' +0.79
+  23.21 click   len 0.02 +13.5dB             (gap) next 'See,' +0.59
+  23.32 click   len 0.03 +17.4dB             (gap) next 'See,' +0.48
+  23.45 click   len 0.02 +18.6dB  cut 23.67  (gap) next 'See,' +0.35
+  23.64 click   len 0.03 +15.5dB  cut 23.67  (gap) next 'See,' +0.16
+  24.08 click   len 0.05 +10.1dB             Claudecode
+  24.42 click   len 0.02 +12.1dB             Claudecode
+  25.82 click   len 0.03 +10.9dB             (gap) next 'Chatchipete' +0.28
+  27.97 BOOM    len 0.20 +14.2dB             (gap) next 'you' +0.39
+  28.66 click   len 0.03 +12.4dB             response.
+  29.73 click   len 0.04 + 9.4dB             ClaudeCode
+  30.07 click   len 0.02 +11.5dB             ClaudeCode
+  31.48 click   len 0.03 +11.9dB             the
+  34.30 click   len 0.02 +12.4dB             it,
+  35.72 click   len 0.02 +12.0dB             it
+  37.12 click   len 0.02 +11.7dB  cut 37.07  (gap) next 'It's' +0.13
+  38.38 click   len 0.04 +15.2dB             files.
+  38.55 click   len 0.05 +24.3dB             (gap) next 'While' +0.37
+  38.73 click   len 0.04 +19.9dB             (gap) next 'While' +0.20
+  38.90 snap    len 0.09 +15.2dB             While
+  39.08 snap    len 0.07 +19.6dB             While
+  39.24 snap    len 0.10 +19.4dB             you
+  39.95 click   len 0.03 + 9.2dB             work,
+  41.73 click   len 0.04 +15.2dB             different
+  42.09 snap    len 0.08 + 9.6dB             different
+  43.33 snap    len 0.10 +26.3dB             thing
+  43.66 click   len 0.02 +29.7dB  cut 43.83  made
+  43.94 snap    len 0.09 +26.4dB  cut 43.83  me
+  44.26 click   len 0.01 +29.7dB             stay,
+  45.43 snap    len 0.09 +25.9dB             single
+  45.76 click   len 0.01 +29.6dB             prompt.
+  46.43 snap    len 0.09 +26.4dB  cut 46.30  I
+  47.38 snap    len 0.08 +15.9dB             me
+  47.55 click   len 0.03 +19.1dB             me
+  47.70 click   len 0.03 +13.0dB             a
+  47.83 click   len 0.03 +11.1dB             a
+  47.97 click   len 0.03 +21.3dB             script
+  48.07 click   len 0.03 +22.9dB             script
+  48.34 click   len 0.02 + 9.5dB             that
+  48.45 click   len 0.02 +13.5dB             that
+  48.55 click   len 0.03 +17.4dB             automatically
+  48.69 click   len 0.02 +18.6dB             automatically
+  48.97 click   len 0.03 +19.4dB             automatically
+  49.12 click   len 0.03 +21.1dB             automatically
+  49.22 click   len 0.04 +21.5dB             automatically
+  49.73 click   len 0.03 +11.8dB             organizes
+  49.97 click   len 0.03 +24.9dB             organizes
+  50.09 click   len 0.02 +24.6dB             organizes
+  50.35 click   len 0.04 +11.2dB             downloads
+  50.55 snap    len 0.07 +12.4dB             downloads
+  50.73 click   len 0.03 +11.4dB             downloads
+  51.66 click   len 0.04 +10.3dB             folder
+  51.73 click   len 0.02 +19.2dB             folder
+  51.93 click   len 0.03 +12.8dB             folder
+  52.06 click   len 0.03 +11.8dB             folder
+  52.20 click   len 0.03 +21.7dB             and
+  52.30 click   len 0.03 +23.0dB             and
+  52.68 click   len 0.02 +13.2dB             file
+  52.78 click   len 0.03 +17.3dB             file
+  52.92 click   len 0.03 +18.2dB             file
+  53.02 click   len 0.04 +15.1dB             type.
+  53.38 snap    len 0.07 + 9.7dB  cut 53.47  type.
+  54.45 click   len 0.05 +10.5dB             later,
+  56.20 click   len 0.06 +13.2dB             Running,
+  56.38 click   len 0.03 + 9.2dB             (gap) next 'working.' +0.28
+  58.66 click   len 0.06 +16.1dB             line
+  59.93 snap    len 0.09 +26.4dB             right
+  60.26 click   len 0.01 +29.5dB             right
+  60.88 click   len 0.06 +26.5dB  cut 60.73  (gap) next 'I' +0.46
+  61.10 click   len 0.02 +38.9dB             (gap) next 'I' +0.24
+  61.54 click   len 0.05 +24.1dB             understood
+  62.29 snap    len 0.07 +26.3dB             what
+  62.50 click   len 0.02 +39.0dB             this
+  63.23 click   len 0.02 +38.8dB             was.
+  63.76 snap    len 0.07 +26.6dB             was.
+  75.90 snap    len 0.07 +26.7dB             people
+  76.40 snap    len 0.13 +26.7dB             before
+  77.00 snap    len 0.08 +26.7dB             minute
+  77.20 click   len 0.02 +39.0dB             22.
+  77.62 BOOM    len 0.01 +40.1dB             (gap) next 'Don't' +0.88
+  77.62 click   len 0.02 +40.3dB             (gap) next 'Don't' +0.88
+  78.77 click   len 0.02 +35.1dB  cut 78.70  Don't
+  78.83 click   len 0.02 +32.3dB  cut 78.70  Don't
+  79.36 click   len 0.02 +35.0dB  cut 79.30  be
+  79.45 BOOM    len 0.02 +13.1dB  cut 79.30  be
+  79.70 click   len 0.02 +35.6dB  cut 79.70  most
+  79.77 click   len 0.02 +32.5dB  cut 79.70  most
+  80.03 click   len 0.02 +35.4dB  cut 80.03  people.
+  80.10 click   len 0.02 +32.0dB  cut 80.03  people.
+  81.20 click   len 0.02 +35.5dB  cut 81.20  Follow
+  81.27 click   len 0.02 +32.3dB  cut 81.20  Follow
+SUMMARY E5: {'click': 107, 'RISER': 3, 'snap': 26, 'BOOM': 5}; per minute: click 69, RISER 2, snap 17, BOOM 3
+  click: 15/107 at a cut
+  RISER: 2/3 at a cut
+  snap: 5/26 at a cut
+  BOOM: 1/5 at a cut

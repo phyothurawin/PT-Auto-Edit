@@ -1,0 +1,78 @@
+{
+ "version": 1,
+ "note": "Layer 2: learned preferences. Changed only through an approved proposal (see editorial/history). Layer 1 principles always win over anything here.",
+ "preferences": [
+  {
+   "id": "P1",
+   "scope": "short",
+   "status": "active",
+   "text": "A Short carries one takeaway: a rule, a number, a strong opinion or an analogy. Business or marketing lessons fit best. Title it as a short claim.",
+   "evidence": [
+    "Oct 23 approved Shorts (12 posted)"
+   ]
+  },
+  {
+   "id": "P2",
+   "scope": "short",
+   "status": "active",
+   "text": "Start on the strongest line, often mid-sentence. Typical length is 25-45 s; up to about 63 s is accepted.",
+   "evidence": [
+    "Oct 23 approved Shorts: 23-63 s, average about 42 s"
+   ]
+  },
+  {
+   "id": "P3",
+   "scope": "all",
+   "status": "active",
+   "text": "Brief on-topic live asides may stay inside a clip (a viewer comment he answers, 'okay, here we go', 'take a screenshot and follow'). List them under 'needs your call' instead of cutting them by default.",
+   "evidence": [
+    "Oct 23 and Oct 29 approved clips kept such asides"
+   ]
+  },
+  {
+   "id": "P4",
+   "scope": "ai_short",
+   "status": "active",
+   "text": "AI Short: interesting AI tools, workflows, demonstrations or explanations. Name the tool, say what it does and why it matters, or show a clear demo. Several tools may combine into one Short under 60 s.",
+   "evidence": [
+    "Thura, 2026-10-31"
+   ]
+  },
+  {
+   "id": "P5",
+   "scope": "all",
+   "status": "active",
+   "text": "Prefer a start that follows a real pause (0.25 s or more). A start with no pause before it is a 'tight start': flag it, and check the first word, because a cough or a leftover 'and' can slip in.",
+   "evidence": [
+    "TikTok Live 1: two of ten Shorts began on a cough and on a leftover word"
+   ]
+  },
+  {
+   "id": "P6",
+   "scope": "long",
+   "status": "active",
+   "text": "A long clip needs over 3 minutes. Merge a short topic with a related topic (same tool, same subject). If nothing is related, skip it and say why.",
+   "evidence": [
+    "Thura's workflow note"
+   ]
+  },
+  {
+   "id": "P7",
+   "scope": "long",
+   "status": "active",
+   "text": "Approved long clips run 3-6 minutes, one topic each, named after the topic.",
+   "evidence": [
+    "Oct 29 approved set: 7 clips, 3.2-5.4 min"
+   ]
+  },
+  {
+   "id": "P8",
+   "scope": "short",
+   "status": "active",
+   "text": "Place the end of short clips about 2.1 s later than the transcript boundary.",
+   "evidence": [
+    "proposal end-short-later: 3 decisions in 1 stream(s)"
+   ]
+  }
+ ]
+}

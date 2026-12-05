@@ -1,0 +1,150 @@
+E4: stereo mix, 56.3s, cuts 7, words 161
+   0.12 BOOM    len 0.04 +14.0dB             Most
+   0.33 snap    len 0.10 +38.0dB             people
+   0.78 click   len 0.02 +28.9dB             install
+   0.91 click   len 0.03 + 9.5dB  cut 1.03   install
+   1.07 click   len 0.03 +27.8dB  cut 1.03   install
+   1.24 click   len 0.03 +11.1dB  cut 1.03   install
+   1.53 click   len 0.02 +19.0dB             Claude
+   1.65 RISER   len 0.75 +42.6dB             Claude
+   1.72 click   len 0.04 +17.2dB             Claude
+   2.31 click   len 0.02 +36.4dB             never
+   2.65 RISER   len 0.75 +17.1dB  cut 3.63   touch
+   4.24 click   len 0.05 +11.3dB             mistake.
+   4.86 click   len 0.05 +24.9dB             setup
+   5.09 click   len 0.03 +16.9dB             determines
+   5.96 whoosh  len 0.18 +18.4dB             how
+   6.57 click   len 0.02 +19.2dB             becomes
+   6.82 click   len 0.04 +28.8dB             becomes
+   6.95 click   len 0.04 +29.7dB             becomes
+   7.11 click   len 0.04 +16.8dB             useful.
+   7.88 click   len 0.01 +39.9dB             thing,
+   7.93 click   len 0.01 +30.7dB             thing,
+   8.12 click   len 0.02 +20.3dB             (gap) next 'use' +0.13
+   8.21 snap    len 0.08 +20.6dB             use
+   8.62 click   len 0.02 +16.8dB             the
+   9.10 click   len 0.04 +16.8dB             desktop
+   9.47 click   len 0.03 +22.4dB             app
+   9.89 click   len 0.02 +13.9dB             of
+  10.71 snap    len 0.09 + 9.0dB             can
+  10.84 click   len 0.01 +34.8dB             access
+  11.32 click   len 0.02 +17.5dB             files
+  11.51 click   len 0.02 +14.4dB             directly,
+  12.61 click   len 0.05 +10.9dB             workflow
+  12.82 whoosh  len 0.24 +14.1dB             workflow
+  13.23 click   len 0.03 +19.4dB             way
+  14.49 click   len 0.02 +35.8dB             (gap) next 'you' +0.21
+  15.19 click   len 0.03 +33.0dB             customize
+  15.31 click   len 0.04 +38.2dB             customize
+  15.49 click   len 0.04 +33.8dB             customize
+  15.71 click   len 0.03 +37.3dB             your
+  16.00 click   len 0.02 +27.5dB             instructions.
+  16.11 click   len 0.06 +28.0dB             instructions.
+  16.32 click   len 0.03 +28.3dB             instructions.
+  16.46 click   len 0.02 +23.9dB             (gap) next 'Tell' +0.20
+  16.59 click   len 0.03 +40.1dB             Tell
+  16.86 click   len 0.03 +28.9dB             Claude
+  17.07 click   len 0.02 +33.7dB             Claude
+  17.23 click   len 0.03 +35.3dB             Claude
+  17.64 click   len 0.03 +29.5dB             you
+  17.77 click   len 0.04 +35.8dB             want
+  17.96 click   len 0.03 +35.9dB             your
+  18.32 click   len 0.02 +30.2dB             response
+  18.43 click   len 0.03 +35.7dB             response
+  18.54 click   len 0.03 +37.8dB             response
+  18.85 click   len 0.04 +33.3dB             be,
+  19.00 click   len 0.03 +35.7dB             (gap) next 'what' +0.14
+  19.10 click   len 0.04 +37.8dB             what
+  19.35 click   len 0.03 +36.5dB             you
+  19.45 click   len 0.04 +36.7dB             do
+  19.74 click   len 0.03 +33.5dB             work,
+  19.95 click   len 0.02 +29.0dB             work,
+  20.16 click   len 0.03 +37.6dB             (gap) next 'and' +0.12
+  20.27 click   len 0.03 +36.4dB             and
+  20.48 click   len 0.03 +31.9dB             even
+  20.73 click   len 0.03 +34.7dB             what
+  20.83 click   len 0.05 +35.4dB             what
+  20.97 click   len 0.04 +35.1dB             habits
+  21.20 click   len 0.03 +35.0dB             habits
+  21.28 click   len 0.03 +37.2dB             habits
+  21.68 click   len 0.03 +29.2dB             want.
+  21.84 click   len 0.03 +37.2dB             want.
+  22.07 click   len 0.02 +29.2dB             That
+  22.18 click   len 0.03 +34.6dB             That
+  22.37 snap    len 0.17 +21.3dB             saves
+  22.78 click   len 0.02 +11.0dB             you
+  23.74 click   len 0.02 +24.9dB             yourself
+  24.86 snap    len 0.12 +16.3dB             chat.
+  26.32 click   len 0.02 +24.2dB             connect
+  26.78 click   len 0.02 +19.5dB             apps.
+  27.54 click   len 0.06 +16.9dB             Drive,
+  28.11 click   len 0.06 +11.1dB  cut 27.87  Gmail,
+  28.73 click   len 0.05 +24.7dB             Notion,
+  28.96 click   len 0.02 +29.9dB             Notion,
+  29.09 click   len 0.02 +49.2dB             (gap) next 'Calendar.' +0.46
+  29.16 click   len 0.01 +46.1dB             (gap) next 'Calendar.' +0.40
+  29.36 whoosh  len 0.69 +27.0dB             (gap) next 'Calendar.' +0.20
+  30.43 click   len 0.01 +19.4dB             can
+  30.68 click   len 0.03 +28.9dB             pull
+  30.82 click   len 0.03 +29.6dB             information
+  31.48 click   len 0.04 + 8.9dB             information
+  31.79 click   len 0.03 +11.2dB             directly
+  32.08 whoosh  len 0.26 +21.0dB             directly
+  32.82 snap    len 0.07 + 9.1dB             instead
+  32.97 click   len 0.03 +16.9dB             of
+  33.34 click   len 0.04 +22.0dB             you
+  33.76 click   len 0.03 +14.1dB             copy
+  34.24 click   len 0.02 +18.3dB             paste
+  34.57 whoosh  len 0.26 + 9.1dB             everything.
+  34.87 whoosh  len 0.69 +26.6dB  cut 34.83  Fourth,
+  36.15 whoosh  len 0.18 +14.3dB             switch
+  36.55 whoosh  len 0.27 +21.4dB             models.
+  36.99 snap    len 0.09 +33.0dB             (gap) next 'Use' +0.19
+  38.37 click   len 0.02 +35.7dB             for
+  38.77 click   len 0.02 +15.1dB             thinking.
+  39.05 click   len 0.02 +12.3dB             thinking.
+  39.30 click   len 0.03 +15.1dB             (gap) next 'Use' +0.26
+  39.40 click   len 0.02 +22.5dB             (gap) next 'Use' +0.16
+  40.60 click   len 0.02 +27.3dB             for
+  40.97 click   len 0.02 +18.1dB             repetitive
+  41.23 click   len 0.02 +10.6dB             tasks.
+  41.55 click   len 0.03 +20.9dB             tasks.
+  41.80 click   len 0.04 +13.2dB             (gap) next 'Finally,' +0.20
+  42.16 click   len 0.02 +23.3dB             (gap) next 'organize' +0.60
+  42.59 click   len 0.04 +12.1dB             (gap) next 'organize' +0.17
+  42.88 click   len 0.03 +12.8dB             your
+  43.31 click   len 0.03 +24.4dB             with
+  43.49 click   len 0.02 +25.8dB             projects.
+  43.85 click   len 0.02 +29.3dB             projects.
+  44.98 click   len 0.02 + 8.1dB             documents,
+  45.38 click   len 0.02 +15.9dB             (gap) next 'notes,' +0.19
+  45.60 click   len 0.02 +24.0dB             notes,
+  45.79 click   len 0.02 +35.2dB             notes,
+  46.65 click   len 0.02 +11.2dB             context
+  46.84 click   len 0.03 +14.9dB             context
+  46.96 click   len 0.02 +16.4dB             into
+  47.60 click   len 0.02 +26.2dB             project
+  48.73 snap    len 0.16 +14.6dB             can
+  49.35 RISER   len 0.75 +13.8dB             what
+  49.70 click   len 0.03 +14.2dB             do
+  50.08 snap    len 0.16 +10.9dB             and
+  50.65 click   len 0.02 +19.2dB             working
+  50.81 click   len 0.06 +17.4dB             on.
+  51.24 click   len 0.02 +18.2dB             All
+  51.45 click   len 0.05 + 9.1dB             will
+  52.56 whoosh  len 0.19 +16.5dB  cut 52.53  Spend
+  53.03 click   len 0.02 +12.8dB             10
+  53.16 click   len 0.03 +27.7dB             minutes
+  53.44 click   len 0.02 +19.8dB             minutes
+  53.57 click   len 0.02 +21.3dB             setting
+  54.31 snap    len 0.07 +38.5dB             once,
+  54.49 click   len 0.02 +45.5dB             (gap) next 'and' +0.23
+  54.59 click   len 0.02 +53.5dB             (gap) next 'and' +0.13
+  55.55 snap    len 0.07 +16.3dB             hours
+  56.20 click   len 0.02 +17.5dB             (end)
+SUMMARY E4: {'BOOM': 1, 'snap': 11, 'click': 119, 'RISER': 3, 'whoosh': 9}; per minute: BOOM 1, snap 12, click 127, RISER 3, whoosh 10
+  BOOM: 0/1 at a cut
+  snap: 0/11 at a cut
+  click: 4/119 at a cut
+  RISER: 1/3 at a cut
+  whoosh: 2/9 at a cut

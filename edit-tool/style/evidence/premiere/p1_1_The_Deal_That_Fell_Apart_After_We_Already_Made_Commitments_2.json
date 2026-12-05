@@ -1,0 +1,43 @@
+{
+ "project": "p1.xml",
+ "sequence": "1. The Deal That Fell Apart After We Already Made Commitments",
+ "tracks": [
+  {
+   "track": "V1",
+   "items": [
+    {
+     "name": "Deal.png",
+     "path": "C:\\Users\\TUF A15\\Downloads\\Deal.png",
+     "nested": null,
+     "in": 3599.9964,
+     "start": 0.0,
+     "end": 0.03336666666666667,
+     "fx": []
+    },
+    {
+     "name": "1. The Deal That Fell Apart After We Already Made Commitments.mp4",
+     "path": "D:\\Documents\\Adobe\\Premiere Pro\\Project Files\\1. The Deal That Fell Apart After We Already Made Commitments.mp4",
+     "nested": null,
+     "in": 0.0,
+     "start": 0.03336666666666667,
+     "end": 38.80543333333333,
+     "fx": []
+    }
+   ]
+  },
+  {
+   "track": "A1",
+   "items": [
+    {
+     "name": "1. The Deal That Fell Apart After We Already Made Commitments.mp4",
+     "path": "D:\\Documents\\Adobe\\Premiere Pro\\Project Files\\1. The Deal That Fell Apart After We Already Made Commitments.mp4",
+     "nested": null,
+     "in": 0.0,
+     "start": 0.03336666666666667,
+     "end": 38.80543333333333,
+     "fx": []
+    }
+   ]
+  }
+ ]
+}

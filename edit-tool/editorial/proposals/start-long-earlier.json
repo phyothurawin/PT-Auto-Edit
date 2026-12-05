@@ -1,0 +1,46 @@
+{
+ "id": "start-long-earlier",
+ "scope": "long",
+ "text": "Place the start of long clips about 3.9 s earlier than the transcript boundary.",
+ "n": 4,
+ "streams": 1,
+ "confidence": "low",
+ "examples": [
+  {
+   "time": "2026-11-02 11:11:10",
+   "clip": "Open Source Models And Going In-House",
+   "action": "extend",
+   "reason": null,
+   "scope_chip": null,
+   "change": "254.2 → 261.3 s"
+  },
+  {
+   "time": "2026-11-02 12:22:49",
+   "clip": "CAM Article To Avatar Video To Scheduled Post",
+   "action": "extend",
+   "reason": null,
+   "scope_chip": null,
+   "change": "215.6 → 218.4 s"
+  },
+  {
+   "time": "2026-11-02 13:45:28",
+   "clip": "Testing 50-Cent AI Carousels For Lead Generation",
+   "action": "extend",
+   "reason": null,
+   "scope_chip": null,
+   "change": "267.0 → 272.0 s"
+  },
+  {
+   "time": "2026-11-02 13:47:02",
+   "clip": "Comparing AI Image Models For More Realistic Content",
+   "action": "shorten",
+   "reason": null,
+   "scope_chip": null,
+   "change": "234.2 → 233.2 s"
+  }
+ ],
+ "notes": [],
+ "status": "pending",
+ "created": "2026-11-02 15:23:55",
+ "updated": "2026-11-02 15:23:55"
+}

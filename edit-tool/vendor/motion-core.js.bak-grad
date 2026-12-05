@@ -1,0 +1,146 @@
+/* motion-core.js: builds the text of a "Motion" layer. The editor preview and the export frame renderer both use this, so they look the same. */
+(function () {
+  window.MOCORE = {
+    words(text) { return String(text || "").match(/\S+/g) || []; },
+    appearance(L, stackPreset) {
+      return stackPreset && L.stack == null ? {...L, stack: true, shadow: L.shadow || .006} : L;
+    },
+    // The ease the presets for motion graphics use: Smooth, Elastic (springy overshoot), Bounce or Back; `ea` (0-1) is how strong.
+    easeFor(L) {
+      const a = Math.min(1, Math.max(0, L.ea ?? .5));
+      return L.eo == "elastic" ? `elastic.out(1, ${(.65 - .4 * a).toFixed(2)})` : L.eo == "bounce" ? "bounce.out" : L.eo == "back" ? `back.out(${(1 + 2.5 * a).toFixed(2)})` : "power3.out";
+    },
+    // Exit animations (L.out, length L.od seconds). They move a wrapper around the layer, so they never fight the entrance animation.
+    OUTS: [["", "None"], ["fade", "Fade"], ["up", "Slide up"], ["down", "Slide down"], ["left", "Slide left"], ["right", "Slide right"], ["shrink", "Shrink"], ["grow", "Grow and fade"], ["blur", "Blur"], ["wipe", "Wipe"]],
+    wrap(box) { const w = document.createElement("div"); w.appendChild(box); return w; },
+    // Adds the exit to `tl` at `at` seconds. Returns false when the layer has none.
+    outro(tl, el, L, at = 0) {
+      const to = {fade: {opacity: 0}, up: {yPercent: -90, opacity: 0}, down: {yPercent: 90, opacity: 0}, left: {xPercent: -90, opacity: 0}, right: {xPercent: 90, opacity: 0},
+        shrink: {scale: 0}, grow: {scale: 1.6, opacity: 0}, blur: {filter: "blur(24px)", opacity: 0}, wipe: {clipPath: "inset(0% 100% 0% 0%)"}}[L.out];
+      if (!to) return false;
+      const rest = {opacity: 1, xPercent: 0, yPercent: 0, scale: 1, filter: "blur(0px)", clipPath: "inset(0% 0% 0% 0%)"};
+      tl.fromTo(el, Object.fromEntries(Object.keys(to).map(k => [k, rest[k]])), {...to, duration: MOCORE.outLen(L), ease: L.eo == "back" ? "back.in(1.7)" : "power2.in", immediateRender: false}, at);
+      return true;
+    },
+    outLen(L) { return Math.min(3, Math.max(.1, L.od ?? .4)); },
+    // Keyframes, L.kf = [{t, dx, dy, s, r, o, e}]: t = seconds from the layer's start; dx / dy move it by a fraction of the frame, s scales, r turns (degrees), o is opacity, e the ease into that key.
+    // They move a wrapper of their own (outside the exit's), so entrance, keyframes and exit all add up. Before the first key it holds the first; after the last, the last.
+    KEASE: {smooth: "power2.inOut", linear: "none", elastic: "elastic.out(1, .45)", bounce: "bounce.out", back: "back.out(1.7)"},
+    keyframes(tl, el, L, W, H) {
+      const ks = (L.kf || []).filter(k => k && isFinite(k.t)).slice().sort((a, b) => a.t - b.t); if (!ks.length) return false;
+      const v = k => ({x: (k.dx || 0) * W, y: (k.dy || 0) * H, scale: k.s ?? 1, rotation: k.r || 0, opacity: k.o ?? 1});
+      tl.set(el, v(ks[0]), 0);
+      for (let i = 1; i < ks.length; i++) tl.to(el, {...v(ks[i]), duration: Math.max(.001, ks[i].t - ks[i - 1].t), ease: MOCORE.KEASE[ks[i].e] || "power2.inOut", immediateRender: false}, ks[i - 1].t);
+      return true;
+    },
+    // The wrappers a layer is drawn in: keyframes (outermost) > exit > the layer itself. Returns {top, out}.
+    wraps(box, L) { const out = L.out ? MOCORE.wrap(box) : box; return {out, top: L.kf && L.kf.length ? MOCORE.wrap(out) : out}; },
+    // A motion graphic: one box. Sizes are fractions of the frame WIDTH (so a circle stays round at any size).
+    buildShape(L, W) {
+      const box = document.createElement("div"), w = (L.sw ?? .5) * W, h = (L.sh ?? .28) * W, bd = (L.bd || 0) * W; box.className = "mt";
+      const rad = L.shape == "circle" ? "50%" : L.shape == "rect" ? "0" : L.shape == "pill" ? "999px" : Math.min(w, h) * (L.rad ?? .25) + "px";
+      Object.assign(box.style, {width: w + "px", height: h + "px", boxSizing: "border-box", background: L.fill || "#ff2d55", border: bd ? `${bd}px solid ${L.bdc || "#ffffff"}` : "0", borderRadius: rad, opacity: L.op ?? 1});
+      return {box, chars: [box], words: [box]};
+    },
+    fontFamily(font) { return JSON.stringify("f:" + font); },
+    fonts(L) {
+      return [...new Set([L.font, ...(L.accent || []).map(a => a.font), ...(L.wordStyles || []).map(a => a?.font)].filter(Boolean))];
+    },
+    build(L, W, H, fixed) {
+      if (L.shape) return MOCORE.buildShape(L, W);
+      const box = document.createElement("div"); box.className = "mt";
+      const ol = (L.stroke || 0) * H, sh = (L.shadow || 0) * H, sd = [];
+      if (ol) for (let a = 0; a < 8; a++) sd.push(`${(Math.cos(a * .785) * ol).toFixed(1)}px ${(Math.sin(a * .785) * ol).toFixed(1)}px 0 ${L.scolor}`);
+      if (sh) sd.push(`${sh}px ${sh}px ${sh}px rgba(0,0,0,.6)`);
+      Object.assign(box.style, {width: (L.maxw || .8) * W + "px", textAlign: L.align || "center", fontFamily: MOCORE.fontFamily(L.font), fontSize: L.size * H + "px", lineHeight: L.lh || 1.15, color: L.color, textShadow: sd.join(","), textTransform: L.upper ? "uppercase" : "none", whiteSpace: "normal"});
+      // L.accent = [{w:"word", color:"#..", font:"file.ttf", size:.75, italic:true}] styles single words differently (the reference clips mix a green italic accent word into white type)
+      const acc = (L.accent || []).map(a => ({...a, w: String(a.w || "").toLowerCase()}));
+      const chars = [], words = [], aeChars = [];
+      const styled = (L.wordStyles || []).some(Boolean) || L.stack;
+      const lines = L.stack ? MOCORE.words(L.text) : (L.text || "").split("\n");
+      if (fixed && !styled) box.textContent = (L.text || "").replace(/\n/g, " ");  // the AE presets split the text themselves
+      else lines.forEach((line, lineIndex) => {
+        const ln = document.createElement("div"); if (L.bg) { ln.style.cssText = `background:${L.bg};display:inline-block;padding:0 .2em;border-radius:.2em`; }
+        const token = ch => { const el = document.createElement("span"); el.style.cssText = "display:inline-block;white-space:pre"; el.textContent = ch; return el; };
+        const space = () => {
+          if (fixed) { const el = token(" "); ln.appendChild(el); aeChars.push(el); }
+          else ln.appendChild(document.createTextNode(" "));
+        };
+        MOCORE.words(line).forEach((w, i, arr) => {
+          const style = L.wordStyles?.[words.length];
+          const ws = document.createElement("span"); ws.style.cssText = "display:inline-block;white-space:pre"; words.push(ws);
+          const a = acc.find(x => x.w == w.toLowerCase() || x.w == line.toLowerCase());
+          if (a) {
+            if (a.color) ws.style.color = a.color;
+            if (a.font) ws.style.fontFamily = MOCORE.fontFamily(a.font);
+            if (a.size) ws.style.fontSize = a.size + "em";
+            if (a.italic) ws.style.fontStyle = "italic";
+            if (a.weight) ws.style.fontVariationSettings = `"wght" ${a.weight}`;
+            if (a.ls) ws.style.letterSpacing = a.ls + "em";
+            if (a.indent) ws.style.marginLeft = a.indent + "em";   // push a word right (the reference stacks are ragged, not flush left)
+            if (a.gap) ws.style.marginRight = a.gap + "em";        // force a gap before the next word
+          }
+          if (style?.font) { ws.style.fontFamily = MOCORE.fontFamily(style.font); ws.style.fontStyle = "normal"; ws.style.fontVariationSettings = "normal"; }
+          for (const ch of w) { const cs = token(ch); ws.appendChild(cs); chars.push(cs); aeChars.push(cs); }
+          const wrapper = document.createElement("span"); wrapper.style.cssText = "display:inline-block;white-space:pre";
+          if (style) {
+            wrapper.style.transform = `translate(${(style.x || 0) * W / 100}px, ${(style.y || 0) * H / 100}px) scale(${(style.scale ?? 100) / 100})`;
+          }
+          wrapper.appendChild(ws); ln.appendChild(wrapper);
+          if (i < arr.length - 1) space();
+        });
+        if (fixed && lineIndex < lines.length - 1) space();
+        const wrap = document.createElement("div"); wrap.appendChild(ln); box.appendChild(wrap);
+      });
+      if (fixed && styled) box._motionUnits = {words, chars: aeChars};
+      return {box, chars, words};
+    }
+  };
+  // Particle effects for motion graphics presets ("PFX.spark(tl, T);"). A canvas fills the shape box T.el and a ring bursts out from its middle over T.d seconds;
+  // the box's colour is the effect's colour. Everything is worked out from the time alone (no Math.random), so the preview and the export draw the same frames.
+  const hash = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const rgb = c => { c = String(c || ""); const x = /#([0-9a-f]{6})/i.exec(c); if (x) { const n = parseInt(x[1], 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; } const m = c.match(/[\d.]+/g); return m && m.length >= 3 ? m.slice(0, 3).map(Number) : [232, 16, 42]; };
+  const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+  function setup(T) {
+    const el = T.el, w = Math.max(2, Math.round(parseFloat(el.style.width) || el.offsetWidth || 100)), h = Math.max(2, Math.round(parseFloat(el.style.height) || el.offsetHeight || 100));
+    const col = rgb(el.style.backgroundColor || el.style.background); el.style.background = "transparent"; el.style.border = "0"; el.style.borderRadius = "0";
+    const cv = document.createElement("canvas"); cv.width = w; cv.height = h; cv.style.cssText = "display:block;width:100%;height:100%"; el.appendChild(cv);
+    return {ctx: cv.getContext("2d"), w, h, col};
+  }
+  function run(tl, T, draw) { const o = {p: 0}; tl.to(o, {p: 1, duration: T.d, ease: "none", onUpdate: () => draw(o.p)}, 0); }
+  const ring = (d, rr, bw) => { const k = (d - rr) / bw; return Math.exp(-k * k); };
+  window.PFX = {
+    // Circle spark: a soft ring seen through a grid of round dots (a halftone shock wave)
+    spark(tl, T) {
+      const {ctx, w, h, col} = setup(T), cx = w / 2, cy = h / 2, R = Math.min(w, h) / 2, pitch = Math.max(3, R / 30), n = Math.ceil(Math.max(w, h) / 2 / pitch) + 1;
+      run(tl, T, p => {
+        ctx.clearRect(0, 0, w, h); if (p <= 0 || p >= 1) return;
+        const rr = R * 1.05 * (1 - Math.pow(1 - p, 2.2)), bw = R * (.07 + .22 * p), fade = Math.min(1, p / .08) * (p < .6 ? 1 : 1 - (p - .6) / .4);
+        ctx.fillStyle = `rgb(${col.join(",")})`;
+        for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
+          const x = cx + i * pitch, y = cy + j * pitch, v = ring(Math.hypot(i, j) * pitch, rr, bw) * fade; if (v < .03) continue;
+          ctx.globalAlpha = Math.min(1, v * 1.2); ctx.beginPath(); ctx.arc(x, y, pitch * .34 * (.55 + .45 * v), 0, 6.2832); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      });
+    },
+    // Circle pixel: a ring of glowing square pixels that flicker as it bursts out
+    pixel(tl, T) {
+      const {ctx, w, h, col} = setup(T), cx = w / 2, cy = h / 2, R = Math.min(w, h) / 2, c = Math.max(4, R / 9), n = Math.ceil(Math.max(w, h) / 2 / c) + 1;
+      const tones = [mix(col, [255, 255, 255], .45), mix(col, [111, 240, 255], .35), col, mix(col, [0, 0, 0], .45)];
+      run(tl, T, p => {
+        ctx.clearRect(0, 0, w, h); if (p <= 0 || p >= 1) return;
+        const rr = R * 1.05 * (1 - Math.pow(1 - p, 2)), bw = R * (.12 + .2 * p), fade = Math.min(1, p / .1) * (p < .55 ? 1 : 1 - (p - .55) / .45), f = Math.floor(p * 40);
+        for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
+          if (hash(i + 99, j - 77) < .22) continue;  // some cells stay dark, like the reference
+          const g = ring(Math.hypot(i, j) * c, rr, bw) * fade; if (g < .04) continue;
+          const v = g * (.25 + .75 * hash(i, j)) * (.5 + .5 * hash(i * 7 + f, j * 13 - f)); if (v < .05) continue;
+          const t = hash(i - 31, j + 17), tone = tones[t > .85 ? 0 : t > .6 ? 1 : t > .25 ? 2 : 3], fill = `rgb(${tone.join(",")})`;
+          ctx.globalAlpha = Math.min(1, v * 1.4); ctx.fillStyle = fill; ctx.shadowColor = fill; ctx.shadowBlur = v > .5 ? c * .5 : 0;
+          ctx.fillRect(cx + i * c - c * .48, cy + j * c - c * .48, c * .96, c * .96);
+        }
+        ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+      });
+    },
+  };
+})();

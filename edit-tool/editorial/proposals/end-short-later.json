@@ -1,0 +1,42 @@
+{
+ "id": "end-short-later",
+ "scope": "short",
+ "text": "Place the end of short clips about 2.1 s later than the transcript boundary.",
+ "n": 3,
+ "streams": 1,
+ "confidence": "low",
+ "examples": [
+  {
+   "time": "2026-11-01 15:47:45",
+   "clip": "Ads Need A Content Machine",
+   "action": "extend",
+   "reason": null,
+   "scope_chip": null,
+   "change": "24.7 → 32.7 s"
+  },
+  {
+   "time": "2026-11-01 15:48:50",
+   "clip": "Do Not Nitpick Your Avatar",
+   "action": "extend",
+   "reason": "starts too late",
+   "scope_chip": "always",
+   "change": "30.8 → 31.2 s"
+  },
+  {
+   "time": "2026-11-01 16:17:56",
+   "clip": "AI Jedi Runs Meta Ads",
+   "action": "extend",
+   "reason": "starts too late",
+   "scope_chip": null,
+   "change": "20.3 → 22.4 s"
+  }
+ ],
+ "notes": [],
+ "status": "rejected",
+ "created": "2026-11-01 16:34:06",
+ "updated": "2026-11-01 16:34:06",
+ "applied_as": "P8",
+ "version_before": "v001",
+ "decided": "2026-11-01 16:34:17",
+ "note": "removed from the preferences by the editor on 2026-11-02 11:41:07 (it came from cut-point nudges, not clip choice)"
+}

@@ -1,0 +1,50 @@
+{
+ "id": "start-short-earlier",
+ "scope": "short",
+ "text": "Place the start of short clips about 2.4 s earlier than the transcript boundary.",
+ "n": 4,
+ "streams": 1,
+ "confidence": "low",
+ "examples": [
+  {
+   "time": "2026-11-01 15:40:52",
+   "clip": "Dangerous AI Superpowers",
+   "action": "extend",
+   "reason": null,
+   "scope_chip": null,
+   "change": "20.4 → 22.1 s"
+  },
+  {
+   "time": "2026-11-01 15:48:12",
+   "clip": "Do Not Nitpick Your Avatar",
+   "action": "extend",
+   "reason": null,
+   "scope_chip": null,
+   "change": "23.9 → 30.8 s"
+  },
+  {
+   "time": "2026-11-01 16:13:07",
+   "clip": "Every Level Is A 10X",
+   "action": "shorten",
+   "reason": null,
+   "scope_chip": null,
+   "change": "48.7 → 45.6 s"
+  },
+  {
+   "time": "2026-11-01 16:17:27",
+   "clip": "AI Jedi Runs Meta Ads",
+   "action": "extend",
+   "reason": null,
+   "scope_chip": null,
+   "change": "17.4 → 20.3 s"
+  }
+ ],
+ "notes": [],
+ "status": "rejected",
+ "created": "2026-11-01 16:34:06",
+ "updated": "2026-11-01 16:34:06",
+ "applied_as": "P9",
+ "version_before": "v002",
+ "decided": "2026-11-01 16:34:24",
+ "note": "removed from the preferences by the editor on 2026-11-02 11:41:07 (it came from cut-point nudges, not clip choice)"
+}

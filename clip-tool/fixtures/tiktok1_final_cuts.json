@@ -1,0 +1,66 @@
+{
+ "Dont Judge Your AI Consultant": [
+  {
+   "s": 728.4,
+   "e": 763.34
+  },
+  {
+   "s": 768.84,
+   "e": 777.04
+  }
+ ],
+ "Cancel Your Subscriptions": [
+  {
+   "s": 901.99,
+   "e": 937.78
+  }
+ ],
+ "N8N Cant Automate Content": [
+  {
+   "s": 1020.5,
+   "e": 1060.51
+  }
+ ],
+ "Fire the Level Zero AI Consultant": [
+  {
+   "s": 1447.36,
+   "e": 1504.45
+  }
+ ],
+ "Ads First Content Second": [
+  {
+   "s": 1649.52,
+   "e": 1684.65
+  }
+ ],
+ "What You Hire a Marketing Agency For": [
+  {
+   "s": 1696.99,
+   "e": 1742.11
+  }
+ ],
+ "13 Dollars vs 100 on Meta Ads": [
+  {
+   "s": 2376.31,
+   "e": 2413.56
+  }
+ ],
+ "13 Videos a Day 2.8M Views": [
+  {
+   "s": 2065.2,
+   "e": 2093.97
+  }
+ ],
+ "3 Dollar Avatar Video": [
+  {
+   "s": 474.6,
+   "e": 499.71
+  }
+ ],
+ "What I Pay for AI Every Month": [
+  {
+   "s": 2184.88,
+   "e": 2225.97
+  }
+ ]
+}

@@ -1,0 +1,142 @@
+######## SEQUENCE Film Burn  (export: Film Burn)
+
+== VideoTrackGroup track 1 (VideoClipTrack), 1 items
+  [  0.000-  0.459] 'Film Transition Elements with Sound Effects - Think Make Push (1080p, h264, youtube).mp4' in=12.30  <- D:\VIDEO EDITING Items\SFX\Film Transition Elements with Sound Effects - Think Make Push (1080p, h264, youtube).mp4
+
+== AudioTrackGroup track 1 (AudioClipTrack), 1 items
+  [  0.083-  0.417] 'film-camera-film-advance-lever-and-shutter-button-click.wav' in=3.71  <- D:\VIDEO EDITING Items\SFX\1. COLLECT\film-camera-film-advance-lever-and-shutter-button-click.wav
+
+== AudioTrackGroup track 2 (AudioClipTrack), 1 items
+  [  0.000-  0.459] 'Main Swoosh @adobebasics.wav' in=0.25  <- D:\VIDEO EDITING Items\SFX\1. COLLECT\Main Swoosh @adobebasics.wav
+
+######## SEQUENCE Flash  (export: Flash)
+
+== VideoTrackGroup track 1 (VideoClipTrack), 1 items
+  [  0.000-  0.459] 'Color Matte' in=3600.10  <- 1129270354
+      fx AE.ADBE Tint (Tint)
+         KEY Amount to Tint: 3600.013s=1.[5,0,0,0.16666666666666666,0,1] | 3600.180s=100.[5,0,0,0.0001,-479.5204795200334,0.16666666666666666] | 3600.388s=0.[5,0,-43.033887194348623,1,0,0.33333333333333331]
+         Map Black To = 18374966859414961920
+         Map White To = 280379743338240
+
+== AudioTrackGroup track 1 (AudioClipTrack), 1 items
+  [  0.000-  0.459] "Camera Shutter 1A - 'Crunch' Click @adobebasics.mp3" in=0.00  <- D:\VIDEO EDITING Items\SFX\1. COLLECT\select\Camera Shutter 1A - 'Crunch' Click @adobebasics.mp3
+
+######## SEQUENCE Glitch  (export: Glitch)
+
+== VideoTrackGroup track 1 (VideoClipTrack), 1 items
+  [  0.000-  0.334] '212007_Static Colorful Layer Affection_By_Thomas_Gellert_Artlist_HD.mp4' in=2.17  <- D:\VIDEO EDITING Items\SFX\212007_Static Colorful Layer Affection_By_Thomas_Gellert_Artlist_HD.mp4
+
+== AudioTrackGroup track 2 (AudioClipTrack), 1 items
+  [  0.000-  0.334] 'sweet gears and impact.mp3' in=5.96  <- D:\VIDEO EDITING Items\SFX\2. IG SFX\New SFX\sweet gears and impact.mp3
+
+######## SEQUENCE Displace  (export: Displace)
+
+== VideoTrackGroup track 1 (VideoClipTrack), 2 items
+  [  0.000-  0.125] 'Film Burn' in=3600.14  <- 1112293707
+      fx AE.ADBE Tint (Tint)
+         KEY Amount to Tint: 3600.000s=0.[4,0,0,0.16666666666666666,0,0.33333333333333331] | 3600.067s=62.[4,0,186,0.16666666666666666,0,0.33333333333333331] | 3600.213s=0.[4,0,0,0,0,0.33333333333333331]
+         Map Black To = 0
+         Map White To = 280379743338240
+      fx AE.ADBE Gaussian Blur 2 (Gaussian Blur (Legacy))
+         KEY Blurriness: 3600.114s=0.[4,0,0,0.16666666666666666,0,0.33333333333333331] | 3600.147s=100.[4,0,2999.9999999999995,0.16666666666666666,0,0.33333333333333331] | 3600.213s=0.[4,0,0,0,0,0.33333333333333331]
+         Blur Dimensions = 1
+           = true
+      fx AE.ADBE Gaussian Blur 2 (Gaussian Blur (Legacy))
+         KEY Blurriness: 3600.000s=0.[4,0,0,0.16666666666666666,0,0.33333333333333331] | 3600.067s=77.[4,0,231,0.16666666666666666,0,0.33333333333333331] | 3600.114s=0.[4,0,0,0,0,0.33333333333333331]
+         Blur Dimensions = 2
+           = true
+      fx AE.ADBE Geometry2 (Transform)
+         KEY Position: 3600.000s=0.5:0.5[4,0,0,0.16666666666666666,0,0.33333333333333331] | 3600.067s=0.5:0.52777779102325439[4,0,0.83333373069763172,0.16666666666666666,0,0.33333333333333331] | 3600.147s=0.5:0.44166666269302368[4,0,0,0,0,0.33333333333333331]
+         KEY Scale Height: 3600.000s=100.[4,0,0,0.16666666666666666,0,0.33333333333333331] | 3600.067s=112.[4,0,36,0.16666666666666666,0,0.33333333333333331] | 3600.147s=132.[4,0,0,0,0,0.33333333333333331]
+         Anchor Point = 0.5:0.5
+         Scale Width = 100.
+         Skew = 0.
+         Skew Axis = 0.
+         Rotation = 0.
+         Opacity = 100.
+         Shutter Angle = 0.
+         Sampling = 0
+  [  0.125-  0.292] 'Film Burn' in=3600.22  <- 1112293707
+      fx AE.ADBE Tint (Tint)
+         KEY Amount to Tint: 3600.233s=0.[4,0,0,0.16666666666666666,0,0.33333333333333331] | 3600.400s=100.[4,0,599.99999999999977,0.16666666666666666,0,0.33333333333333331] | 3600.600s=0.[4,0,-500.00000000000011,0.16666666666666666,0,0.33333333333333331]
+         Map Black To = 0
+         Map White To = 280379743338240
+      fx AE.ADBE Motion Blur (Directional Blur (Legacy))
+         KEY Blur Length: 3600.233s=22.[4,0,0,0.16666666666666666,0,0.33333333333333331] | 3600.367s=0.[4,0,-164.99999999999989,0.16666666666666666,0,0.33333333333333331]
+         Direction = 90.
+      fx AE.ADBE Geometry2 (Transform)
+         KEY Position: 3600.233s=0.5:0.5[4,0,0,0.16666666666666666,0,0.33333333333333331] | 3600.367s=0.6171875:0.5[4,0,0.87890624999999944,0.16666666666666666,0,0.33333333333333331] | 3600.633s=0.5:0.5[4,0,0,0,0,0.33333333333333331]
+         KEY Scale Height: 3600.233s=123.[4,0,0,0.16666666666666666,0,0.33333333333333331] | 3600.367s=130.[4,0,0,0,0,0.33333333333333331] | 3600.633s=100.[4,0,0,0,0,0.33333333333333331]
+         Anchor Point = 0.5:0.5
+         Scale Width = 100.
+         Skew = 0.
+         Skew Axis = 0.
+         Rotation = 0.
+         Opacity = 100.
+         Shutter Angle = 0.
+         Sampling = 0
+
+== VideoTrackGroup track 2 (VideoClipTrack), 2 items
+  [  0.000-  0.125] 'FilmBurn Overlay Sc - 01.mp4' in=0.13  <- D:\VIDEO EDITING Items\AtomX Gal Toolkit for Premiere Pro V3.5\Atom Premiere Pro\_Assets\Transitions Sample\FilmBurn Overlay Sc - 01.mp4
+      fx AE.ADBE AECrop (Crop (Legacy))
+         Left = 0.
+         Top = 0.
+         Right = 0.
+         Bottom = 0.
+           = true
+         Edge Feather = 0
+  [  0.125-  0.292] 'FilmBurn Overlay Sc - 01.mp4' in=0.25  <- D:\VIDEO EDITING Items\AtomX Gal Toolkit for Premiere Pro V3.5\Atom Premiere Pro\_Assets\Transitions Sample\FilmBurn Overlay Sc - 01.mp4
+      fx AE.ADBE AECrop (Crop (Legacy))
+         Left = 0.
+         Top = 0.
+         Right = 0.
+         Bottom = 0.
+           = true
+         Edge Feather = 0
+
+== AudioTrackGroup track 1 (AudioClipTrack), 1 items
+  [  0.000-  0.292] 'FilmBurn Sc SFX 01.wav' in=0.25  <- D:\VIDEO EDITING Items\AtomX Gal Toolkit for Premiere Pro V3.5\Atom Premiere Pro\_Assets\Transitions Sample\FilmBurn Sc SFX 01.wav
+
+== AudioTrackGroup track 2 (AudioClipTrack), 1 items
+  [  0.000-  0.292] 'film-camera-film-advance-lever-and-shutter-button-click.wav' in=3.75  <- D:\VIDEO EDITING Items\SFX\1. COLLECT\film-camera-film-advance-lever-and-shutter-button-click.wav
+
+######## SEQUENCE Camera start  (export: Camera start)
+
+== AudioTrackGroup track 1 (AudioClipTrack), 1 items
+  [  0.000-  1.668] 'Dylan sfx.mp3' in=2.63  <- D:\VIDEO EDITING Items\SFX\2. IG SFX\New SFX\Dylan sfx.mp3
+
+######## SEQUENCE clicking  (export: clicking)
+
+== AudioTrackGroup track 1 (AudioClipTrack), 1 items
+  [  0.000-  0.876] 'premium sfx.mp3' in=0.29  <- D:\VIDEO EDITING Items\SFX\2. IG SFX\New SFX\premium sfx.mp3
+
+######## SEQUENCE camera click  (export: camera click)
+
+== AudioTrackGroup track 1 (AudioClipTrack), 1 items
+  [  0.000-  0.209] 'Vox sfx.mp3' in=4.71  <- D:\VIDEO EDITING Items\SFX\2. IG SFX\New SFX\Vox sfx.mp3
+
+######## SEQUENCE tiktik  (export: tiktik)
+
+== AudioTrackGroup track 1 (AudioClipTrack), 1 items
+  [  0.000-  1.043] 'TICK TICK TICK TICK TICK TICK TICK.mp3' in=6.17  <- D:\VIDEO EDITING Items\SFX\1. COLLECT\TICK TICK TICK TICK TICK TICK TICK.mp3
+
+######## SEQUENCE text appear  (export: text appear)
+
+== AudioTrackGroup track 1 (AudioClipTrack), 1 items
+  [  0.000-  1.251] 'camera-wind-and-shutter-click-2.wav' in=0.29  <- D:\VIDEO EDITING Items\SFX\1. COLLECT\camera-wind-and-shutter-click-2.wav
+
+######## SEQUENCE reveal  (export: reveal)
+
+== AudioTrackGroup track 1 (AudioClipTrack), 1 items
+  [  0.000-  1.919] 'Dylan sfx.mp3' in=4.42  <- D:\VIDEO EDITING Items\SFX\2. IG SFX\New SFX\Dylan sfx.mp3
+
+######## SEQUENCE riser  (export: riser)
+
+== AudioTrackGroup track 1 (AudioClipTrack), 1 items
+  [  0.000-  1.460] 'Dylan sfx.mp3' in=6.51  <- D:\VIDEO EDITING Items\SFX\2. IG SFX\New SFX\Dylan sfx.mp3
+
+######## SEQUENCE woosh click riser  (export: woosh click riser)
+
+== AudioTrackGroup track 1 (AudioClipTrack), 1 items
+  [  0.000-  2.628] 'Dylan sfx.mp3' in=0.00  <- D:\VIDEO EDITING Items\SFX\2. IG SFX\New SFX\Dylan sfx.mp3
+

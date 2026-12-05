@@ -1,0 +1,160 @@
+E3: stereo mix, 55.2s, cuts 33, words 206
+   0.25 whoosh  len 1.28 +25.8dB  cut 0.17   If
+   1.25 BOOM    len 0.07 +19.6dB             I
+   1.72 whoosh  len 0.26 +18.6dB             first
+   2.37 click   len 0.06 +40.4dB  cut 2.40   (gap) next 'there' +0.23
+   2.60 RISER   len 1.50 +29.1dB  cut 2.40   there
+   2.76 click   len 0.02 +20.4dB             three
+   3.88 whoosh  len 0.62 +38.3dB  cut 4.00   myself.
+   3.99 BOOM    len 0.81 +15.0dB  cut 4.00   myself.
+   4.79 snap    len 0.08 +39.7dB             (gap) next 'build' +0.17
+   5.25 snap    len 0.17 +20.6dB             your
+   5.56 click   len 0.02 +58.3dB             system
+   6.61 click   len 0.01 +35.6dB             starting
+   7.01 BOOM    len 0.08 +17.2dB             out,
+   7.54 BOOM    len 0.10 +17.5dB             easy
+   8.20 BOOM    len 0.08 +17.7dB             everything
+   8.46 snap    len 0.07 +22.4dB             your
+   8.62 snap    len 0.10 +31.1dB             head
+   8.63 BOOM    len 0.09 +15.5dB             head
+   8.77 snap    len 0.11 +42.6dB             and
+   9.12 BOOM    len 0.08 +15.9dB             just
+   9.27 click   len 0.02 +21.7dB             solve
+   9.57 whoosh  len 0.54 +13.2dB             solve
+  11.22 BOOM    len 0.05 +17.4dB             once
+  11.76 BOOM    len 0.10 +14.1dB             company
+  12.38 click   len 0.02 +25.0dB             growing,
+  12.40 BOOM    len 0.08 +17.8dB             growing,
+  12.80 click   len 0.02 +30.4dB  cut 12.77  that
+  13.33 BOOM    len 0.07 +15.0dB             a
+  13.86 BOOM    len 0.08 +17.3dB             problem.
+  14.12 click   len 0.01 +26.6dB             Set
+  14.52 BOOM    len 0.08 +16.0dB             your
+  15.44 BOOM    len 0.08 +16.6dB             workflows
+  15.96 BOOM    len 0.08 +17.6dB             early,
+  16.51 whoosh  len 0.98 +37.9dB  cut 16.50  (gap) next 'it' +0.13
+  16.61 BOOM    len 0.09 +18.2dB  cut 16.50  it
+  17.54 BOOM    len 0.07 +17.5dB             a
+  17.71 click   len 0.07 +40.4dB             lot
+  18.07 BOOM    len 0.09 +16.9dB             of
+  18.16 click   len 0.02 +56.1dB             unnecessarily
+  18.71 click   len 0.02 +56.5dB             headaches
+  18.75 BOOM    len 0.21 +18.3dB             headaches
+  19.34 click   len 0.01 +42.9dB             later
+  19.64 BOOM    len 0.06 +17.1dB  cut 19.73  and
+  20.06 click   len 0.03 +44.7dB             and
+  20.17 BOOM    len 0.08 +17.2dB             it's
+  20.29 click   len 0.02 +38.7dB             it's
+  20.84 BOOM    len 0.07 +16.6dB             scalable
+  20.98 click   len 0.05 + 8.7dB             scalable
+  21.95 RISER   len 0.75 +45.6dB             Second,
+  22.20 snap    len 0.09 +25.5dB             (gap) next 'goalie.' +0.12
+  22.34 click   len 0.02 +58.1dB             goalie.
+  22.61 click   len 0.02 +58.3dB             goalie.
+  23.83 click   len 0.02 +58.1dB             team,
+  23.85 BOOM    len 0.09 +17.6dB             team,
+  24.09 click   len 0.02 +58.3dB             (gap) next 'expensive' +0.33
+  24.39 BOOM    len 0.08 +16.9dB             expensive
+  24.75 click   len 0.04 +27.1dB  cut 24.67  tools
+  24.89 click   len 0.02 +58.3dB  cut 24.67  tools
+  25.05 BOOM    len 0.09 +17.8dB             tools
+  25.16 click   len 0.02 +58.0dB             tools
+  25.31 click   len 0.02 +42.1dB             or
+  25.45 click   len 0.02 +31.2dB  cut 25.63  or
+  25.80 whoosh  len 0.51 +19.6dB  cut 25.63  fancy
+  26.49 BOOM    len 0.07 +17.3dB             because
+  26.88 whoosh  len 0.34 +16.4dB  cut 26.93  you're
+  27.82 click   len 0.02 +25.8dB             and
+  28.04 click   len 0.02 +20.7dB             and
+  28.07 BOOM    len 0.21 +14.4dB             and
+  28.59 BOOM    len 0.09 +16.2dB             impress
+  28.68 click   len 0.04 + 9.8dB             people.
+  29.09 click   len 0.05 +24.5dB             Keep
+  29.25 BOOM    len 0.07 +17.4dB             Keep
+  30.17 BOOM    len 0.08 +16.4dB             (gap) next 'spend' +0.51
+  30.68 click   len 0.03 +24.7dB             spend
+  30.70 BOOM    len 0.07 +16.9dB             when
+  30.80 click   len 0.05 +44.1dB             when
+  31.08 click   len 0.04 +14.9dB             actually
+  31.36 BOOM    len 0.07 +16.9dB             need
+  31.61 click   len 0.04 +13.8dB             to
+  31.91 click   len 0.02 +15.5dB             spend,
+  32.28 BOOM    len 0.08 +15.7dB             grow
+  32.38 click   len 0.03 +15.5dB             grow
+  32.80 BOOM    len 0.09 +17.8dB             business
+  32.91 click   len 0.02 +23.4dB             is
+  33.17 click   len 0.02 +32.4dB             ready
+  33.18 BOOM    len 0.02 +12.4dB             ready
+  33.31 click   len 0.04 +10.6dB             to
+  33.47 BOOM    len 0.19 +17.9dB  cut 33.57  grow.
+  33.70 snap    len 0.11 +43.4dB  cut 33.57  (gap) next 'Third,' +0.15
+  34.26 click   len 0.02 +58.1dB  cut 34.10  stop
+  34.53 click   len 0.02 +58.1dB             caring
+  34.76 click   len 0.04 +14.9dB             caring
+  34.84 whoosh  len 0.98 +38.2dB             so
+  35.57 BOOM    len 0.09 +16.4dB  cut 35.67  what
+  36.09 click   len 0.02 +58.3dB             think.
+  36.37 click   len 0.02 +58.0dB             (gap) next 'Everybody' +0.20
+  36.59 click   len 0.02 +19.8dB  cut 36.83  Everybody
+  37.02 BOOM    len 0.08 +17.7dB  cut 36.83  is
+  37.12 click   len 0.04 +42.1dB             is
+  37.66 click   len 0.02 +16.7dB             own
+  37.67 BOOM    len 0.07 +17.6dB             own
+  37.91 click   len 0.04 +18.5dB             opinion
+  38.24 click   len 0.02 + 8.9dB  cut 38.27  about
+  38.45 click   len 0.04 +10.8dB  cut 38.27  you're
+  38.59 click   len 0.02 +43.3dB             you're
+  38.59 BOOM    len 0.22 +15.6dB             you're
+  39.12 BOOM    len 0.09 +17.3dB             can't
+  39.27 click   len 0.02 +27.5dB             make
+  39.77 BOOM    len 0.07 +16.8dB             happy,
+  39.92 click   len 0.03 + 9.4dB  cut 40.17  happy,
+  40.05 click   len 0.02 +25.3dB  cut 40.17  happy,
+  40.55 click   len 0.02 +12.6dB             Listen
+  40.70 BOOM    len 0.09 +14.9dB             Listen
+  41.20 snap    len 0.09 +23.2dB             advice,
+  41.23 BOOM    len 0.09 +16.6dB             advice,
+  41.55 whoosh  len 1.26 +18.8dB             advice,
+  41.88 BOOM    len 0.07 +17.3dB             (gap) next 'but' +0.40
+  42.81 BOOM    len 0.07 +17.9dB             people's
+  43.02 whoosh  len 0.25 +17.1dB             people's
+  43.34 BOOM    len 0.09 +18.4dB             opinion
+  43.37 click   len 0.02 +58.0dB             make
+  43.70 click   len 0.04 +16.2dB             your
+  43.97 whoosh  len 0.41 +18.6dB             decision
+  43.99 BOOM    len 0.21 +17.5dB             decision
+  44.91 BOOM    len 0.08 +17.0dB  cut 44.87  Looking
+  45.03 click   len 0.03 +12.2dB  cut 44.87  Looking
+  45.44 BOOM    len 0.08 +17.0dB             back,
+  46.08 click   len 0.04 +12.8dB             this
+  46.09 BOOM    len 0.09 +16.5dB             this
+  46.34 click   len 0.06 + 8.5dB             the
+  46.68 whoosh  len 0.24 +18.3dB             hard
+  47.02 BOOM    len 0.07 +17.7dB             (gap) next 'right?' +0.20
+  47.03 click   len 0.02 +58.0dB             (gap) next 'right?' +0.19
+  47.33 click   len 0.02 +16.5dB             right?
+  47.52 click   len 0.03 +12.6dB  cut 47.67  I
+  47.54 BOOM    len 0.09 +16.3dB  cut 47.67  I
+  47.75 click   len 0.03 +23.5dB  cut 47.67  probably
+  48.20 BOOM    len 0.09 +16.5dB             have
+  49.12 BOOM    len 0.08 +16.8dB             lot
+  49.65 BOOM    len 0.07 +16.3dB             time
+  49.74 click   len 0.06 +40.0dB             time
+  50.30 BOOM    len 0.09 +17.4dB             would
+  50.80 click   len 0.02 +22.0dB             understood
+  51.23 BOOM    len 0.20 +16.9dB             earlier
+  51.64 snap    len 0.11 +32.8dB  cut 51.67  and
+  51.74 BOOM    len 0.08 +17.8dB  cut 51.67  and
+  52.41 BOOM    len 0.09 +17.2dB             it
+  53.25 whoosh  len 0.25 +18.7dB  cut 53.23  So
+  53.33 BOOM    len 0.09 +19.4dB  cut 53.23  So
+  53.59 click   len 0.02 +58.3dB             save
+  53.83 click   len 0.02 +20.4dB             this
+  53.85 BOOM    len 0.08 +17.7dB             this
+  54.51 BOOM    len 0.09 +18.1dB  cut 54.27  learn
+SUMMARY E3: {'whoosh': 13, 'BOOM': 63, 'click': 66, 'RISER': 2, 'snap': 9}; per minute: whoosh 14, BOOM 68, click 72, RISER 2, snap 10
+  whoosh: 6/13 at a cut
+  BOOM: 11/63 at a cut
+  click: 14/66 at a cut
+  RISER: 1/2 at a cut
+  snap: 2/9 at a cut

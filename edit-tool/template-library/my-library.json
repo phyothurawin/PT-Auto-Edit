@@ -1,0 +1,151 @@
+[
+ {
+  "id": "pick-48e268ab-11eb-43ee-a29c-520ec7d2826b",
+  "kind": "creation",
+  "name": "Elegant Text",
+  "doc": {
+   "len": 3.0,
+   "bg": "gray",
+   "pieces": [
+    {
+     "type": "motion",
+     "text": "Second",
+     "font": "Tempting - PERSONAL USE ONLY.otf",
+     "size": 0.1008,
+     "color": "#ffffff",
+     "stroke": 0,
+     "scolor": "#000000",
+     "shadow": 0,
+     "bg": "",
+     "pad": 0.012,
+     "upper": false,
+     "maxw": 0.8,
+     "align": "center",
+     "x": 0.4727,
+     "y": 0.4494,
+     "d": 1,
+     "anim": "pop",
+     "rt0": 0.3,
+     "rt1": 3.0,
+     "wght": 700,
+     "grad": true,
+     "color2": "#808080",
+     "gang": 199,
+     "gpos": 95
+    },
+    {
+     "type": "motion",
+     "text": "First",
+     "font": "Poppins-Bold.ttf",
+     "size": 0.0412,
+     "color": "#FFFFFF",
+     "stroke": 0,
+     "scolor": "#000000",
+     "shadow": 0,
+     "bg": "",
+     "pad": 0.012,
+     "upper": false,
+     "maxw": 0.8,
+     "align": "center",
+     "x": 0.6545,
+     "y": 0.4014,
+     "d": 1,
+     "anim": "rise-blur",
+     "rt0": 0.0,
+     "rt1": 3.0
+    },
+    {
+     "type": "motion",
+     "text": "third",
+     "font": "Montserrat-Bold.ttf",
+     "size": 0.0447,
+     "color": "#FFFFFF",
+     "stroke": 0,
+     "scolor": "#000000",
+     "shadow": 0,
+     "bg": "",
+     "pad": 0.012,
+     "upper": false,
+     "maxw": 0.32,
+     "align": "center",
+     "x": 0.4555,
+     "y": 0.5084,
+     "d": 1,
+     "anim": "weight-change",
+     "rt0": 0.5,
+     "rt1": 3.0,
+     "wght": 426
+    }
+   ]
+  }
+ },
+ {
+  "id": "pick-35c2ddff-25e6-4f93-9fce-61707568e96b",
+  "kind": "creation",
+  "name": "Rounded box + Five Fact",
+  "doc": {
+   "len": 10.49,
+   "bg": "gray",
+   "pieces": [
+    {
+     "type": "motion",
+     "anim": "gfx-slide-up",
+     "d": 1,
+     "shape": "rounded",
+     "sw": 0.935,
+     "sh": 1.68,
+     "fill": "#f4f6f8",
+     "bd": 0,
+     "bdc": "#ffffff",
+     "rad": 0.25,
+     "op": 1,
+     "eo": "smooth",
+     "ea": 0.5,
+     "text": "Rounded box",
+     "x": 0.5,
+     "y": 0.5,
+     "rt0": 0.0,
+     "rt1": 10.49
+    },
+    {
+     "type": "motion",
+     "text": "Information Anyone with a link can now view this file. Success Anyone with a link can now view this file. Warning Anyone with a link can now view this file. Error Anyone with a link can now view this file.",
+     "font": "Poppins-Bold.ttf",
+     "size": 0.06,
+     "color": "#FFFFFF",
+     "stroke": 0.003,
+     "scolor": "#000000",
+     "shadow": 0,
+     "bg": "",
+     "pad": 0.012,
+     "upper": false,
+     "maxw": 0.8,
+     "align": "center",
+     "x": 0.5,
+     "y": 0.5,
+     "colors": [
+      "#F4F6F8",
+      "#FFFFFF",
+      "#17191D",
+      "#69717B"
+     ],
+     "anim": "five-fact",
+     "d": 1,
+     "words": [
+      "Information",
+      "Anyone with a link can now view this file.",
+      "Success",
+      "Anyone with a link can now view this file.",
+      "Warning",
+      "Anyone with a link can now view this file.",
+      "Error",
+      "Anyone with a link can now view this file."
+     ],
+     "rt0": 0.45,
+     "rt1": 10.49,
+     "sc": 0.91
+    }
+   ]
+  }
+ }
+]

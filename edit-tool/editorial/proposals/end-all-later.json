@@ -1,0 +1,62 @@
+{
+ "id": "end-all-later",
+ "scope": "all",
+ "text": "Place the end of clips about 3.6 s later than the transcript boundary.",
+ "n": 13,
+ "streams": 2,
+ "confidence": "medium",
+ "examples": [
+  {
+   "time": "2026-11-02 15:15:06",
+   "clip": "Nova AI Agent in Your CRM",
+   "action": "extend",
+   "reason": null,
+   "scope_chip": null,
+   "change": "32.6 → 34.7 s"
+  },
+  {
+   "time": "2026-11-02 15:15:13",
+   "clip": "Nova AI Agent in Your CRM",
+   "action": "extend",
+   "reason": null,
+   "scope_chip": null,
+   "change": "34.7 → 37.3 s"
+  },
+  {
+   "time": "2026-11-02 15:15:41",
+   "clip": "Nova AI Agent in Your CRM",
+   "action": "extend",
+   "reason": null,
+   "scope_chip": null,
+   "change": "37.4 → 42.0 s"
+  },
+  {
+   "time": "2026-11-02 15:16:48",
+   "clip": "Use Terminal Not Cowork",
+   "action": "extend",
+   "reason": null,
+   "scope_chip": null,
+   "change": "29.8 → 30.0 s"
+  },
+  {
+   "time": "2026-11-02 15:18:06",
+   "clip": "A 4 Dollar Video Brought 25 Leads",
+   "action": "extend",
+   "reason": null,
+   "scope_chip": null,
+   "change": "40.2 → 43.8 s"
+  },
+  {
+   "time": "2026-11-02 15:22:20",
+   "clip": "News Link to Avatar Video",
+   "action": "extend",
+   "reason": null,
+   "scope_chip": null,
+   "change": "51.4 → 58.4 s"
+  }
+ ],
+ "notes": [],
+ "status": "pending",
+ "created": "2026-11-02 15:23:55",
+ "updated": "2026-11-02 15:23:55"
+}

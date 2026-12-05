@@ -1,0 +1,505 @@
+[
+ {
+  "id": "pop",
+  "kind": "text",
+  "name": "Pop",
+  "code": "tl.from(T.chars, {scale: 0, opacity: 0, duration: T.d * .45, ease: 'back.out(2.2)', stagger: T.d * .05});"
+ },
+ {
+  "id": "rise-blur",
+  "kind": "text",
+  "name": "Rise and blur",
+  "code": "tl.from(T.words, {y: 40, opacity: 0, filter: 'blur(14px)', duration: T.d * .7, ease: 'power3.out', stagger: T.d * .12});"
+ },
+ {
+  "id": "typewriter",
+  "kind": "text",
+  "name": "Typewriter",
+  "code": "tl.from(T.chars, {opacity: 0, duration: .01, stagger: T.d / Math.max(1, T.chars.length)});"
+ },
+ {
+  "id": "slide",
+  "kind": "text",
+  "name": "Slide in",
+  "code": "tl.from(T.el, {xPercent: -60, opacity: 0, duration: T.d * .8, ease: 'power3.out'});"
+ },
+ {
+  "id": "drop",
+  "kind": "text",
+  "name": "Letters drop",
+  "code": "tl.from(T.chars, {yPercent: -120, opacity: 0, duration: T.d * .5, ease: 'bounce.out', stagger: T.d * .04});"
+ },
+ {
+  "id": "ffx-rightleft",
+  "kind": "text",
+  "name": "AE: Right left",
+  "code": "FFX.rightLeft(tl, T.el, 0);",
+  "fixed": true
+ },
+ {
+  "id": "ffx-blurup",
+  "kind": "text",
+  "name": "AE: Blur and up (letters)",
+  "code": "FFX.blurUp(tl, T.el, 0);",
+  "fixed": true
+ },
+ {
+  "id": "ffx-blurwide",
+  "kind": "text",
+  "name": "AE: Blur and wide up (words)",
+  "code": "FFX.blurWideUp(tl, T.el, 0);",
+  "fixed": true
+ },
+ {
+  "id": "ffx-chroma",
+  "kind": "text",
+  "name": "AE: Chroma reveal",
+  "code": "FFX.chromaReveal(tl, T.el, 0);",
+  "fixed": true
+ },
+ {
+  "id": "ffx-pop",
+  "kind": "text",
+  "name": "AE: Pop up",
+  "code": "FFX.popUp(tl, T.el, 0);",
+  "fixed": true
+ },
+ {
+  "id": "fade",
+  "kind": "text",
+  "name": "Fade in",
+  "code": "tl.from(T.el, {opacity: 0, duration: T.d, ease: 'power1.out'});"
+ },
+ {
+  "id": "new-mwuv4tmb",
+  "kind": "text",
+  "name": "New animation",
+  "code": "tl.from(T.el, {opacity: 0, y: 30, duration: T.d, ease: 'power2.out'});"
+ },
+ {
+  "id": "stack-accent",
+  "kind": "text",
+  "name": "Stacked words (green accent)",
+  "code": "tl.from(T.words, {x: 170, opacity: 0, filter: 'blur(24px)', duration: T.d * .55, ease: 'power4.out', stagger: T.d * .11});",
+  "defaults": {
+   "font": "Poppins-ExtraBold.ttf",
+   "size": 0.075,
+   "align": "left",
+   "lh": 1.02,
+   "color": "#FFFFFF",
+   "stroke": 0,
+   "maxw": 0.8,
+   "x": 0.5,
+   "y": 0.5,
+   "text": "Good things\ntake\ntime",
+   "accent": [
+    {
+     "w": "time",
+     "font": "Awesome Serif Italic VAR-VF.ttf",
+     "color": "#7BD88F",
+     "size": 1.2,
+     "italic": true
+    }
+   ]
+  },
+  "stackPreset": true
+ },
+ {
+  "id": "weight-change",
+  "kind": "text",
+  "name": "Weight change (3 lines)",
+  "code": "tl.from(T.words, {y: 26, opacity: 0, filter: 'blur(16px)', duration: T.d * .45, ease: 'power3.out', stagger: T.d * .13});\ntl.from(T.words[1], {scale: .6, duration: T.d * .6, ease: 'back.out(1.7)'}, T.d * .12);",
+  "defaults": {
+   "font": "Poppins-Bold.ttf",
+   "size": 0.034,
+   "align": "left",
+   "lh": 1.05,
+   "color": "#FFFFFF",
+   "stroke": 0,
+   "maxw": 0.95,
+   "x": 0.5,
+   "y": 0.5,
+   "text": "Weight\nCHANGE\nstyle",
+   "accent": [
+    {
+     "w": "change",
+     "font": "Awesome Serif Italic VAR-VF.ttf",
+     "color": "#F0A22E",
+     "size": 3.4,
+     "italic": true
+    },
+    {
+     "w": "style",
+     "indent": 11
+    }
+   ]
+  }
+ },
+ {
+  "id": "slight-weight",
+  "kind": "text",
+  "name": "Slight weight (3 lines)",
+  "code": "tl.from(T.words, {yPercent: 45, opacity: 0, filter: 'blur(12px)', duration: T.d * .5, ease: 'power2.out', stagger: T.d * .1});",
+  "defaults": {
+   "font": "Poppins-Bold.ttf",
+   "size": 0.046,
+   "align": "left",
+   "lh": 1.08,
+   "color": "#FFFFFF",
+   "stroke": 0,
+   "maxw": 0.86,
+   "x": 0.5,
+   "y": 0.5,
+   "text": "designer\nposition text\nmotion",
+   "accent": [
+    {
+     "w": "designer",
+     "font": "Awesome Serif Italic VAR-VF.ttf",
+     "color": "#5FD08A",
+     "size": 2.2,
+     "italic": true
+    },
+    {
+     "w": "motion",
+     "font": "Poppins-ExtraBold.ttf",
+     "size": 1.5
+    }
+   ]
+  }
+ },
+ {
+  "id": "glitch-block",
+  "kind": "text",
+  "name": "Pixel glitch block",
+  "code": "tl.from(T.chars, {opacity: 0, duration: .02, stagger: {each: .012, from: 'random'}}, 0);\ntl.from(T.chars, {x: (i) => ((i % 3) - 1) * 18, duration: .07, ease: 'none', stagger: {each: .02, from: 'start'}}, 0);\ntl.from(T.words, {skewX: 12, duration: .12, ease: 'steps(3)', stagger: T.d * .09}, 0);",
+  "defaults": {
+   "font": "Poppins-Black.ttf",
+   "size": 0.062,
+   "align": "center",
+   "lh": 1.1,
+   "color": "#FFFFFF",
+   "stroke": 0,
+   "maxw": 0.9,
+   "x": 0.5,
+   "y": 0.5,
+   "text": "DECISION\nmakes a\nbetter script",
+   "accent": [
+    {
+     "w": "decision",
+     "color": "#FF3B30"
+    }
+   ]
+  }
+ },
+ {
+  "id": "style-73f30fa5-d93c-431e-b648-faf9bdc59781",
+  "kind": "text",
+  "name": "Style text · Slight weight (3 lines)",
+  "code": "tl.from(T.words, {yPercent: 45, opacity: 0, filter: 'blur(12px)', duration: T.d * .5, ease: 'power2.out', stagger: T.d * .1});",
+  "defaults": {
+   "font": "Poppins-Bold.ttf",
+   "size": 0.046,
+   "color": "#FFFFFF",
+   "stroke": 0,
+   "scolor": "#000000",
+   "shadow": 0,
+   "bg": "",
+   "pad": 0.012,
+   "upper": false,
+   "maxw": 0.86,
+   "align": "left",
+   "lh": 1.08,
+   "accent": [
+    {
+     "w": "designer",
+     "font": "Awesome Serif Italic VAR-VF.ttf",
+     "color": "#5FD08A",
+     "size": 2.2,
+     "italic": true
+    },
+    {
+     "w": "motion",
+     "font": "Poppins-ExtraBold.ttf",
+     "size": 1.5
+    }
+   ],
+   "wordStyles": [
+    {
+     "x": 5,
+     "y": -5
+    },
+    {
+     "x": 5,
+     "y": -5
+    },
+    {
+     "scale": 200,
+     "x": -2,
+     "font": "ELEPHNTI.TTF"
+    },
+    {
+     "x": -6,
+     "y": 5
+    }
+   ],
+   "x": 0.7856,
+   "y": 0.9337,
+   "d": 1,
+   "text": "all your email inbox,"
+  },
+  "styleOf": "slight-weight",
+  "styleName": "Style text"
+ },
+ {
+  "id": "new-mx3o39yn",
+  "kind": "graphic",
+  "name": "New animation",
+  "code": "// graphic code goes here"
+ },
+ {
+  "id": "motion-graphic-animation_comp_1",
+  "kind": "scene",
+  "name": "Motion Graphic Animation Comp 1",
+  "code": "// AEtoGSAP Output\r\n// Generated: 12/1/2026, 2:02:13 AM\r\n// Composition: Comp 1\r\n// Size: 1080x1920\r\n// Frame Rate: 30 fps\r\n\r\nexport function initMotion(root = document) {\r\n  // Main timeline\r\n  const tl = gsap.timeline();\r\n\r\n  // ★ Position Offset - Edit these values to adjust overall position\r\n  const OFFSET_X = 0;\r\n  const OFFSET_Y = 0;\r\n\r\n  // Get main SVG group\r\n  const mainGroup = root.querySelector(\".main-group\");\r\n\r\n  // Custom Ease Definitions (AccelCurve normalized)\r\n  CustomEase.create(\"ease_layer_Null_Collect__1_position_0\", \"M0,0 C0.675,0.000 0.430,1.000 1,1\");\r\n  CustomEase.create(\"ease_layer_Null_Collect__1_scale_0\", \"M0,0 C0.675,0.000 0.430,1.000 1,1\");\r\n\r\n  // ========================================\r\n  // Layer: Null Collect  1 (null) [HIDDEN]\r\n  // DEBUG: layer.parentIndex = null\r\n  // ========================================\r\n\r\n  // Layer Transform:\r\n  //   Anchor Point: [50.0, 50.0, 0.0]\r\n  //   Position: [540.0, 960.0, 0.0]\r\n  //   Scale: [100.0, 100.0, 100.0]\r\n  //   Rotation: 0.0°\r\n  //   Opacity: 0.0%\r\n\r\n  // Create null layer group (double-group structure for parenting)\r\n  // Outer group: handles Position, Rotation, Scale\r\n  const layer_Null_Collect__1 = document.createElementNS(\"http://www.w3.org/2000/svg\", \"g\");\r\n  layer_Null_Collect__1.id = \"layer_Null_Collect__1\";\r\n  // Inner group: handles Anchor Point offset (children append here)\r\n  const layer_Null_Collect__1_content = document.createElementNS(\"http://www.w3.org/2000/svg\", \"g\");\r\n  layer_Null_Collect__1_content.id = \"layer_Null_Collect__1_content\";\r\n  layer_Null_Collect__1.appendChild(layer_Null_Collect__1_content);\r\n  // Append null layer to main SVG\r\n  mainGroup.appendChild(layer_Null_Collect__1);\r\n\r\n\r\n  // Layer is hidden - set visibility:hidden (AE behavior)\r\n  layer_Null_Collect__1.style.visibility = \"hidden\";\r\n\r\n  const tl_Null_Collect__1 = gsap.timeline();\r\n  tl.add(tl_Null_Collect__1, 0);\r\n\r\n  // Set initial layer transform (double-group structure)\r\n  // Outer group: Position + Rotation + Scale\r\n  // Root layer: use \"center center\" (stable for Size animation)\r\n  tl_Null_Collect__1.set(layer_Null_Collect__1, {\r\n    transformOrigin: \"center center\",\r\n    x: 490.000 + OFFSET_X,\r\n    y: 910.000 + OFFSET_Y,\r\n    scaleX: 1.000,\r\n    scaleY: 1.000,\r\n    rotation: 0.000,\r\n    opacity: 1.000\r\n  }, 0);\r\n\r\n  // Set initial position value at 0.600s\r\n  tl_Null_Collect__1.set(layer_Null_Collect__1, {x: 490, y: 910}, 0.600);\r\n\r\n  // POSITION: [540.0, 960.0, 0.0] → [540.0, 1244.0, 0.0] (start: 0.600s, duration: 1.067s)\r\n  tl_Null_Collect__1.to(layer_Null_Collect__1, {\r\n    duration: 1.067,\r\n    x: 490 + OFFSET_X,\r\n    y: 1194 + OFFSET_Y,\r\n    ease: \"ease_layer_Null_Collect__1_position_0\"\r\n  }, 0.600);\r\n\r\n  // Set initial scale value at 0.600s\r\n  tl_Null_Collect__1.set(layer_Null_Collect__1, {scaleX: 1.000, scaleY: 1.000}, 0.600);\r\n\r\n  // SCALE: [100.0, 100.0, 100.0] → [49.0, 49.0, 100.0] (start: 0.600s, duration: 1.067s)\r\n  tl_Null_Collect__1.to(layer_Null_Collect__1, {\r\n    duration: 1.067,\r\n    scaleX: 0.490,\r\n    scaleY: 0.490,\r\n    ease: \"ease_layer_Null_Collect__1_scale_0\"\r\n  }, 0.600);\r\n\r\n\r\n  // ========================================\r\n  // Layer: Shape Layer 2 (shape)\r\n  // DEBUG: layer.parentIndex = 6\r\n  // Parent: Null Collect  1\r\n  // ========================================\r\n\r\n  // Layer Transform:\r\n  //   Anchor Point: [-50.9, -390.9, 0.0]\r\n  //   Position: [-361.6, -1102.2, 0.0]\r\n  //   Scale: [56.3, 56.3, 100.0]\r\n  //   Rotation: -8.0°\r\n  //   Opacity: 100.0%\r\n\r\n  // Create SVG hierarchy (double-group structure for correct anchor point rotation)\r\n  // Outer group: handles Position, Rotation, Scale\r\n  const layer_Shape_Layer_2 = document.createElementNS(\"http://www.w3.org/2000/svg\", \"g\");\r\n  layer_Shape_Layer_2.id = \"layer_Shape_Layer_2\";\r\n  // Inner group: handles Anchor Point offset\r\n  const layer_Shape_Layer_2_content = document.createElementNS(\"http://www.w3.org/2000/svg\", \"g\");\r\n  layer_Shape_Layer_2_content.id = \"layer_Shape_Layer_2_content\";\r\n\r\n  // Layer-level appearance: Stroke 1 (type: stroke)\r\n  // Layer-level appearances count: 1\r\n  // Group \"Rectangle 1\" (index 0) receives 1 layer-level appearances\r\n  // Group: Rectangle 1\r\n  const layer_Shape_Layer_2_content_Rectangle_1 = document.createElementNS(\"http://www.w3.org/2000/svg\", \"g\");\r\n  layer_Shape_Layer_2_content_Rectangle_1.id = \"layer_Shape_Layer_2_content_Rectangle_1\";\r\n\r\n  // Found: 2 appearances, 1 shapes, 0 nested groups, 0 merge items\r\n  const shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_0_stroke = document.createElementNS(\"http://www.w3.org/2000/svg\", \"rect\");\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_0_stroke.id = \"shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_0_stroke\";\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"x\", -265.1);\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"y\", -358.9);\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"width\", 530.3);\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"height\", 717.7);\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"rx\", 79.0);\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"fill\", \"none\");\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"stroke\", \"#ff0000\");\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"stroke-width\", 14.0);\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"stroke-opacity\", 0.300);\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"stroke-linecap\", \"butt\");\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"stroke-linejoin\", \"miter\");\r\n  layer_Shape_Layer_2_content_Rectangle_1.appendChild(shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_0_stroke);\r\n  const shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_1_fill = document.createElementNS(\"http://www.w3.org/2000/svg\", \"rect\");\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_1_fill.id = \"shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_1_fill\";\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_1_fill.setAttribute(\"x\", -265.1);\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_1_fill.setAttribute(\"y\", -358.9);\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_1_fill.setAttribute(\"width\", 530.3);\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_1_fill.setAttribute(\"height\", 717.7);\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_1_fill.setAttribute(\"rx\", 79.0);\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_1_fill.setAttribute(\"fill\", \"#000000\");\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_1_fill.setAttribute(\"fill-opacity\", 1.000);\r\n  layer_Shape_Layer_2_content_Rectangle_1.appendChild(shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_1_fill);\r\n  const shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_2_stroke = document.createElementNS(\"http://www.w3.org/2000/svg\", \"rect\");\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_2_stroke.id = \"shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_2_stroke\";\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"x\", -265.1);\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"y\", -358.9);\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"width\", 530.3);\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"height\", 717.7);\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"rx\", 79.0);\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"fill\", \"none\");\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"stroke\", \"#ff0000\");\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"stroke-width\", 5.0);\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"stroke-opacity\", 1.000);\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"stroke-linecap\", \"butt\");\r\n  shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"stroke-linejoin\", \"miter\");\r\n  layer_Shape_Layer_2_content_Rectangle_1.appendChild(shape_layer_Shape_Layer_2_content_Rectangle_1_Rectangle_Path_1_2_stroke);\r\n  layer_Shape_Layer_2_content.appendChild(layer_Shape_Layer_2_content_Rectangle_1);\r\n\r\n  // Assemble hierarchy: content -> layer\r\n  layer_Shape_Layer_2.appendChild(layer_Shape_Layer_2_content);\r\n  // Append to parent layer content: Null Collect  1\r\n  layer_Null_Collect__1_content.appendChild(layer_Shape_Layer_2);\r\n\r\n\r\n  layer_Shape_Layer_2.style.visibility = \"visible\";\r\n\r\n  const tl_Shape_Layer_2 = gsap.timeline();\r\n  tl.add(tl_Shape_Layer_2, 0);\r\n\r\n  // Set initial layer transform (double-group structure)\r\n  // Outer group: Position + Rotation + Scale\r\n  // Child layer: use transformOrigin (local coordinates, unaffected by parent transform)\r\n  tl_Shape_Layer_2.set(layer_Shape_Layer_2, {\r\n    transformOrigin: \"center center\",\r\n    x: -361.613,\r\n    y: -1102.180,\r\n    scaleX: 0.563,\r\n    scaleY: 0.563,\r\n    rotation: -8.000,\r\n    opacity: 1.000\r\n  }, 0);\r\n\r\n  // Inner group: Anchor Point offset\r\n  tl_Shape_Layer_2.set(layer_Shape_Layer_2_content, {\r\n    x: 50.857,\r\n    y: 390.857\r\n  }, 0);\r\n\r\n  // Set group transform (position + rotation + skew)\r\n  // Position: (-41.9, -391.3), Anchor: (0.0, 0.0)\r\n  // LocalBbox: (-265.1, -358.9) -> transformOrigin: (265.1, 358.9)\r\n  tl_Shape_Layer_2.set(layer_Shape_Layer_2_content_Rectangle_1, {\r\n    transformOrigin: \"265.143px 358.857px\",\r\n    x: -41.902,\r\n    y: -391.326,\r\n    scaleX: 1.000,\r\n    scaleY: 1.000,\r\n    rotation: 0.000,\r\n    skewX: 0.000,\r\n    opacity: 1.000\r\n  }, 0);\r\n\r\n  // DEBUG: fillStrokeAnimations.length=0, parentAppearances.length=1\r\n  // DEBUG: Found 1 shapes in group \"Rectangle 1\"\r\n  // DEBUG: Shape \"Rectangle Path 1\" has 3 appearances (local: 2)\r\n  // DEBUG: Appearance[0] type=stroke, hasAnimations=undefined\r\n  // DEBUG: Appearance[1] type=fill, hasAnimations=undefined\r\n  // DEBUG: Appearance[2] type=stroke, hasAnimations=undefined\r\n\r\n  // ========================================\r\n  // Layer: Shape Layer 1 (shape)\r\n  // DEBUG: layer.parentIndex = 6\r\n  // Parent: Null Collect  1\r\n  // ========================================\r\n\r\n  // Layer Transform:\r\n  //   Anchor Point: [-50.9, -390.9, 0.0]\r\n  //   Position: [257.5, -1415.8, 0.0]\r\n  //   Scale: [71.3, 71.3, 100.0]\r\n  //   Rotation: 6.0°\r\n  //   Opacity: 100.0%\r\n\r\n  // Create SVG hierarchy (double-group structure for correct anchor point rotation)\r\n  // Outer group: handles Position, Rotation, Scale\r\n  const layer_Shape_Layer_1 = document.createElementNS(\"http://www.w3.org/2000/svg\", \"g\");\r\n  layer_Shape_Layer_1.id = \"layer_Shape_Layer_1\";\r\n  // Inner group: handles Anchor Point offset\r\n  const layer_Shape_Layer_1_content = document.createElementNS(\"http://www.w3.org/2000/svg\", \"g\");\r\n  layer_Shape_Layer_1_content.id = \"layer_Shape_Layer_1_content\";\r\n\r\n  // Layer-level appearance: Stroke 1 (type: stroke)\r\n  // Layer-level appearances count: 1\r\n  // Group \"Rectangle 1\" (index 0) receives 1 layer-level appearances\r\n  // Group: Rectangle 1\r\n  const layer_Shape_Layer_1_content_Rectangle_1 = document.createElementNS(\"http://www.w3.org/2000/svg\", \"g\");\r\n  layer_Shape_Layer_1_content_Rectangle_1.id = \"layer_Shape_Layer_1_content_Rectangle_1\";\r\n\r\n  // Found: 2 appearances, 1 shapes, 0 nested groups, 0 merge items\r\n  const shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_0_stroke = document.createElementNS(\"http://www.w3.org/2000/svg\", \"rect\");\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_0_stroke.id = \"shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_0_stroke\";\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"x\", -265.1);\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"y\", -358.9);\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"width\", 530.3);\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"height\", 717.7);\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"rx\", 79.0);\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"fill\", \"none\");\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"stroke\", \"#ff0000\");\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"stroke-width\", 14.0);\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"stroke-opacity\", 0.300);\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"stroke-linecap\", \"butt\");\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"stroke-linejoin\", \"miter\");\r\n  layer_Shape_Layer_1_content_Rectangle_1.appendChild(shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_0_stroke);\r\n  const shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_1_fill = document.createElementNS(\"http://www.w3.org/2000/svg\", \"rect\");\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_1_fill.id = \"shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_1_fill\";\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_1_fill.setAttribute(\"x\", -265.1);\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_1_fill.setAttribute(\"y\", -358.9);\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_1_fill.setAttribute(\"width\", 530.3);\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_1_fill.setAttribute(\"height\", 717.7);\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_1_fill.setAttribute(\"rx\", 79.0);\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_1_fill.setAttribute(\"fill\", \"#000000\");\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_1_fill.setAttribute(\"fill-opacity\", 1.000);\r\n  layer_Shape_Layer_1_content_Rectangle_1.appendChild(shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_1_fill);\r\n  const shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_2_stroke = document.createElementNS(\"http://www.w3.org/2000/svg\", \"rect\");\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_2_stroke.id = \"shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_2_stroke\";\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"x\", -265.1);\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"y\", -358.9);\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"width\", 530.3);\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"height\", 717.7);\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"rx\", 79.0);\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"fill\", \"none\");\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"stroke\", \"#ff0000\");\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"stroke-width\", 5.0);\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"stroke-opacity\", 1.000);\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"stroke-linecap\", \"butt\");\r\n  shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"stroke-linejoin\", \"miter\");\r\n  layer_Shape_Layer_1_content_Rectangle_1.appendChild(shape_layer_Shape_Layer_1_content_Rectangle_1_Rectangle_Path_1_2_stroke);\r\n  layer_Shape_Layer_1_content.appendChild(layer_Shape_Layer_1_content_Rectangle_1);\r\n\r\n  // Assemble hierarchy: content -> layer\r\n  layer_Shape_Layer_1.appendChild(layer_Shape_Layer_1_content);\r\n  // Append to parent layer content: Null Collect  1\r\n  layer_Null_Collect__1_content.appendChild(layer_Shape_Layer_1);\r\n\r\n\r\n  layer_Shape_Layer_1.style.visibility = \"visible\";\r\n\r\n  const tl_Shape_Layer_1 = gsap.timeline();\r\n  tl.add(tl_Shape_Layer_1, 0);\r\n\r\n  // Set initial layer transform (double-group structure)\r\n  // Outer group: Position + Rotation + Scale\r\n  // Child layer: use transformOrigin (local coordinates, unaffected by parent transform)\r\n  tl_Shape_Layer_1.set(layer_Shape_Layer_1, {\r\n    transformOrigin: \"center center\",\r\n    x: 257.499,\r\n    y: -1415.830,\r\n    scaleX: 0.713,\r\n    scaleY: 0.713,\r\n    rotation: 6.000,\r\n    opacity: 1.000\r\n  }, 0);\r\n\r\n  // Inner group: Anchor Point offset\r\n  tl_Shape_Layer_1.set(layer_Shape_Layer_1_content, {\r\n    x: 50.857,\r\n    y: 390.857\r\n  }, 0);\r\n\r\n  // Set group transform (position + rotation + skew)\r\n  // Position: (-41.9, -391.3), Anchor: (0.0, 0.0)\r\n  // LocalBbox: (-265.1, -358.9) -> transformOrigin: (265.1, 358.9)\r\n  tl_Shape_Layer_1.set(layer_Shape_Layer_1_content_Rectangle_1, {\r\n    transformOrigin: \"265.143px 358.857px\",\r\n    x: -41.902,\r\n    y: -391.326,\r\n    scaleX: 1.000,\r\n    scaleY: 1.000,\r\n    rotation: 0.000,\r\n    skewX: 0.000,\r\n    opacity: 1.000\r\n  }, 0);\r\n\r\n  // DEBUG: fillStrokeAnimations.length=0, parentAppearances.length=1\r\n  // DEBUG: Found 1 shapes in group \"Rectangle 1\"\r\n  // DEBUG: Shape \"Rectangle Path 1\" has 3 appearances (local: 2)\r\n  // DEBUG: Appearance[0] type=stroke, hasAnimations=undefined\r\n  // DEBUG: Appearance[1] type=fill, hasAnimations=undefined\r\n  // DEBUG: Appearance[2] type=stroke, hasAnimations=undefined\r\n\r\n  // ========================================\r\n  // Layer: Shape Layer 3 (shape)\r\n  // DEBUG: layer.parentIndex = 6\r\n  // Parent: Null Collect  1\r\n  // ========================================\r\n\r\n  // Layer Transform:\r\n  //   Anchor Point: [-50.9, -390.9, 0.0]\r\n  //   Position: [768.3, -1534.8, 0.0]\r\n  //   Scale: [71.3, 71.3, 100.0]\r\n  //   Rotation: 132.0°\r\n  //   Opacity: 100.0%\r\n\r\n  // Create SVG hierarchy (double-group structure for correct anchor point rotation)\r\n  // Outer group: handles Position, Rotation, Scale\r\n  const layer_Shape_Layer_3 = document.createElementNS(\"http://www.w3.org/2000/svg\", \"g\");\r\n  layer_Shape_Layer_3.id = \"layer_Shape_Layer_3\";\r\n  // Inner group: handles Anchor Point offset\r\n  const layer_Shape_Layer_3_content = document.createElementNS(\"http://www.w3.org/2000/svg\", \"g\");\r\n  layer_Shape_Layer_3_content.id = \"layer_Shape_Layer_3_content\";\r\n\r\n  // Layer-level appearance: Stroke 1 (type: stroke)\r\n  // Layer-level appearances count: 1\r\n  // Group \"Rectangle 1\" (index 0) receives 1 layer-level appearances\r\n  // Group: Rectangle 1\r\n  const layer_Shape_Layer_3_content_Rectangle_1 = document.createElementNS(\"http://www.w3.org/2000/svg\", \"g\");\r\n  layer_Shape_Layer_3_content_Rectangle_1.id = \"layer_Shape_Layer_3_content_Rectangle_1\";\r\n\r\n  // Found: 2 appearances, 1 shapes, 0 nested groups, 0 merge items\r\n  const shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_0_stroke = document.createElementNS(\"http://www.w3.org/2000/svg\", \"rect\");\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_0_stroke.id = \"shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_0_stroke\";\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"x\", -265.1);\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"y\", -358.9);\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"width\", 530.3);\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"height\", 717.7);\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"rx\", 79.0);\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"fill\", \"none\");\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"stroke\", \"#000000\");\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"stroke-width\", 24.0);\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"stroke-opacity\", 0.300);\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"stroke-linecap\", \"butt\");\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_0_stroke.setAttribute(\"stroke-linejoin\", \"miter\");\r\n  layer_Shape_Layer_3_content_Rectangle_1.appendChild(shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_0_stroke);\r\n  const shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_1_fill = document.createElementNS(\"http://www.w3.org/2000/svg\", \"rect\");\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_1_fill.id = \"shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_1_fill\";\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_1_fill.setAttribute(\"x\", -265.1);\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_1_fill.setAttribute(\"y\", -358.9);\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_1_fill.setAttribute(\"width\", 530.3);\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_1_fill.setAttribute(\"height\", 717.7);\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_1_fill.setAttribute(\"rx\", 79.0);\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_1_fill.setAttribute(\"fill\", \"#ab0000\");\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_1_fill.setAttribute(\"fill-opacity\", 1.000);\r\n  layer_Shape_Layer_3_content_Rectangle_1.appendChild(shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_1_fill);\r\n  const shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_2_stroke = document.createElementNS(\"http://www.w3.org/2000/svg\", \"rect\");\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_2_stroke.id = \"shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_2_stroke\";\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"x\", -265.1);\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"y\", -358.9);\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"width\", 530.3);\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"height\", 717.7);\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"rx\", 79.0);\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"fill\", \"none\");\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"stroke\", \"#000000\");\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"stroke-width\", 24.0);\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"stroke-opacity\", 1.000);\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"stroke-linecap\", \"butt\");\r\n  shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_2_stroke.setAttribute(\"stroke-linejoin\", \"miter\");\r\n  layer_Shape_Layer_3_content_Rectangle_1.appendChild(shape_layer_Shape_Layer_3_content_Rectangle_1_Rectangle_Path_1_2_stroke);\r\n  layer_Shape_Layer_3_content.appendChild(layer_Shape_Layer_3_content_Rectangle_1);\r\n\r\n  // Assemble hierarchy: content -> layer\r\n  layer_Shape_Layer_3.appendChild(layer_Shape_Layer_3_content);\r\n  // Append to parent layer content: Null Collect  1\r\n  layer_Null_Collect__1_content.appendChild(layer_Shape_Layer_3);\r\n\r\n\r\n  layer_Shape_Layer_3.style.visibility = \"visible\";\r\n\r\n  const tl_Shape_Layer_3 = gsap.timeline();\r\n  tl.add(tl_Shape_Layer_3, 0);\r\n\r\n  // Set initial layer transform (double-group structure)\r\n  // Outer group: Position + Rotation + Scale\r\n  // Child layer: use transformOrigin (local coordinates, unaffected by parent transform)\r\n  tl_Shape_Layer_3.set(layer_Shape_Layer_3, {\r\n    transformOrigin: \"center center\",\r\n    x: 768.286,\r\n    y: -1534.780,\r\n    scaleX: 0.713,\r\n    scaleY: 0.713,\r\n    rotation: 132.000,\r\n    opacity: 1.000\r\n  }, 0);\r\n\r\n  // Inner group: Anchor Point offset\r\n  tl_Shape_Layer_3.set(layer_Shape_Layer_3_content, {\r\n    x: 50.857,\r\n    y: 390.857\r\n  }, 0);\r\n\r\n  // Set group transform (position + rotation + skew)\r\n  // Position: (-47.2, -427.7), Anchor: (0.0, 0.0)\r\n  // LocalBbox: (-265.1, -358.9) -> transformOrigin: (265.1, 358.9)\r\n  tl_Shape_Layer_3.set(layer_Shape_Layer_3_content_Rectangle_1, {\r\n    transformOrigin: \"265.143px 358.857px\",\r\n    x: -47.212,\r\n    y: -427.687,\r\n    scaleX: 0.689,\r\n    scaleY: 0.689,\r\n    rotation: 0.000,\r\n    skewX: 0.000,\r\n    opacity: 1.000\r\n  }, 0);\r\n\r\n  // DEBUG: fillStrokeAnimations.length=0, parentAppearances.length=1\r\n  // DEBUG: Found 1 shapes in group \"Rectangle 1\"\r\n  // DEBUG: Shape \"Rectangle Path 1\" has 3 appearances (local: 2)\r\n  // DEBUG: Appearance[0] type=stroke, hasAnimations=undefined\r\n  // DEBUG: Appearance[1] type=fill, hasAnimations=undefined\r\n  // DEBUG: Appearance[2] type=stroke, hasAnimations=undefined\r\n\r\n  // Return timeline for external control\r\n  return tl;\r\n}\r\n"
+ },
+ {
+  "id": "gfx-pop",
+  "kind": "graphic",
+  "name": "Pop",
+  "code": "tl.from(T.el, {scale: 0, duration: T.d, ease: T.ease});"
+ },
+ {
+  "id": "gfx-slide-up",
+  "kind": "graphic",
+  "name": "Slide up",
+  "code": "tl.from(T.el, {yPercent: 160, opacity: 0, duration: T.d, ease: T.ease});"
+ },
+ {
+  "id": "gfx-slide-left",
+  "kind": "graphic",
+  "name": "Slide left",
+  "code": "tl.from(T.el, {xPercent: 160, opacity: 0, duration: T.d, ease: T.ease});"
+ },
+ {
+  "id": "gfx-slide-right",
+  "kind": "graphic",
+  "name": "Slide right",
+  "code": "tl.from(T.el, {xPercent: -160, opacity: 0, duration: T.d, ease: T.ease});"
+ },
+ {
+  "id": "gfx-drop",
+  "kind": "graphic",
+  "name": "Drop in",
+  "code": "tl.from(T.el, {yPercent: -220, duration: T.d, ease: T.ease});"
+ },
+ {
+  "id": "gfx-spin",
+  "kind": "graphic",
+  "name": "Spin in",
+  "code": "tl.from(T.el, {rotation: -180, scale: 0, duration: T.d, ease: T.ease});"
+ },
+ {
+  "id": "gfx-stretch",
+  "kind": "graphic",
+  "name": "Stretch",
+  "code": "tl.from(T.el, {scaleX: 0, transformOrigin: 'left center', duration: T.d, ease: T.ease});"
+ },
+ {
+  "id": "gfx-wipe",
+  "kind": "graphic",
+  "name": "Wipe",
+  "code": "tl.fromTo(T.el, {clipPath: 'inset(0% 100% 0% 0%)'}, {clipPath: 'inset(0% 0% 0% 0%)', duration: T.d, ease: T.ease});"
+ },
+ {
+  "id": "gfx-fade",
+  "kind": "graphic",
+  "name": "Fade",
+  "code": "tl.from(T.el, {opacity: 0, duration: T.d, ease: T.ease});"
+ },
+ {
+  "id": "gfx-shoot",
+  "kind": "graphic",
+  "name": "Shoot forward",
+  "code": "tl.fromTo(T.el, {clipPath: 'inset(0% 100% 0% 0%)'}, {clipPath: 'inset(0% 0% 0% 0%)', duration: T.d * .5, ease: T.ease}).to(T.el, {clipPath: 'inset(0% 0% 0% 100%)', duration: T.d * .5, ease: 'power2.in'});"
+ },
+ {
+  "id": "pfx-circle-spark",
+  "kind": "graphic",
+  "name": "Circle spark (dots)",
+  "code": "PFX.spark(tl, T);",
+  "defaults": {
+   "shape": "rect",
+   "sw": 0.9,
+   "sh": 0.9,
+   "fill": "#e8102a",
+   "bd": 0,
+   "op": 1,
+   "d": 0.6
+  }
+ },
+ {
+  "id": "pfx-circle-pixel",
+  "kind": "graphic",
+  "name": "Circle pixel (squares)",
+  "code": "PFX.pixel(tl, T);",
+  "defaults": {
+   "shape": "rect",
+   "sw": 0.9,
+   "sh": 0.9,
+   "fill": "#2f6bff",
+   "bd": 0,
+   "op": 1,
+   "d": 0.5
+  }
+ },
+ {
+  "id": "ui-01-bars-trend",
+  "kind": "scene",
+  "name": "UI: Bars → trend",
+  "code": "// Size: 900x760\n// Name: UI: Bars → trend\n// A chart card: bars grow, a trend line draws over them and the headline number counts up.\nexport function initMotion(host) {\n  const label_text_content = \"Weekly sign-ups\";\n  const value_text_content = \"+200%\";\n  const bar_color = \"#2f7cf6\";\n  const trend_color = \"#22c55e\";\n  const card_color = \"#ffffff\";\n\n  const ctx = UI.stage(host), tl = gsap.timeline();\n  const card = UI.card(ctx.g, ctx, 100, 100, 700, 560, {r: 56, fill: card_color});\n  const icon = UI.g(card);\n  UI.rect(icon, 160, 158, 52, 52, 14, bar_color);\n  [[172, 190, 8], [184, 180, 18], [196, 170, 28]].forEach(([x, y, h]) => UI.rect(icon, x, y, 7, h, 3, \"#ffffff\"));\n  UI.text(card, label_text_content, 228, 194, {size: 28, weight: 500, fill: \"#5b6270\"});\n  const value = UI.text(card, value_text_content, 160, 296, {size: 84, weight: 800, fill: trend_color, ls: -2});\n\n  const hs = [.22, .3, .27, .42, .48, .6, .74, .92], base = 610, maxH = 270, bars = [], tops = [];\n  const bg = UI.grad(ctx, [[0, bar_color, .75], [1, bar_color, 1]]);\n  hs.forEach((h, i) => {\n    const x = 160 + i * 76, bh = h * maxH;\n    bars.push(UI.rect(card, x, base - bh, 52, bh, 14, bg));\n    tops.push([x + 26, base - bh - 26]);\n  });\n  const d = tops.map(([x, y], i) => (i ? \"L\" : \"M\") + x + \" \" + y).join(\" \");\n  const glow = UI.path(card, d, {stroke: trend_color, \"stroke-width\": 22, \"stroke-linecap\": \"round\", \"stroke-linejoin\": \"round\", opacity: .18});\n  const line = UI.path(card, d, {stroke: trend_color, \"stroke-width\": 8, \"stroke-linecap\": \"round\", \"stroke-linejoin\": \"round\"});\n  const [ex, ey] = tops[tops.length - 1];\n  const ring = UI.circle(card, ex, ey, 22, trend_color, {opacity: .25}), dot = UI.circle(card, ex, ey, 12, trend_color, {stroke: \"#ffffff\", \"stroke-width\": 5});\n\n  tl.from(card, {y: 50, opacity: 0, duration: .6, ease: \"power3.out\"}, 0);\n  bars.forEach((b, i) => tl.from(b, {scaleY: 0, transformOrigin: \"50% 100%\", duration: .7, ease: \"back.out(1.6)\"}, .35 + i * .07));\n  UI.draw(tl, glow, 1.15, 1.0);\n  UI.draw(tl, line, 1.15, 1.0);\n  UI.pop(tl, dot, 2.05);\n  tl.fromTo(ring, {scale: .4, opacity: .5, transformOrigin: \"50% 50%\"}, {scale: 2.2, opacity: 0, duration: .9, ease: \"power2.out\"}, 2.1);\n  UI.count(tl, value, value_text_content, 1.1, 1.3);\n  return tl;\n}\n",
+  "defaults": {
+   "sc": 0.8
+  }
+ },
+ {
+  "id": "ui-02-price-switch",
+  "kind": "scene",
+  "name": "UI: Monthly → yearly",
+  "code": "// Size: 900x820\n// Name: UI: Monthly → yearly\n// A Monthly | Yearly switch over a price card: the pill slides with a spring, the price rolls and a badge springs in.\nexport function initMotion(host) {\n  const left_text_content = \"Monthly\";\n  const right_text_content = \"Yearly\";\n  const plan_text_content = \"Pro\";\n  const from_text_content = \"£29\";\n  const to_text_content = \"£290\";\n  const badge_text_content = \"2 months free\";\n  const accent_color = \"#2f7cf6\";\n  const badge_color = \"#22c55e\";\n\n  const ctx = UI.stage(host), tl = gsap.timeline();\n  const sw = UI.g(ctx.g);\n  UI.rect(sw, 270, 90, 360, 76, 38, \"#e9ecf1\", {filter: ctx.small});\n  const pill = UI.rect(sw, 278, 98, 172, 60, 30, accent_color);\n  const tL = UI.text(sw, left_text_content, 364, 138, {size: 27, weight: 600, fill: \"#ffffff\", anchor: \"middle\"});\n  const tR = UI.text(sw, right_text_content, 540, 138, {size: 27, weight: 600, fill: \"#6b7280\", anchor: \"middle\"});\n\n  const card = UI.card(ctx.g, ctx, 150, 220, 600, 470, {r: 60});\n  UI.rect(card, 205, 275, 64, 64, 18, accent_color);\n  UI.path(card, \"M237 292 L255 307 L237 324 L219 307 Z\", {fill: \"#ffffff\"});\n  UI.text(card, plan_text_content, 286, 320, {size: 38, weight: 700});\n  const badge = UI.g(card);\n  UI.rect(badge, 500, 284, 205, 48, 24, badge_color);\n  UI.text(badge, badge_text_content, 602, 316, {size: 22, weight: 700, fill: \"#ffffff\", anchor: \"middle\"});\n\n  const oldP = UI.text(card, from_text_content, 450, 560, {size: 180, weight: 750, anchor: \"middle\", ls: -6});\n  const bl = UI.blur(ctx); oldP.setAttribute(\"filter\", bl.url);\n  const odo = UI.odometer(card, ctx, to_text_content, 450, 560, {size: 180, weight: 750, anchor: \"middle\"});\n\n  tl.from(sw, {y: -30, opacity: 0, duration: .5, ease: \"power3.out\"}, 0);\n  tl.from(card, {y: 50, opacity: 0, duration: .6, ease: \"power3.out\"}, .1);\n  tl.set(odo.g, {opacity: 0}, 0);\n  tl.set(badge, {opacity: 0}, 0);\n  tl.to(pill, {x: 180, duration: .7, ease: \"back.out(1.5)\"}, 1.0);\n  tl.to(tL, {attr: {fill: \"#6b7280\"}, duration: .3}, 1.05).to(tR, {attr: {fill: \"#ffffff\"}, duration: .3}, 1.1);\n  tl.to(oldP, {y: -70, opacity: 0, duration: .4, ease: \"power2.in\"}, 1.1).to(bl.node, {attr: {stdDeviation: \"0 14\"}, duration: .4}, 1.1);\n  tl.set(odo.g, {opacity: 1}, 1.35);\n  odo.roll(tl, 1.35, 1.3);\n  UI.pop(tl, badge, 2.4, {ease: \"elastic.out(1, .5)\", dur: .9});\n  return tl;\n}\n",
+  "defaults": {
+   "sc": 0.8
+  }
+ },
+ {
+  "id": "ui-03-dots-logo",
+  "kind": "scene",
+  "name": "UI: Dots → logo",
+  "code": "// Size: 900x900\n// Name: UI: Dots → logo\n// Glossy spheres drift in from the edges, swirl once and snap together into a logo mark, which turns solid and catches a glint.\n// The mark is a rounded square with a ring cut out of it; change MARK below to draw another shape out of dots.\nexport function initMotion(host) {\n  const logo_color = \"#2f7cf6\";\n  const mark_color = \"#ffffff\";\n\n  const ctx = UI.stage(host), tl = gsap.timeline(), C = 450, R = 270, rnd = UI.rand(11);\n  const inSquircle = (x, y) => Math.pow(Math.abs(x / R), 4) + Math.pow(Math.abs(y / R), 4) <= 1;\n  const ring = (x, y) => { const d = Math.hypot(x, y), a = Math.atan2(y, x) * 180 / Math.PI; return d > 84 && d < 160 && !(a > -75 && a < -15); };\n  const MARK = (x, y) => inSquircle(x, y) && !ring(x, y);  // dots go where this is true\n\n  const sq = []; for (let i = 0; i < 72; i++) { const t = i / 72 * Math.PI * 2, c = Math.cos(t), s = Math.sin(t); sq.push([C + R * Math.sign(c) * Math.sqrt(Math.abs(c)), C + R * Math.sign(s) * Math.sqrt(Math.abs(s))]); }\n  const sqPath = sq.map(([x, y], i) => (i ? \"L\" : \"M\") + x.toFixed(1) + \" \" + y.toFixed(1)).join(\" \") + \"Z\";\n  const ball = UI.grad(ctx, [[0, \"#ffffff\", .95], [.25, logo_color, 1], [1, logo_color, 1]], {radial: true});\n  const dots = UI.g(ctx.g), pts = [], step = 30;\n  for (let y = -R; y <= R; y += step) for (let x = -R; x <= R; x += step) if (MARK(x + step / 2, y + step / 2)) pts.push([C + x + step / 2, C + y + step / 2]);\n\n  const solid = UI.g(ctx.g, {opacity: 0});\n  UI.path(solid, sqPath, {fill: UI.grad(ctx, [[0, logo_color, .85], [1, logo_color, 1]]), filter: ctx.shadow});\n  const a0 = -15 * Math.PI / 180, a1 = 285 * Math.PI / 180, rr = 122;\n  UI.path(solid, `M${C + rr * Math.cos(a0)} ${C + rr * Math.sin(a0)} A${rr} ${rr} 0 1 1 ${C + rr * Math.cos(a1)} ${C + rr * Math.sin(a1)}`, {stroke: mark_color, \"stroke-width\": 76, \"stroke-linecap\": \"round\"});\n  const glint = UI.rect(solid, C - 520, C - R, 120, 2 * R, 0, \"#ffffff\", {opacity: .35, transform: `rotate(20 ${C} ${C})`, \"clip-path\": UI.clip(ctx, c => UI.path(c, sqPath, {fill: \"#000\"}))});\n\n  pts.forEach(([x, y], i) => {\n    const a = rnd() * Math.PI * 2, d0 = 420 + rnd() * 160, d1 = 180 + rnd() * 160, sw = a + 1.6;\n    const c = UI.circle(dots, 0, 0, 13, ball, {transform: `translate(${C + Math.cos(a) * d0} ${C + Math.sin(a) * d0})`});\n    tl.fromTo(c, {x: C + Math.cos(a) * d0, y: C + Math.sin(a) * d0, opacity: 0, scale: .6 + rnd() * .8},\n      {x: C + Math.cos(sw) * d1, y: C + Math.sin(sw) * d1, opacity: 1, scale: 1, duration: 1.2, ease: \"sine.inOut\"}, rnd() * .3);\n    tl.to(c, {x, y, duration: .8, ease: \"back.out(1.4)\"}, 1.35 + Math.hypot(x - C, y - C) / R * .35);\n  });\n  tl.to(solid, {opacity: 1, duration: .35, ease: \"power1.out\"}, 2.55).fromTo(solid, {scale: .96, transformOrigin: \"50% 50%\"}, {scale: 1, duration: .6, ease: \"back.out(2)\", immediateRender: false}, 2.55);\n  tl.to(dots, {opacity: 0, duration: .3}, 2.75);\n  tl.fromTo(glint, {x: 0}, {x: 1000, duration: .9, ease: \"power2.inOut\"}, 3.0);\n  return tl;\n}\n",
+  "defaults": {
+   "sc": 0.8
+  }
+ },
+ {
+  "id": "ui-04-island-live",
+  "kind": "scene",
+  "name": "UI: Island → live",
+  "code": "// Size: 900x1000\n// Name: UI: Island → live\n// A phone's camera island grows into a card, counts down 3-2-1 and goes LIVE.\nexport function initMotion(host) {\n  const top_text_content = \"Starting in\";\n  const live_text_content = \"LIVE\";\n  const sub_text_content = \"Webinar starts now\";\n  const live_color = \"#ff3b30\";\n  const wallpaper_color = \"#ffd6cc\";\n\n  const ctx = UI.stage(host), tl = gsap.timeline();\n  const ph = UI.phone(ctx.g, ctx, 250, 60, 400, 860, UI.grad(ctx, [[0, wallpaper_color], [.55, \"#fff4ef\"], [1, \"#ffffff\"]]));\n  const s = ph.screen, L = ph.sx + 22, W = ph.sw - 44, T = ph.sy + 22;\n  UI.text(s, \"9:41\", ph.sx + 40, ph.sy + 52, {size: 22, weight: 700});\n  const icons = [[\"#ff7a45\", \"#ffffff\"], [\"#1f2026\", \"#ff9f0a\"], [\"#f2f2f7\", \"#34c759\"], [\"#ff453a\", \"#ffffff\"]];\n  icons.forEach(([bg, fg], i) => { const x = ph.sx + 34 + i * 82; UI.rect(s, x, ph.sy + ph.sh - 130, 64, 64, 17, bg, {filter: ctx.small}); UI.circle(s, x + 32, ph.sy + ph.sh - 98, 12, fg); });\n\n  const isl = ph.island, x0 = +isl.getAttribute(\"x\"), y0 = +isl.getAttribute(\"y\"), w0 = +isl.getAttribute(\"width\"), h0 = +isl.getAttribute(\"height\");\n  const content = UI.g(ph.g, {opacity: 0});\n  UI.rect(content, L + 22, T + 26, 44, 44, 12, \"#ff7a45\");\n  UI.path(content, `M${L + 38} ${T + 38} L${L + 54} ${T + 48} L${L + 38} ${T + 58} Z`, {fill: \"#ffffff\"});\n  const pre = UI.text(content, top_text_content, L + 80, T + 56, {size: 22, weight: 500, fill: \"#6b7280\"});\n  const nums = [\"3\", \"2\", \"1\"].map(n => UI.text(content, n, L + W / 2, T + 170, {size: 110, weight: 800, anchor: \"middle\", op: 0}));\n  const live = UI.g(content, {opacity: 0});\n  const dot = UI.circle(live, L + W / 2 - 118, T + 138, 18, live_color);\n  UI.text(live, live_text_content, L + W / 2 - 84, T + 160, {size: 72, weight: 800});\n  UI.text(live, sub_text_content, L + W / 2, T + 205, {size: 22, weight: 500, fill: \"#6b7280\", anchor: \"middle\"});\n\n  tl.from(ph.g, {y: 60, opacity: 0, duration: .7, ease: \"power3.out\"}, 0);\n  tl.to(isl, {attr: {x: L, y: T, width: W, height: 250, rx: 44}, duration: .7, ease: \"back.out(1.3)\"}, .8);\n  tl.to(isl, {attr: {fill: \"#ffffff\"}, duration: .35}, 1.0);\n  tl.set(isl, {attr: {filter: ctx.shadow}}, 1.0);\n  tl.to(content, {opacity: 1, duration: .3}, 1.25);\n  nums.forEach((n, i) => {\n    const at = 1.4 + i * .55;\n    tl.fromTo(n, {opacity: 0, scale: 1.5, transformOrigin: \"50% 60%\"}, {opacity: 1, scale: 1, duration: .3, ease: \"back.out(2)\"}, at);\n    tl.to(n, {opacity: 0, scale: .7, duration: .2}, at + .4);\n  });\n  tl.to(pre, {opacity: 0, duration: .2}, 3.0);\n  UI.pop(tl, live, 3.05, {from: .7});\n  tl.to(dot, {opacity: .25, duration: .4, yoyo: true, repeat: 3, ease: \"sine.inOut\"}, 3.5);\n  return tl;\n}\n",
+  "defaults": {
+   "sc": 0.8
+  }
+ },
+ {
+  "id": "ui-05-visits-sales",
+  "kind": "scene",
+  "name": "UI: Visits → sales",
+  "code": "// Size: 900x1000\n// Name: UI: Visits → sales\n// A glass funnel: hundreds of glowing particles pour in at the top, a few fall out of the spout, and a counter rolls up.\nexport function initMotion(host) {\n  const value_text_content = \"600\";\n  const unit_text_content = \"sales\";\n  const visit_color = \"#3b82f6\";\n  const sale_color = \"#22c55e\";\n\n  const ctx = UI.stage(host), tl = gsap.timeline(), rnd = UI.rand(5), C = 450;\n  const glass = UI.grad(ctx, [[0, \"#ffffff\", .85], [.6, \"#dbe9ff\", .7], [1, visit_color, .35]]);\n  const body = `M${C - 300} 230 C${C - 290} 330 ${C - 70} 420 ${C - 34} 560 L${C - 22} 650 L${C + 22} 650 L${C + 34} 560 C${C + 70} 420 ${C + 290} 330 ${C + 300} 230 Z`;\n  const funnel = UI.g(ctx.g);\n  UI.path(funnel, body, {fill: glass, stroke: \"#ffffff\", \"stroke-width\": 4, filter: ctx.shadow});\n  UI.el(funnel, \"ellipse\", {cx: C, cy: 230, rx: 300, ry: 62, fill: \"#eef5ff\", stroke: \"#ffffff\", \"stroke-width\": 5, opacity: .9});\n  UI.el(funnel, \"ellipse\", {cx: C, cy: 236, rx: 270, ry: 46, fill: visit_color, opacity: .1});\n  UI.path(funnel, `M${C - 230} 300 C${C - 170} 360 ${C - 80} 420 ${C - 50} 520`, {stroke: \"#ffffff\", \"stroke-width\": 10, \"stroke-linecap\": \"round\", opacity: .7});\n\n  const parts = UI.g(ctx.g);\n  for (let i = 0; i < 140; i++) {\n    const sale = i % 9 == 0, r = 4 + rnd() * 4, at = .2 + rnd() * 2.2, sx = C - 330 + rnd() * 660, mx = C + (rnd() - .5) * 420;\n    const p = UI.circle(parts, 0, 0, r, sale ? sale_color : visit_color, {opacity: 0});\n    tl.fromTo(p, {x: sx, y: -60 - rnd() * 160, opacity: 0}, {x: mx, y: 240 + rnd() * 30, opacity: .9, duration: .55, ease: \"power1.in\"}, at);\n    tl.to(p, {x: C + (rnd() - .5) * 30, y: 560, duration: .45, ease: \"power2.in\"}, at + .55);\n    if (sale) tl.to(p, {y: 700 + rnd() * 40, opacity: 0, duration: .45, ease: \"power1.in\"}, at + 1.0);\n    else tl.to(p, {opacity: 0, duration: .15}, at + .95);\n  }\n\n  const pill = UI.card(ctx.g, ctx, C - 210, 700, 420, 150, {r: 44});\n  const num = UI.text(pill, value_text_content, C + 40, 808, {size: 112, weight: 800, anchor: \"end\", ls: -3});\n  UI.text(pill, unit_text_content, C + 56, 808, {size: 38, weight: 700, fill: sale_color});\n\n  tl.from(funnel, {y: 40, opacity: 0, duration: .6, ease: \"power3.out\"}, 0);\n  tl.from(pill, {y: 40, opacity: 0, duration: .6, ease: \"power3.out\"}, .15);\n  UI.count(tl, num, value_text_content, 1.2, 2.0, {ease: \"power1.inOut\"});\n  return tl;\n}\n",
+  "defaults": {
+   "sc": 0.8
+  }
+ },
+ {
+  "id": "ui-06-click-done",
+  "kind": "scene",
+  "name": "UI: Click → done",
+  "code": "// Size: 900x600\n// Name: UI: Click → done\n// A cursor clicks a button; it shrinks to a spinner, then opens out green with a tick.\nexport function initMotion(host) {\n  const button_text_content = \"Publish\";\n  const done_text_content = \"Published\";\n  const button_color = \"#2f7cf6\";\n  const done_color = \"#22c55e\";\n\n  const ctx = UI.stage(host), tl = gsap.timeline(), C = 450, Y = 300, H = 124;\n  const btn = UI.g(ctx.g);\n  const bg = UI.rect(btn, C - 200, Y - H / 2, 400, H, H / 2, button_color, {filter: ctx.shadow});\n  const shine = UI.rect(btn, C - 200, Y - H / 2, 400, H / 2, H / 4, \"#ffffff\", {opacity: .16});\n  const label = UI.text(btn, button_text_content, C, Y + 19, {size: 54, weight: 700, fill: \"#ffffff\", anchor: \"middle\"});\n  const spin = UI.path(btn, `M${C} ${Y - 28} A28 28 0 1 1 ${C - 28} ${Y}`, {stroke: \"#ffffff\", \"stroke-width\": 9, \"stroke-linecap\": \"round\", opacity: 0});\n  const done = UI.g(btn, {opacity: 0});\n  const ck = UI.check(done, C - 140, Y, 26, \"#ffffff\", {stroke: done_color, w: 7});\n  UI.text(done, done_text_content, C - 96, Y + 19, {size: 54, weight: 700, fill: \"#ffffff\"});\n  const cur = UI.cursor(ctx.g, ctx);\n\n  const width = (w, at, dur, ease) => { tl.to(bg, {attr: {x: C - w / 2, width: w}, duration: dur, ease}, at); tl.to(shine, {attr: {x: C - w / 2, width: w}, duration: dur, ease}, at); };\n  tl.from(btn, {scale: .8, opacity: 0, transformOrigin: \"50% 50%\", duration: .6, ease: \"back.out(2)\"}, 0);\n  tl.fromTo(cur, {x: 760, y: 560, opacity: 0}, {x: C + 70, y: Y + 10, opacity: 1, duration: .8, ease: \"power3.out\"}, .3);\n  tl.to(cur, {scale: .85, duration: .1, yoyo: true, repeat: 1, transformOrigin: \"0 0\"}, 1.15);\n  tl.to(btn, {scale: .94, transformOrigin: \"50% 50%\", duration: .1, yoyo: true, repeat: 1}, 1.15);\n  tl.to(cur, {x: 800, y: 620, opacity: 0, duration: .6, ease: \"power2.in\"}, 1.45);\n  tl.to(label, {opacity: 0, duration: .15}, 1.3);\n  width(H, 1.35, .45, \"power3.inOut\");\n  tl.to(spin, {opacity: 1, duration: .15}, 1.75);\n  tl.fromTo(spin, {rotation: 0, svgOrigin: `${C} ${Y}`}, {rotation: 540, duration: 1.0, ease: \"power1.inOut\"}, 1.75);\n  tl.to(spin, {opacity: 0, duration: .15}, 2.65);\n  tl.to(bg, {attr: {fill: done_color}, duration: .3}, 2.65);\n  width(420, 2.7, .6, \"back.out(1.6)\");\n  tl.to(done, {opacity: 1, duration: .25}, 2.85);\n  UI.draw(tl, ck.tick, 2.9, .35, \"power2.out\");\n  return tl;\n}\n",
+  "defaults": {
+   "sc": 0.8
+  }
+ },
+ {
+  "id": "ui-07-card-paid",
+  "kind": "scene",
+  "name": "UI: Card → paid",
+  "code": "// Size: 900x800\n// Name: UI: Card → paid\n// A bank card taps down onto a Pay button, which turns green and says Paid.\nexport function initMotion(host) {\n  const number_text_content = \"•••• 4417\";\n  const pay_text_content = \"Pay £4,850\";\n  const paid_text_content = \"Paid\";\n  const card_color = \"#2f7cf6\";\n  const paid_color = \"#22c55e\";\n\n  const ctx = UI.stage(host), tl = gsap.timeline(), C = 450;\n  const card = UI.g(ctx.g);\n  UI.rect(card, C - 230, 110, 460, 280, 34, UI.grad(ctx, [[0, \"#7db7ff\"], [.5, card_color], [1, card_color]], {x2: 1, y2: 1}), {filter: ctx.shadow});\n  UI.rect(card, C - 230, 110, 460, 140, 34, \"#ffffff\", {opacity: .12});\n  UI.rect(card, C - 180, 160, 70, 52, 10, \"#ffffff\", {opacity: .55});\n  [16, 28, 40].forEach(r => UI.path(card, `M${C + 150} ${186 - r * .7} A${r} ${r} 0 0 1 ${C + 150} ${186 + r * .7}`, {stroke: \"#ffffff\", \"stroke-width\": 5, \"stroke-linecap\": \"round\", opacity: .85}));\n  UI.text(card, number_text_content, C - 180, 330, {size: 32, weight: 600, fill: \"#ffffff\", ls: 2});\n\n  const btn = UI.g(ctx.g), H = 128;\n  const bg = UI.rect(btn, C - 260, 450, 520, H, H / 2, card_color, {filter: ctx.shadow});\n  UI.rect(btn, C - 260, 450, 520, H / 2, H / 4, \"#ffffff\", {opacity: .15});\n  const pay = UI.text(btn, pay_text_content, C, 533, {size: 52, weight: 700, fill: \"#ffffff\", anchor: \"middle\"});\n  const paid = UI.g(btn, {opacity: 0});\n  const ck = UI.check(paid, C - 92, 514, 26, \"#ffffff\", {stroke: paid_color, w: 7});\n  UI.text(paid, paid_text_content, C - 52, 533, {size: 54, weight: 700, fill: \"#ffffff\"});\n\n  tl.from(card, {y: -80, opacity: 0, duration: .7, ease: \"power3.out\"}, 0);\n  tl.from(btn, {y: 60, opacity: 0, duration: .6, ease: \"power3.out\"}, .15);\n  tl.to(card, {y: 60, scale: .96, transformOrigin: \"50% 100%\", duration: .35, ease: \"power2.in\"}, 1.1);\n  tl.to(btn, {scale: .95, transformOrigin: \"50% 50%\", duration: .12, yoyo: true, repeat: 1}, 1.42);\n  tl.to(card, {y: 0, scale: 1, duration: .6, ease: \"back.out(1.8)\"}, 1.5);\n  tl.to(bg, {attr: {fill: paid_color}, duration: .35}, 1.55);\n  tl.to(pay, {opacity: 0, y: -16, duration: .25}, 1.55);\n  tl.fromTo(paid, {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: .35, ease: \"back.out(2)\"}, 1.75);\n  UI.draw(tl, ck.tick, 1.85, .35, \"power2.out\");\n  return tl;\n}\n",
+  "defaults": {
+   "sc": 0.8
+  }
+ },
+ {
+  "id": "ui-08-counter",
+  "kind": "scene",
+  "name": "UI: 0 → number",
+  "code": "// Size: 900x720\n// Name: UI: 0 → number\n// A glass widget: every digit rolls like a mechanical counter from 0 to the number, with blur on the fast digits, then a chip springs in.\nexport function initMotion(host) {\n  const label_text_content = \"Subscribers\";\n  const value_text_content = \"12,480\";\n  const chip_text_content = \"+18% this month\";\n  const accent_color = \"#2f7cf6\";\n  const chip_color = \"#22c55e\";\n\n  const ctx = UI.stage(host), tl = gsap.timeline();\n  const glow = UI.blur(ctx); glow.node.setAttribute(\"stdDeviation\", \"60\");\n  const halo = UI.g(ctx.g, {filter: glow.url});\n  UI.circle(halo, 170, 170, 150, accent_color, {opacity: .45});\n  UI.circle(halo, 740, 570, 150, chip_color, {opacity: .35});\n  const card = UI.card(ctx.g, ctx, 100, 120, 700, 470, {r: 60});\n  UI.rect(card, 160, 180, 64, 64, 18, accent_color);\n  UI.circle(card, 192, 203, 11, \"#ffffff\");\n  UI.path(card, \"M172 232 C176 216 208 216 212 232\", {fill: \"#ffffff\"});\n  UI.text(card, label_text_content, 242, 224, {size: 32, weight: 500, fill: \"#5b6270\"});\n  const live = UI.circle(card, 740, 212, 10, chip_color), pulse = UI.circle(card, 740, 212, 10, chip_color, {opacity: .4});\n  const odo = UI.odometer(card, ctx, value_text_content, 160, 420, {size: 156, weight: 750});\n  const chip = UI.g(card), cw = 60 + chip_text_content.length * 15.5;\n  UI.rect(chip, 160, 462, cw, 60, 30, chip_color, {opacity: .14});\n  UI.circle(chip, 192, 492, 15, chip_color);\n  UI.path(chip, \"M192 500 L192 484 M185 490 L192 483 L199 490\", {stroke: \"#ffffff\", \"stroke-width\": 4, \"stroke-linecap\": \"round\", \"stroke-linejoin\": \"round\"});\n  UI.text(chip, chip_text_content, 218, 502, {size: 26, weight: 600, fill: \"#178a40\"});\n\n  tl.from(halo, {opacity: 0, duration: .8}, 0);\n  tl.from(card, {y: 50, opacity: 0, duration: .6, ease: \"power3.out\"}, 0);\n  odo.roll(tl, .4, 2.0);\n  UI.pop(tl, chip, 2.4, {ease: \"elastic.out(1, .55)\", dur: .9});\n  [0, 1].forEach(i => tl.fromTo(pulse, {scale: 1, opacity: .45, transformOrigin: \"50% 50%\"}, {scale: 2.8, opacity: 0, duration: .9, ease: \"power2.out\", immediateRender: false}, .6 + i * 1.2));\n  return tl;\n}\n",
+  "defaults": {
+   "sc": 0.8
+  }
+ },
+ {
+  "id": "ui-09-weight-bold",
+  "kind": "scene",
+  "name": "UI: Weight → bold",
+  "code": "// Size: 900x760\n// Name: UI: Weight → bold\n// Big words go from hairline to heavy while a Weight slider slides along under them.\nexport function initMotion(host) {\n  const line1_text_content = \"Make it\";\n  const line2_text_content = \"move\";\n  const slider_text_content = \"Weight\";\n  const accent_color = \"#2f7cf6\";\n\n  const ctx = UI.stage(host), tl = gsap.timeline();\n  const card = UI.card(ctx.g, ctx, 110, 100, 680, 560, {r: 56});\n  const t1 = UI.text(card, line1_text_content, 180, 300, {size: 140, weight: 900, ls: -5});\n  const t2 = UI.text(card, line2_text_content, 180, 440, {size: 140, weight: 900, ls: -5});\n  const dot = UI.circle(card, 180 + UI.width(t2, 340) + 24, 428, 17, accent_color);\n  UI.text(card, slider_text_content, 180, 548, {size: 24, weight: 500, fill: \"#8a909c\"});\n  const val = UI.text(card, \"100\", 720, 548, {size: 24, weight: 600, fill: \"#5b6270\", anchor: \"end\"});\n  UI.rect(card, 180, 572, 540, 8, 4, \"#e6e9ef\");\n  const fill = UI.rect(card, 180, 572, 540, 8, 4, accent_color);\n  const knob = UI.circle(card, 180, 576, 17, \"#ffffff\", {stroke: accent_color, \"stroke-width\": 5, filter: ctx.small});\n\n  const w = {v: 100}, set = () => { const n = Math.round(w.v / 100) * 100; [t1, t2].forEach(t => t.setAttribute(\"font-weight\", n)); val.textContent = Math.round(w.v); };\n  w.v = 100; set();\n  tl.from(card, {y: 50, opacity: 0, duration: .6, ease: \"power3.out\"}, 0);\n  tl.to(w, {v: 900, duration: 2.0, ease: \"power2.inOut\", onUpdate: set}, .6);\n  tl.fromTo(fill, {scaleX: 0, transformOrigin: \"0% 50%\"}, {scaleX: 1, duration: 2.0, ease: \"power2.inOut\"}, .6);\n  tl.fromTo(knob, {x: 0}, {x: 540, duration: 2.0, ease: \"power2.inOut\"}, .6);\n  UI.pop(tl, dot, 2.55, {ease: \"elastic.out(1, .45)\", dur: .9});\n  return tl;\n}\n",
+  "defaults": {
+   "sc": 0.8
+  }
+ },
+ {
+  "id": "ui-10-sketch-app",
+  "kind": "scene",
+  "name": "UI: Sketch → app",
+  "code": "// Size: 900x1060\n// Name: UI: Sketch → app\n// A pencil wireframe of an app screen; a wipe handle sweeps across and reveals the finished, coloured app.\nexport function initMotion(host) {\n  const title_text_content = \"Daily Focus\";\n  const value_text_content = \"86\";\n  const stat1_text_content = \"Deep work\";\n  const value1_text_content = \"3h 40m\";\n  const stat2_text_content = \"Streak\";\n  const value2_text_content = \"12\";\n  const accent_color = \"#2f7cf6\";\n  const streak_color = \"#22c55e\";\n\n  const ctx = UI.stage(host), tl = gsap.timeline();\n  const ph = UI.phone(ctx.g, ctx, 240, 40, 420, 900, \"#ffffff\"), s = ph.screen, X = ph.sx, Y = ph.sy, W = ph.sw, cx = X + W / 2, cy = Y + 330, R = 120;\n  const pen = {fill: \"none\", stroke: \"#9aa1ab\", \"stroke-width\": 3, \"stroke-linecap\": \"round\"};\n  const screenUI = (g, sketch) => {\n    const txt = (str, x, y, o) => { const t = UI.text(g, str, x, y, o); if (sketch) { t.setAttribute(\"fill\", \"none\"); t.setAttribute(\"stroke\", \"#9aa1ab\"); t.setAttribute(\"stroke-width\", 1.6); } return t; };\n    txt(title_text_content, X + 30, Y + 120, {size: 36, weight: 800});\n    if (sketch) UI.circle(g, X + W - 52, Y + 108, 20, \"none\", pen); else { UI.circle(g, X + W - 52, Y + 108, 20, accent_color); UI.path(g, `M${X + W - 52} ${Y + 98} V${Y + 118} M${X + W - 62} ${Y + 108} H${X + W - 42}`, {stroke: \"#fff\", \"stroke-width\": 4, \"stroke-linecap\": \"round\"}); }\n    if (sketch) { UI.circle(g, cx, cy, R, \"none\", {...pen, \"stroke-dasharray\": \"6 10\"}); UI.circle(g, cx, cy, R - 30, \"none\", pen); }\n    else { UI.circle(g, cx, cy, R, \"none\", {stroke: accent_color, \"stroke-width\": 30, opacity: .15}); }\n    txt(value_text_content, cx + 10, cy + 30, {size: 92, weight: 800, anchor: \"end\", ls: -3});\n    txt(\"%\", cx + 14, cy + 30, {size: 36, weight: 700, fill: \"#8a909c\"});\n    [[X + 26, stat1_text_content, value1_text_content], [X + W / 2 + 8, stat2_text_content, value2_text_content]].forEach(([x, a, b], i) => {\n      const cw = W / 2 - 34, y = Y + 520;\n      UI.rect(g, x, y, cw, 170, 26, sketch ? \"none\" : \"#f2f4f8\", sketch ? pen : {});\n      txt(a, x + 20, y + 44, {size: 22, weight: 500, fill: \"#7b818c\"});\n      txt(b, x + 20, y + 96, {size: 40, weight: 800});\n      if (i == 0) { UI.rect(g, x + 20, y + 128, cw - 40, 10, 5, sketch ? \"none\" : \"#dde3ec\", sketch ? pen : {}); if (!sketch) UI.rect(g, x + 20, y + 128, (cw - 40) * .62, 10, 5, accent_color); }\n      else for (let k = 0; k < 7; k++) UI.circle(g, x + 28 + k * 21, y + 133, 7, sketch ? \"none\" : streak_color, sketch ? pen : {});\n    });\n  };\n  const sketch = UI.g(s); UI.rect(sketch, X, Y, W, ph.sh, 0, \"#fbfbfa\"); screenUI(sketch, true);\n  const cid = UI.id(\"rv\"), clip = UI.el(ctx.defs, \"clipPath\", {id: cid}), rv = UI.rect(clip, X, Y, 0, ph.sh, 0, \"#000\");\n  const app = UI.g(s, {\"clip-path\": `url(#${cid})`}); UI.rect(app, X, Y, W, ph.sh, 0, \"#ffffff\"); screenUI(app, false);\n  const arc = UI.path(app, `M${cx} ${cy - R} A${R} ${R} 0 1 1 ${cx - .01} ${cy - R}`, {stroke: accent_color, \"stroke-width\": 30, \"stroke-linecap\": \"round\"});\n  const handle = UI.g(ctx.g);\n  UI.rect(handle, X - 3, Y, 6, ph.sh, 3, \"#ffffff\", {opacity: .9});\n  UI.circle(handle, X, Y + ph.sh * .4, 34, \"#ffffff\", {filter: ctx.small});\n  UI.path(handle, `M${X - 8} ${Y + ph.sh * .4 - 10} l-10 10 l10 10 M${X + 8} ${Y + ph.sh * .4 - 10} l10 10 l-10 10`, {stroke: \"#3c4048\", \"stroke-width\": 4, \"stroke-linecap\": \"round\", \"stroke-linejoin\": \"round\"});\n\n  let n = 0; try { n = arc.getTotalLength(); } catch (e) {} n = n || 2 * Math.PI * R;\n  arc.setAttribute(\"stroke-dasharray\", `${n} ${n}`); arc.setAttribute(\"stroke-dashoffset\", n);\n  tl.from(ph.g, {y: 60, opacity: 0, duration: .7, ease: \"power3.out\"}, 0);\n  tl.fromTo(handle, {x: 0, opacity: 0}, {opacity: 1, duration: .2}, .7);\n  tl.to(rv, {attr: {width: W}, duration: 1.6, ease: \"power2.inOut\"}, .9).to(handle, {x: W, duration: 1.6, ease: \"power2.inOut\"}, .9);\n  tl.to(handle, {opacity: 0, duration: .25}, 2.5);\n  tl.to(arc, {attr: {\"stroke-dashoffset\": n * (1 - (parseFloat(value_text_content) || 0) / 100)}, duration: 1.4, ease: \"power2.out\"}, 1.3);\n  return tl;\n}\n",
+  "defaults": {
+   "sc": 0.8
+  }
+ },
+ {
+  "id": "ui-11-drag-booked",
+  "kind": "scene",
+  "name": "UI: Drag → booked",
+  "code": "// Size: 900x800\n// Name: UI: Drag → booked\n// A calendar: a cursor drags an event onto a day and time; it snaps into its slot, turns purple and gets its title and an avatar.\nexport function initMotion(host) {\n  const day1_text_content = \"Thu\";\n  const date1_text_content = \"16\";\n  const day2_text_content = \"Fri\";\n  const date2_text_content = \"17\";\n  const event_text_content = \"Call with Sam\";\n  const time_text_content = \"11:00\";\n  const drag_color = \"#2f7cf6\";\n  const booked_color = \"#a855f7\";\n\n  const ctx = UI.stage(host), tl = gsap.timeline();\n  const card = UI.card(ctx.g, ctx, 110, 90, 680, 620, {r: 48});\n  [0, 1, 2].forEach(i => UI.circle(card, 160 + i * 24, 134, 7, \"#d5d9e0\"));\n  UI.text(card, day1_text_content, 250, 214, {size: 26, weight: 500, fill: \"#7b818c\"});\n  UI.text(card, date1_text_content, 310, 222, {size: 72, weight: 800, ls: -2});\n  UI.text(card, day2_text_content, 520, 214, {size: 26, weight: 500, fill: \"#b4b9c2\"});\n  UI.text(card, date2_text_content, 570, 222, {size: 72, weight: 700, fill: \"#b4b9c2\", ls: -2});\n  [\"10:00\", \"11:00\", \"12:00\"].forEach((t, i) => { const y = 300 + i * 125; UI.text(card, t, 150, y + 8, {size: 20, weight: 500, fill: \"#9aa1ab\"}); UI.rect(card, 240, y, 510, 2, 1, \"#eceef2\"); });\n  UI.rect(card, 495, 260, 2, 420, 1, \"#eceef2\");\n\n  const ev = UI.g(ctx.g), EW = 230, EH = 112;\n  const bg = UI.rect(ev, 0, 0, EW, EH, 20, drag_color, {filter: ctx.small});\n  UI.rect(ev, 0, 0, EW, EH / 2, 20, \"#ffffff\", {opacity: .14});\n  const times = [\"10:00\", \"10:30\", \"11:00\"].map((t, i) => UI.text(ev, t, 22, 46, {size: 30, weight: 700, fill: \"#ffffff\", op: i ? 0 : 1}));\n  UI.rect(ev, EW / 2 - 22, EH - 16, 44, 5, 2.5, \"#ffffff\", {opacity: .7});\n  const booked = UI.g(ev, {opacity: 0});\n  UI.text(booked, event_text_content, 22, 44, {size: 28, weight: 700, fill: \"#ffffff\"});\n  UI.text(booked, time_text_content, EW - 20, 92, {size: 22, weight: 600, fill: \"#ffffff\", anchor: \"end\", op: .85});\n  const av = UI.g(booked);\n  UI.circle(av, 44, 80, 20, \"#ffffff\"); UI.circle(av, 44, 80, 16, UI.grad(ctx, [[0, \"#7db7ff\"], [1, drag_color]]));\n  UI.circle(av, 44, 75, 6, \"#ffffff\"); UI.path(av, \"M34 90 C36 82 52 82 54 90\", {fill: \"#ffffff\"});\n  const cur = UI.cursor(ctx.g, ctx);\n  const A = [515, 303], B = [255, 428];  // Fri 10:00 -> Thu 11:00 (the hour lines are at y 300, 425, 550)\n\n  tl.from(card, {y: 50, opacity: 0, duration: .6, ease: \"power3.out\"}, 0);\n  tl.fromTo(ev, {x: A[0], y: A[1], opacity: 0, scale: .9}, {opacity: 1, scale: 1, duration: .4, ease: \"back.out(2)\"}, .4);\n  tl.fromTo(cur, {x: 760, y: 640, opacity: 0}, {x: A[0] + 150, y: A[1] + 70, opacity: 1, duration: .6, ease: \"power3.out\"}, .6);\n  tl.to(ev, {scale: 1.06, rotation: -3, transformOrigin: \"50% 50%\", duration: .2}, 1.25);\n  tl.to(ev, {x: B[0], y: B[1], duration: .9, ease: \"power2.inOut\"}, 1.35).to(cur, {x: B[0] + 150, y: B[1] + 70, duration: .9, ease: \"power2.inOut\"}, 1.35);\n  tl.set(times[0], {opacity: 0}, 1.6).set(times[1], {opacity: 1}, 1.6).set(times[1], {opacity: 0}, 1.95).set(times[2], {opacity: 1}, 1.95);\n  tl.to(ev, {scale: 1, rotation: 0, duration: .45, ease: \"back.out(3)\"}, 2.25);\n  tl.to(cur, {x: 820, y: 720, opacity: 0, duration: .6, ease: \"power2.in\"}, 2.35);\n  tl.to(bg, {attr: {fill: booked_color}, duration: .35}, 2.35);\n  tl.to(times[2], {opacity: 0, duration: .2}, 2.4);\n  tl.to(booked, {opacity: 1, duration: .25}, 2.5);\n  tl.fromTo(av, {y: -40, opacity: 0}, {y: 0, opacity: 1, duration: .6, ease: \"bounce.out\"}, 2.6);\n  return tl;\n}\n",
+  "defaults": {
+   "sc": 0.8
+  }
+ },
+ {
+  "id": "ui-12-alerts-stack",
+  "kind": "scene",
+  "name": "UI: Alerts → stack",
+  "code": "// Size: 900x1060\n// Name: UI: Alerts → stack\n// A lock screen: notifications drop in with a spring and pile up, the badge counts up, and the pile becomes one big total.\nexport function initMotion(host) {\n  const time_text_content = \"10:24\";\n  const label_text_content = \"New order\";\n  const amount1_text_content = \"£42\";\n  const amount2_text_content = \"£96\";\n  const amount3_text_content = \"£28\";\n  const total_text_content = \"12\";\n  const total_label_text_content = \"new orders\";\n  const wallpaper_color = \"#1d6bf3\";\n  const app_color = \"#22c55e\";\n\n  const ctx = UI.stage(host), tl = gsap.timeline();\n  const ph = UI.phone(ctx.g, ctx, 240, 40, 420, 900, UI.grad(ctx, [[0, wallpaper_color], [1, \"#9cc8ff\"]]));\n  const s = ph.screen, cx = ph.sx + ph.sw / 2, NW = ph.sw - 50, NH = 112, NX = cx - NW / 2, NY = ph.sy + 300;\n  UI.text(s, time_text_content, cx, ph.sy + 200, {size: 104, weight: 700, fill: \"#ffffff\", anchor: \"middle\", ls: -3});\n\n  const note = (amount, g = UI.g(ph.g)) => {\n    UI.rect(g, NX, NY, NW, NH, 30, \"#ffffff\", {opacity: .97, filter: ctx.small});\n    UI.rect(g, NX + 20, NY + 26, 60, 60, 16, app_color);\n    UI.path(g, `M${NX + 36} ${NY + 46} H${NX + 64} L${NX + 61} ${NY + 72} H${NX + 39} Z M${NX + 43} ${NY + 46} C${NX + 43} ${NY + 34} ${NX + 57} ${NY + 34} ${NX + 57} ${NY + 46}`, {fill: \"#ffffff\", stroke: \"#ffffff\", \"stroke-width\": 3, \"stroke-linejoin\": \"round\"});\n    UI.text(g, label_text_content, NX + 96, NY + 64, {size: 22, weight: 500, fill: \"#6b7280\"});\n    UI.text(g, amount, NX + NW - 26, NY + 72, {size: 46, weight: 800, anchor: \"end\", ls: -1});\n    return g;\n  };\n  const ghosts = [0, 1, 2].map(i => UI.rect(ph.g, NX + 14 + i * 12, NY + NH - 10 + i * 12, NW - 28 - i * 24, 30, 14, \"#ffffff\", {opacity: 0}));\n  const notes = [amount1_text_content, amount2_text_content, amount3_text_content].map(a => note(a));\n  const badge = UI.g(ph.g, {opacity: 0});\n  UI.circle(badge, NX + NW - 6, NY + 4, 24, app_color, {stroke: \"#ffffff\", \"stroke-width\": 4});\n  const count = UI.text(badge, \"2\", NX + NW - 6, NY + 14, {size: 26, weight: 800, fill: \"#ffffff\", anchor: \"middle\"});\n\n  const big = UI.g(ph.g, {opacity: 0});\n  UI.rect(big, NX, NY - 40, NW, 300, 44, \"#ffffff\", {filter: ctx.shadow});\n  UI.rect(big, NX + 28, NY - 12, 48, 48, 13, app_color);\n  UI.text(big, total_text_content, cx, NY + 160, {size: 150, weight: 800, anchor: \"middle\", ls: -5});\n  UI.text(big, total_label_text_content, cx, NY + 214, {size: 32, weight: 500, fill: \"#8a909c\", anchor: \"middle\"});\n\n  tl.from(ph.g, {y: 60, opacity: 0, duration: .7, ease: \"power3.out\"}, 0);\n  notes.forEach((n, i) => {\n    const at = .7 + i * .55;\n    tl.fromTo(n, {y: -260, opacity: 0}, {y: 0, opacity: 1, duration: .7, ease: \"elastic.out(1, .7)\"}, at);\n    notes.slice(0, i).forEach((p, k) => tl.to(p, {y: (i - k) * 14, scale: 1 - (i - k) * .05, opacity: 1 - (i - k) * .25, transformOrigin: \"50% 100%\", duration: .35, ease: \"power2.out\"}, at + .1));\n  });\n  tl.to(ghosts, {opacity: .55, duration: .3, stagger: .15}, 2.0);\n  tl.to(badge, {opacity: 1, duration: .2}, 1.3);\n  tl.to(count, {opacity: 1, duration: .01}, 1.3);\n  UI.count(tl, count, \"11\", 1.9, 1.1, {from: 2, ease: \"power1.in\"});\n  tl.to([...notes, ...ghosts, badge], {opacity: 0, duration: .25}, 3.1);\n  tl.fromTo(big, {scale: .7, opacity: 0, transformOrigin: \"50% 50%\"}, {scale: 1, opacity: 1, duration: .7, ease: \"elastic.out(1, .65)\"}, 3.15);\n  return tl;\n}\n",
+  "defaults": {
+   "sc": 0.8
+  }
+ },
+ {
+  "id": "ui-13-ring-goal",
+  "kind": "scene",
+  "name": "UI: Ring → closed",
+  "code": "// Size: 900x900\n// Name: UI: Ring → closed\n// An activity ring sweeps round with a glowing tip, closes with a little burst, and the goal lands big in the centre.\nexport function initMotion(host) {\n  const line1_text_content = \"Goal\";\n  const line2_text_content = \"hit\";\n  const ring_color = \"#22c55e\";\n\n  const ctx = UI.stage(host), tl = gsap.timeline(), C = 450, R = 270, SW = 74;\n  const disc = UI.circle(ctx.g, C, C, R - SW / 2 - 6, \"#ffffff\", {filter: ctx.shadow});\n  UI.circle(ctx.g, C, C, R, \"none\", {stroke: ring_color, \"stroke-width\": SW, opacity: .16});\n  const arc = UI.circle(ctx.g, C, C, R, \"none\", {stroke: UI.grad(ctx, [[0, ring_color, .75], [1, ring_color]], {x2: 1, y2: 1}), \"stroke-width\": SW, \"stroke-linecap\": \"round\", transform: `rotate(-90 ${C} ${C})`});\n  const n = 2 * Math.PI * R; arc.setAttribute(\"stroke-dasharray\", `${n} ${n}`); arc.setAttribute(\"stroke-dashoffset\", n);\n  const tipG = UI.g(ctx.g), glowB = UI.blur(ctx); glowB.node.setAttribute(\"stdDeviation\", \"14\");\n  UI.circle(tipG, C, C - R, SW * .55, \"#ffffff\", {opacity: .8, filter: glowB.url});\n  UI.circle(tipG, C, C - R, SW * .32, \"#ffffff\");\n  const burst = UI.g(ctx.g, {opacity: 0});\n  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; UI.path(burst, `M${C + Math.cos(a) * (R + 62)} ${C + Math.sin(a) * (R + 62)} L${C + Math.cos(a) * (R + 92)} ${C + Math.sin(a) * (R + 92)}`, {stroke: ring_color, \"stroke-width\": 10, \"stroke-linecap\": \"round\"}); }\n  const words = UI.g(ctx.g), bl = UI.blur(ctx); words.setAttribute(\"filter\", bl.url);\n  UI.text(words, line1_text_content, C, C - 10, {size: 150, weight: 800, anchor: \"middle\", ls: -5});\n  UI.text(words, line2_text_content, C, C + 130, {size: 150, weight: 800, anchor: \"middle\", ls: -5});\n\n  tl.from(disc, {scale: .85, opacity: 0, transformOrigin: \"50% 50%\", duration: .6, ease: \"back.out(1.8)\"}, 0);\n  tl.to(arc, {attr: {\"stroke-dashoffset\": 0}, duration: 1.7, ease: \"power2.inOut\"}, .4);\n  tl.fromTo(tipG, {rotation: 0, svgOrigin: `${C} ${C}`, opacity: 0}, {rotation: 360, opacity: 1, duration: 1.7, ease: \"power2.inOut\"}, .4);\n  tl.to(tipG, {opacity: 0, duration: .3}, 2.1);\n  tl.fromTo(burst, {opacity: 1, scale: .85, transformOrigin: \"50% 50%\"}, {opacity: 0, scale: 1.12, duration: .7, ease: \"power2.out\", immediateRender: false}, 2.1);\n  tl.fromTo([arc, disc], {scale: 1, transformOrigin: \"50% 50%\"}, {scale: 1.04, duration: .15, yoyo: true, repeat: 1, immediateRender: false}, 2.1);\n  tl.fromTo(words, {opacity: 0, scale: 1.35, transformOrigin: \"50% 50%\"}, {opacity: 1, scale: 1, duration: .6, ease: \"back.out(1.6)\"}, 2.05);\n  tl.fromTo(bl.node, {attr: {stdDeviation: \"18\"}}, {attr: {stdDeviation: \"0\"}, duration: .5, ease: \"power2.out\"}, 2.05);\n  return tl;\n}\n",
+  "defaults": {
+   "sc": 0.8
+  }
+ },
+ {
+  "id": "ui-14-dock-open",
+  "kind": "scene",
+  "name": "UI: Dock → open",
+  "code": "// Size: 900x900\n// Name: UI: Dock → open\n// A dock of app icons: one bounces and opens into a report card with a big number and a line chart that draws itself.\nexport function initMotion(host) {\n  const title_text_content = \"Campaign report\";\n  const label_text_content = \"Conversion\";\n  const value_text_content = \"+38%\";\n  const accent_color = \"#2f7cf6\";\n  const up_color = \"#22c55e\";\n\n  const ctx = UI.stage(host), tl = gsap.timeline(), DY = 700, IS = 82;\n  const dock = UI.g(ctx.g);\n  UI.rect(dock, 150, DY, 600, 128, 40, \"#ffffff\", {opacity: .9, filter: ctx.shadow, stroke: \"rgba(20,30,50,.06)\", \"stroke-width\": 2});\n  const looks = [[\"#eef2f8\", accent_color], [\"#e9ecf2\", \"#8a909c\"], [\"#1d1f24\", \"#ffffff\"], [accent_color, \"#ffffff\"], [\"#e8f7ee\", up_color], [\"#e9eefb\", \"#7aa2f7\"]];\n  const icons = looks.map(([bg, fg], i) => {\n    const x = 182 + i * 92, g = UI.g(dock);\n    UI.rect(g, x, DY + 23, IS, IS, 22, bg, {filter: ctx.small});\n    if (i == 3) [[18, 50, 14], [32, 40, 24], [46, 28, 36], [60, 18, 46]].forEach(([dx, dy, h]) => UI.rect(g, x + dx - 4, DY + 23 + dy + 14, 9, h - 12, 4, fg));\n    else if (i == 4) UI.path(g, `M${x + 26} ${DY + 64} L${x + 37} ${DY + 75} L${x + 58} ${DY + 52}`, {stroke: fg, \"stroke-width\": 7, \"stroke-linecap\": \"round\", \"stroke-linejoin\": \"round\"});\n    else if (i == 2) UI.path(g, `M${x + 41} ${DY + 42} L${x + 47} ${DY + 58} L${x + 63} ${DY + 64} L${x + 47} ${DY + 70} L${x + 41} ${DY + 86} L${x + 35} ${DY + 70} L${x + 19} ${DY + 64} L${x + 35} ${DY + 58} Z`, {fill: fg});\n    else UI.circle(g, x + 41, DY + 64, 15, fg, {opacity: .9});\n    return g;\n  });\n  const target = icons[3], ox = 182 + 3 * 92 + IS / 2, oy = DY + 23 + IS / 2;\n\n  const card = UI.card(ctx.g, ctx, 160, 110, 580, 520, {r: 52});\n  UI.rect(card, 210, 160, 56, 56, 16, accent_color);\n  UI.text(card, title_text_content, 282, 198, {size: 30, weight: 600});\n  UI.text(card, label_text_content, 212, 280, {size: 24, weight: 500, fill: \"#8a909c\"});\n  const val = UI.text(card, value_text_content, 210, 380, {size: 110, weight: 800, ls: -3});\n  const upDot = UI.circle(card, 222 + UI.width(val, 250) + 26, 330, 18, up_color);\n  const pts = [[212, 560], [270, 548], [330, 556], [390, 520], [450, 530], [510, 488], [570, 470], [630, 430], [690, 438]];\n  const d = pts.map(([x, y], i) => (i ? \"L\" : \"M\") + x + \" \" + y).join(\" \");\n  const area = UI.path(card, d + \" L690 590 L212 590 Z\", {fill: UI.grad(ctx, [[0, accent_color, .25], [1, accent_color, 0]]), stroke: \"none\"});\n  const line = UI.path(card, d, {stroke: accent_color, \"stroke-width\": 7, \"stroke-linecap\": \"round\", \"stroke-linejoin\": \"round\"});\n  const cur = UI.cursor(ctx.g, ctx);\n\n  tl.from(dock, {y: 60, opacity: 0, duration: .6, ease: \"power3.out\"}, 0);\n  tl.fromTo(cur, {x: 800, y: 860, opacity: 0}, {x: ox + 10, y: oy + 12, opacity: 1, duration: .7, ease: \"power3.out\"}, .3);\n  icons.forEach((ic, i) => { const k = Math.max(0, 1 - Math.abs(i - 3) * .45); if (k) tl.to(ic, {scale: 1 + .22 * k, y: -16 * k, transformOrigin: \"50% 100%\", duration: .3, ease: \"power2.out\"}, .75); });\n  tl.to(target, {y: -60, duration: .25, ease: \"power2.out\", yoyo: true, repeat: 3}, 1.1);\n  tl.to(cur, {x: 820, y: 900, opacity: 0, duration: .5, ease: \"power2.in\"}, 1.2);\n  icons.forEach(ic => tl.to(ic, {scale: 1, y: 0, duration: .3}, 2.1));\n  tl.fromTo(card, {scale: .1, opacity: 0, svgOrigin: `${ox} ${oy}`}, {scale: 1, opacity: 1, duration: .6, ease: \"back.out(1.3)\"}, 2.1);\n  tl.from(area, {opacity: 0, duration: .6}, 2.8);\n  UI.draw(tl, line, 2.6, 1.0);\n  UI.count(tl, val, value_text_content, 2.5, 1.0);\n  UI.pop(tl, upDot, 3.4, {ease: \"elastic.out(1, .5)\", dur: .8});\n  return tl;\n}\n",
+  "defaults": {
+   "sc": 0.8
+  }
+ },
+ {
+  "id": "ui-15-card-360",
+  "kind": "scene",
+  "name": "UI: Card → 360°",
+  "code": "// Size: 900x900\n// Name: UI: Card → 360°\n// A product card turns all the way round: the back lists three features that tick themselves, then it lands facing front again.\nexport function initMotion(host) {\n  const product_text_content = \"Halo One\";\n  const price_text_content = \"£129\";\n  const feature1_text_content = \"Noise-cancelling\";\n  const feature2_text_content = \"40h battery\";\n  const feature3_text_content = \"Spatial audio\";\n  const product_color = \"#2f7cf6\";\n  const tick_color = \"#22c55e\";\n\n  const ctx = UI.stage(host), tl = gsap.timeline(), X = 230, Y = 100, W = 440, H = 680;\n  const card = UI.g(ctx.g);\n  UI.rect(card, X, Y, W, H, 56, \"#ffffff\", {filter: ctx.shadow, stroke: \"rgba(20,30,50,.06)\", \"stroke-width\": 2});\n  const front = UI.g(card);\n  UI.rect(front, X + 34, Y + 34, W - 68, 360, 40, UI.grad(ctx, [[0, \"#eaf3ff\"], [1, \"#d6e7ff\"]]));\n  const cup = UI.grad(ctx, [[0, \"#7db7ff\"], [1, product_color]]), cx = X + W / 2;\n  UI.path(front, `M${cx - 112} ${Y + 270} C${cx - 112} ${Y + 110} ${cx + 112} ${Y + 110} ${cx + 112} ${Y + 270}`, {stroke: product_color, \"stroke-width\": 30, \"stroke-linecap\": \"round\"});\n  [-1, 1].forEach(s => { UI.rect(front, cx + s * 112 - 46, Y + 230, 92, 128, 34, cup, {filter: ctx.small}); UI.rect(front, cx + s * 112 - 30, Y + 244, 20, 70, 10, \"#ffffff\", {opacity: .35}); });\n  UI.text(front, product_text_content, X + 44, Y + 470, {size: 28, weight: 500, fill: \"#7b818c\"});\n  UI.text(front, price_text_content, X + 40, Y + 570, {size: 104, weight: 800, ls: -4});\n  UI.circle(front, X + W - 80, Y + 536, 34, product_color);\n  UI.path(front, `M${X + W - 80} ${Y + 520} V${Y + 552} M${X + W - 96} ${Y + 536} H${X + W - 64}`, {stroke: \"#ffffff\", \"stroke-width\": 6, \"stroke-linecap\": \"round\"});\n\n  const back = UI.g(card, {opacity: 0});\n  UI.rect(back, X + 40, Y + 40, 70, 70, 20, product_color);\n  UI.path(back, `M${X + 58} ${Y + 86} C${X + 58} ${Y + 52} ${X + 92} ${Y + 52} ${X + 92} ${Y + 86}`, {stroke: \"#ffffff\", \"stroke-width\": 7, \"stroke-linecap\": \"round\"});\n  const ticks = [feature1_text_content, feature2_text_content, feature3_text_content].map((f, i) => {\n    const y = Y + 170 + i * 150, g = UI.g(back);\n    UI.rect(g, X + 40, y, W - 80, 110, 30, \"#ffffff\", {filter: ctx.small, stroke: \"rgba(20,30,50,.05)\", \"stroke-width\": 2});\n    const ck = UI.check(g, X + 98, y + 55, 26, tick_color, {w: 7});\n    UI.text(g, f, X + 142, y + 65, {size: 30, weight: 600});\n    return {g, ck};\n  });\n  const shine = UI.rect(card, X - 200, Y, 120, H, 0, \"#ffffff\", {opacity: .5, transform: `rotate(16 ${cx} ${Y + H / 2})`, \"clip-path\": UI.clip(ctx, c => UI.rect(c, X, Y, W, H, 56, \"#000\"))});\n\n  const turn = (at, show, hide) => {  // a quarter turn to edge-on, swap faces, then out again\n    tl.to(card, {scaleX: 0, skewY: 4, transformOrigin: \"50% 50%\", duration: .32, ease: \"power2.in\"}, at);\n    tl.set(hide, {opacity: 0}, at + .32).set(show, {opacity: 1}, at + .32);\n    tl.to(card, {scaleX: 1, skewY: 0, duration: .45, ease: \"back.out(1.4)\"}, at + .32);\n    tl.fromTo(shine, {x: 0}, {x: W + 300, duration: .8, ease: \"power2.inOut\", immediateRender: false}, at);\n  };\n  tl.from(card, {y: 60, opacity: 0, duration: .6, ease: \"power3.out\"}, 0);\n  turn(1.0, back, front);\n  ticks.forEach(({g, ck}, i) => { tl.from(g, {x: 40, opacity: 0, duration: .35, ease: \"power2.out\"}, 1.7 + i * .2); UI.draw(tl, ck.tick, 1.85 + i * .2, .3, \"power2.out\"); });\n  turn(3.1, front, back);\n  return tl;\n}\n",
+  "defaults": {
+   "sc": 0.8
+  }
+ },
+ {
+  "id": "ui-16-map-route",
+  "kind": "scene",
+  "name": "UI: Map → route",
+  "code": "// Size: 900x900\n// Name: UI: Map → route\n// A tilted 3D map: pins drop in with a bounce, a glowing route draws between them and the result lands in a glass label.\n// LAND is a made-up island; replace its path (and PINS, in the same 0-900 units) with your own country to make it real.\nexport function initMotion(host) {\n  const count_text_content = \"4\";\n  const line1_text_content = \"new\";\n  const line2_text_content = \"stores\";\n  const land_color = \"#ffffff\";\n  const pin_color = \"#2f7cf6\";\n  const route_color = \"#2f7cf6\";\n\n  const LAND = \"M300 120 C380 90 470 130 500 210 C530 280 610 300 650 380 C690 460 760 520 740 610 C720 700 600 760 500 740 C400 720 330 780 250 740 C170 700 200 600 170 520 C140 440 200 380 220 300 C240 220 230 150 300 120 Z\";\n  const PINS = [[330, 220], [450, 420], [360, 610], [640, 600]];\n  const ctx = UI.stage(host), tl = gsap.timeline();\n  const T = \"translate(450 470) scale(1 .6) rotate(-30) translate(-450 -450)\";  // the tilt; pins stand upright on top of it\n  const at = ([x, y]) => { const a = -30 * Math.PI / 180, dx = x - 450, dy = y - 450, rx = dx * Math.cos(a) - dy * Math.sin(a), ry = dx * Math.sin(a) + dy * Math.cos(a); return [450 + rx, 470 + ry * .6]; };\n  const map = UI.g(ctx.g);\n  UI.path(map, LAND, {fill: \"#cfd6e0\", transform: `translate(0 26) ${T}`, filter: ctx.shadow});\n  UI.path(map, LAND, {fill: land_color, stroke: \"#e4e8ee\", \"stroke-width\": 3, transform: T});\n  const grid = UI.g(map, {transform: T, opacity: .5, \"clip-path\": UI.clip(ctx, c => UI.path(c, LAND, {fill: \"#000\", transform: T}))});\n  for (let i = 0; i < 900; i += 60) { UI.path(grid, `M${i} 0 V900`, {stroke: \"#e8ecf2\", \"stroke-width\": 2}); UI.path(grid, `M0 ${i} H900`, {stroke: \"#e8ecf2\", \"stroke-width\": 2}); }\n\n  const P = PINS.map(at), dd = P.map(([x, y], i) => i ? (() => { const [px, py] = P[i - 1]; return `Q${(px + x) / 2 + (y - py) * .25} ${(py + y) / 2 - (x - px) * .25} ${x} ${y}`; })() : `M${x} ${y}`).join(\" \");\n  const glow = UI.path(ctx.g, dd, {stroke: route_color, \"stroke-width\": 22, \"stroke-linecap\": \"round\", opacity: .2});\n  const route = UI.path(ctx.g, dd, {stroke: route_color, \"stroke-width\": 8, \"stroke-linecap\": \"round\"});\n  const pins = P.map(([x, y], i) => {\n    const ring = UI.el(ctx.g, \"ellipse\", {cx: x, cy: y, rx: 30, ry: 16, fill: \"none\", stroke: pin_color, \"stroke-width\": 3, opacity: 0});\n    const g = UI.g(ctx.g);\n    UI.el(g, \"ellipse\", {cx: x, cy: y, rx: 12, ry: 6, fill: \"#0b1a33\", opacity: .2});\n    UI.path(g, `M${x} ${y} C${x - 8} ${y - 22} ${x - 26} ${y - 36} ${x - 26} ${y - 56} A26 26 0 1 1 ${x + 26} ${y - 56} C${x + 26} ${y - 36} ${x + 8} ${y - 22} ${x} ${y} Z`, {fill: UI.grad(ctx, [[0, \"#7db7ff\"], [1, pin_color]]), filter: ctx.small});\n    UI.circle(g, x, y - 56, 10, \"#ffffff\");\n    return {g, ring, i};\n  });\n  const label = UI.card(ctx.g, ctx, 600, 90, 250, 140, {r: 36});\n  UI.text(label, count_text_content, 630, 196, {size: 110, weight: 800, fill: pin_color, ls: -4});\n  UI.text(label, line1_text_content, 712, 150, {size: 30, weight: 700});\n  UI.text(label, line2_text_content, 712, 186, {size: 30, weight: 700});\n\n  tl.from(map, {y: 50, opacity: 0, duration: .7, ease: \"power3.out\"}, 0);\n  pins.forEach(({g, ring, i}) => {\n    const t = .7 + i * .28;\n    tl.fromTo(g, {y: -320, opacity: 0}, {y: 0, opacity: 1, duration: .7, ease: \"bounce.out\"}, t);\n    tl.fromTo(ring, {scale: .3, opacity: .9, transformOrigin: \"50% 50%\"}, {scale: 2.2, opacity: 0, duration: .8, ease: \"power2.out\"}, t + .45);\n  });\n  UI.draw(tl, glow, 1.9, 1.2);\n  UI.draw(tl, route, 1.9, 1.2);\n  UI.pop(tl, label, 3.0, {from: .6, ease: \"back.out(1.8)\"});\n  return tl;\n}\n",
+  "defaults": {
+   "sc": 0.8
+  }
+ },
+ {
+  "id": "five-fact",
+  "kind": "scene",
+  "name": "Five Fact",
+  "code": "// Size: 900x900\n// Name: UI: Notification Stack → Spinning Status Circle\n// Four notification bars appear sequentially, then collapse into four icons.\n// The icons form a connected circle which rotates as one complete group.\n\n// Editable text\nconst information_title_text_content = \"Information\";\nconst information_message_text_content = \"Anyone with a link can now view this file.\";\n\nconst success_title_text_content = \"Success\";\nconst success_message_text_content = \"Anyone with a link can now view this file.\";\n\nconst warning_title_text_content = \"Warning\";\nconst warning_message_text_content = \"Anyone with a link can now view this file.\";\n\nconst error_title_text_content = \"Error\";\nconst error_message_text_content = \"Anyone with a link can now view this file.\";\n\n// Editable settings\nexport function initMotion(host) {\n  const notifications = [\n    {title:information_title_text_content, message:information_message_text_content, type:\"info\", color:\"#27A6C7\", tint:\"#E5F7FC\"},\n    {title:success_title_text_content, message:success_message_text_content, type:\"success\", color:\"#35B77A\", tint:\"#E5F8EF\"},\n    {title:warning_title_text_content, message:warning_message_text_content, type:\"warning\", color:\"#D8A62D\", tint:\"#FFF7DF\"},\n    {title:error_title_text_content, message:error_message_text_content, type:\"error\", color:\"#D96B6B\", tint:\"#FCEAEA\"}\n  ];\n\n  const background_color = \"#F4F6F8\";\n  const card_color = \"#FFFFFF\";\n  const title_color = \"#17191D\";\n  const message_color = \"#69717B\";\n\n  const card_x = 176, card_y = 169;\n  const card_w = 548, card_h = 116, card_gap = 32;\n\n  const center_x = 450, center_y = 450;\n  const circle_radius = 166;\n\n  const entry_stagger = .62;\n  const entry_duration = .58;\n  const morph_delay = .65;\n\n  const spin_rotations = 2;\n  const spin_duration = 4;\n\n  const positions = [\n    [center_x, center_y-circle_radius],\n    [center_x+circle_radius, center_y],\n    [center_x, center_y+circle_radius],\n    [center_x-circle_radius, center_y]\n  ];\n\n  const ctx = UI.stage(host), tl = gsap.timeline();\n\n  // Background\n  UI.rect(ctx.g, 0, 0, 900, 900, 0, background_color);\n\n  // Complete spinning group\n  const orbit = UI.g(ctx.g);\n\n  // Circular connecting line\n  const d = `M ${center_x} ${center_y-circle_radius}\n    A ${circle_radius} ${circle_radius} 0 1 1 ${center_x} ${center_y+circle_radius}\n    A ${circle_radius} ${circle_radius} 0 1 1 ${center_x} ${center_y-circle_radius}`;\n\n  const ring = UI.path(orbit, d, {\n    fill:\"none\",\n    stroke:\"#C8D5DF\",\n    \"stroke-width\":5,\n    \"stroke-linecap\":\"round\",\n    opacity:0\n  });\n\n  // Draw status icons\n  function makeIcon(parent, type, px, py, color) {\n    const g = UI.g(parent);\n\n    if (type === \"info\") {\n      UI.circle(g, px, py, 13, \"none\", {\n        stroke:color,\n        \"stroke-width\":2.5\n      });\n      UI.text(g, \"i\", px-3.5, py+7, {\n        size:19, weight:700, fill:color\n      });\n    }\n\n    if (type === \"success\") {\n      UI.circle(g, px, py, 13, \"none\", {\n        stroke:color,\n        \"stroke-width\":2.5\n      });\n      UI.path(g,\n        `M ${px-7} ${py} L ${px-2} ${py+5} L ${px+8} ${py-7}`,\n        {\n          fill:\"none\",\n          stroke:color,\n          \"stroke-width\":2.5,\n          \"stroke-linecap\":\"round\",\n          \"stroke-linejoin\":\"round\"\n        }\n      );\n    }\n\n    if (type === \"warning\") {\n      UI.path(g,\n        `M ${px} ${py-14} L ${px+14} ${py+12} L ${px-14} ${py+12} Z`,\n        {\n          fill:\"none\",\n          stroke:color,\n          \"stroke-width\":2.3,\n          \"stroke-linejoin\":\"round\"\n        }\n      );\n      UI.path(g, `M ${px} ${py-5} L ${px} ${py+4}`, {\n        fill:\"none\",\n        stroke:color,\n        \"stroke-width\":2.5,\n        \"stroke-linecap\":\"round\"\n      });\n      UI.circle(g, px, py+8, 1.5, color);\n    }\n\n    if (type === \"error\") {\n      UI.circle(g, px, py, 13, \"none\", {\n        stroke:color,\n        \"stroke-width\":2.5\n      });\n      UI.path(g, `M ${px} ${py-6} L ${px} ${py+3}`, {\n        fill:\"none\",\n        stroke:color,\n        \"stroke-width\":2.5,\n        \"stroke-linecap\":\"round\"\n      });\n      UI.circle(g, px, py+8, 1.5, color);\n    }\n\n    return g;\n  }\n\n  // Final circular icon containers\n  const nodes = [];\n  const final_icons = [];\n\n  notifications.forEach((item,i) => {\n    const [px,py] = positions[i];\n\n    const node = UI.circle(orbit, px, py, 36, \"#FFFFFF\", {\n      stroke:item.color,\n      \"stroke-width\":3,\n      opacity:0\n    });\n\n    const icon = makeIcon(orbit, item.type, px, py, item.color);\n\n    gsap.set(node, {\n      scale:.5,\n      opacity:0,\n      transformOrigin:\"50% 50%\"\n    });\n\n    gsap.set(icon, {\n      scale:.6,\n      opacity:0,\n      transformOrigin:\"50% 50%\"\n    });\n\n    nodes.push(node);\n    final_icons.push(icon);\n  });\n\n  // Build notification bars\n  const bars = [];\n\n  notifications.forEach((item,i) => {\n    const x = card_x;\n    const y = card_y+i*(card_h+card_gap);\n    const g = UI.g(ctx.g);\n\n    const shadow = UI.rect(g, x, y+8, card_w, card_h, 23, \"#E5E9ED\");\n    const bg = UI.rect(g, x, y, card_w, card_h, 23, card_color);\n\n    UI.rect(g, x+23, y+29, 58, 58, 17, item.tint);\n    const tile = UI.rect(g, x+24, y+30, 56, 56, 16, \"#FFFFFF\");\n\n    const icon_x = x+52;\n    const icon_y = y+58;\n\n    const glyph = makeIcon(g, item.type, icon_x, icon_y, item.color);\n\n    const title = UI.text(g, item.title, x+97, y+50, {\n      size:24,\n      weight:700,\n      fill:title_color\n    });\n\n    const message = UI.text(g, item.message, x+97, y+87, {\n      size:19,\n      weight:400,\n      fill:message_color\n    });\n\n    const close_x = x+card_w-37;\n    const close_y = y+36;\n\n    const close = UI.path(g,\n      `M ${close_x-7} ${close_y-7} L ${close_x+7} ${close_y+7}\n       M ${close_x+7} ${close_y-7} L ${close_x-7} ${close_y+7}`,\n      {\n        fill:\"none\",\n        stroke:\"#9CA3AA\",\n        \"stroke-width\":2.5,\n        \"stroke-linecap\":\"round\"\n      }\n    );\n\n    gsap.set([title,message,close], {opacity:0, y:8});\n    gsap.set(glyph, {opacity:0, scale:.8, transformOrigin:\"50% 50%\"});\n\n    bars.push({\n      g,bg,shadow,tile,glyph,title,message,close,icon_x,icon_y\n    });\n  });\n\n  // Sequential entrance\n  bars.forEach((b,i) => {\n    const start = i*entry_stagger;\n\n    tl.from(b.g, {\n      x:-50,\n      y:12,\n      opacity:0,\n      duration:entry_duration,\n      ease:\"power3.out\"\n    }, start);\n\n    tl.fromTo(b.glyph,\n      {scale:.75, opacity:0, transformOrigin:\"50% 50%\"},\n      {scale:1, opacity:1, duration:.4, ease:\"back.out(1.7)\"},\n      start+.14\n    );\n\n    tl.to([b.title,b.message,b.close], {\n      opacity:1,\n      y:0,\n      duration:.35,\n      stagger:.05,\n      ease:\"power2.out\"\n    }, start+.16);\n  });\n\n  // Morph bars into circular icons\n  const morph_start = 3*entry_stagger+entry_duration+morph_delay;\n\n  bars.forEach((b,i) => {\n    const [px,py] = positions[i];\n    const dx = px-b.icon_x;\n    const dy = py-b.icon_y;\n    const stagger = i*.07;\n\n    // Hide text and close button\n    tl.to([b.title,b.message,b.close], {\n      opacity:0,\n      y:-8,\n      duration:.3,\n      ease:\"power2.in\"\n    }, morph_start);\n\n    // Collapse notification body\n    tl.to([b.shadow,b.bg], {\n      scaleX:.08,\n      opacity:0,\n      transformOrigin:\"9% 50%\",\n      duration:.75,\n      ease:\"power3.in\"\n    }, morph_start+.05);\n\n    // Hide original icon tile\n    tl.to(b.tile, {\n      scale:.5,\n      opacity:0,\n      transformOrigin:\"50% 50%\",\n      duration:.45,\n      ease:\"power2.in\"\n    }, morph_start+.32);\n\n    // Move original icon toward its final position\n    tl.to(b.glyph, {\n      x:dx,\n      y:dy,\n      scale:.9,\n      duration:1.05,\n      ease:\"power3.inOut\"\n    }, morph_start+.22+stagger);\n\n    // Reveal final circular icon\n    tl.to(nodes[i], {\n      scale:1,\n      opacity:1,\n      duration:.48,\n      ease:\"back.out(1.7)\"\n    }, morph_start+.92+stagger);\n\n    tl.to(final_icons[i], {\n      scale:1,\n      opacity:1,\n      duration:.38,\n      ease:\"back.out(1.8)\"\n    }, morph_start+1.02+stagger);\n\n    // Fade old icon after transfer\n    tl.to(b.glyph, {\n      opacity:0,\n      duration:.18,\n      ease:\"power1.in\"\n    }, morph_start+1.02+stagger);\n  });\n\n  // Draw connecting circle\n  const ring_start = morph_start+1.55;\n\n  tl.to(ring, {\n    opacity:.9,\n    duration:.2\n  }, ring_start);\n\n  UI.draw(tl, ring, ring_start, 1.15);\n\n  // Spin the entire circular arrangement as one group\n  const spin_start = ring_start+1.15;\n\n  tl.to(orbit, {\n    rotation:360*spin_rotations,\n    svgOrigin:`${center_x} ${center_y}`,\n    duration:spin_duration,\n    ease:\"none\"\n  }, spin_start);\n\n  // Subtle final settle\n  tl.to(orbit, {\n    scale:1.025,\n    transformOrigin:\"50% 50%\",\n    duration:.35,\n    ease:\"power2.out\"\n  }, spin_start+spin_duration);\n\n  tl.to(orbit, {\n    scale:1,\n    duration:.35,\n    ease:\"power2.inOut\"\n  }, spin_start+spin_duration+.35);\n\n  return tl;\n}\n"
+ }
+]

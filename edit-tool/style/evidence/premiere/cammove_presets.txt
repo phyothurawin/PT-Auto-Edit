@@ -1,0 +1,127 @@
+######## SEQUENCE CamMove - Fast Zoom In  (export: CamMove - Fast Zoom In)
+
+== VideoTrackGroup track 2 (VideoClipTrack), 1 items
+  [  0.000- 10.000] 'CamMove - Fast Zoom In' in=3600.00  <- 1112293707
+      fx AE.ADBE Geometry2 (Transform)
+         KEY Scale Height: 3600.000s=100.[5,0,0,0.80000000000000004,0,0.80000000000000004] | 3600.733s=125.[5,0,0,0.80000000000000004,0,0.80000000000000004]
+         Anchor Point = 0.5:0.5
+         Position = 0.5:0.5
+         Scale Width = 100.
+         Skew = 0.
+         Skew Axis = 0.
+         Rotation = 0.
+         Opacity = 100.
+         Shutter Angle = 180.
+         Sampling = 0
+
+######## SEQUENCE CamMove - Zoom Out In  (export: CamMove - Zoom Out In)
+
+== VideoTrackGroup track 2 (VideoClipTrack), 1 items
+  [  0.000- 10.000] 'CamMove - Zoom Out In' in=3600.00  <- 1112293707
+      fx AE.ADBE Geometry2 (Transform)
+         KEY Scale Height: 3600.000s=170.[5,0,0,0.16666666666999999,-2.9851649330225882e-07,0.094089267654573358] | 3600.533s=100.[5,0,0,1,0,0.16666666666999999] | 3601.733s=100.[5,0,0,0.56000000000000005,2.9033548685220012e-06,0.30918794802257005] | 3602.667s=125.[5,0,-4.7878715463411936e-06,0.82633234432765423,0,0.16666666666999999]
+         Anchor Point = 0.5:0.5
+         Position = 0.5:0.5
+         Scale Width = 100.
+         Skew = 0.
+         Skew Axis = 0.
+         Rotation = 0.
+         Opacity = 100.
+         Shutter Angle = 180.
+         Sampling = 0
+
+######## SEQUENCE CamMove - Zoom In Out  (export: CamMove - Zoom In Out)
+
+== VideoTrackGroup track 2 (VideoClipTrack), 1 items
+  [  0.000-  3.000] 'CamMove - Zoom In Out' in=3600.00  <- 1112293707
+      fx AE.ADBE Geometry2 (Transform)
+         KEY Scale Height: 3600.000s=100.[5,0,0,0.16666666666999999,-7.4890378556347059e-06,0.72602838451996987] | 3600.533s=125.[5,0,9.3261329539018334e-06,0.75055579841136932,0,0.16666666666999999] | 3601.733s=125.[5,0,-5.1222982619947288e-06,0.85782537824577754,-1.3646584875459666e-06,0.49443345410483236] | 3602.650s=100.[5,0,-5.1222982619947288e-06,0.91895506381988523,0,0.16666666666999999]
+         Anchor Point = 0.5:0.5
+         Position = 0.5:0.5
+         Scale Width = 100.
+         Skew = 0.
+         Skew Axis = 0.
+         Rotation = 0.
+         Opacity = 100.
+         Shutter Angle = 180.
+         Sampling = 0
+
+######## SEQUENCE CamMove - Slow Zoom Out  (export: CamMove - Slow Zoom Out)
+
+== VideoTrackGroup track 2 (VideoClipTrack), 1 items
+  [  0.000- 10.000] 'CamMove - Slow Zoom Out' in=3600.00  <- 1112293707
+      fx AE.ADBE Geometry2 (Transform)
+         KEY Scale Height: 3600.000s=120.[5,0,-1,0.33333333333333331,-1,0.33333333333333331] | 3610.000s=100.[5,0,-1,0.33333333333333331,-1,0.33333333333333331]
+         Anchor Point = 0.5:0.5
+         Position = 0.5:0.5
+         Scale Width = 100.
+         Skew = 0.
+         Skew Axis = 0.
+         Rotation = 0.
+         Opacity = 100.
+         Shutter Angle = 0.
+         Sampling = 0
+
+######## SEQUENCE CamMove - Slow Zoom In  (export: CamMove - Slow Zoom In)
+
+== VideoTrackGroup track 2 (VideoClipTrack), 1 items
+  [  0.000- 20.000] 'CamMove - Slow Zoom In' in=3600.00  <- 1112293707
+      fx AE.ADBE Geometry2 (Transform)
+         KEY Scale Height: 3600.000s=100.[5,4,1,0.33333333333333331,1,0.33333333333333331] | 3610.000s=120.[5,4,1,0.33333333333333331,1,0.33333333333333331]
+         Anchor Point = 0.5:0.5
+         Position = 0.5:0.5
+         Scale Width = 100.
+         Skew = 0.
+         Skew Axis = 0.
+         Rotation = 0.
+         Opacity = 100.
+         Shutter Angle = 0.
+         Sampling = 0
+
+######## SEQUENCE CamMove - Fast Zoom Out Spin R  (export: CamMove - Fast Zoom Out Spin R)
+
+== VideoTrackGroup track 2 (VideoClipTrack), 1 items
+  [  0.000-  1.000] 'CamMove - Fast Zoom Out Spin R' in=3600.00  <- 1112293707
+      fx AE.ADBE Geometry2 (Transform)
+         KEY Scale Height: 3600.000s=170.[5,0,0,0.16666666666999999,-2.9851649330225882e-07,0.094089267654573358] | 3600.717s=100.[5,0,0,1,0,0.16666666666999999]
+         KEY Rotation: 3600.000s=-19.[5,0,0,0.16666666666999999,-1.8869597333548427e-06,0.062361878945482882] | 3600.717s=0.[5,0,-1.1943008705908369,1,0,0.16666666666666666]
+         Anchor Point = 0.5:0.5
+         Position = 0.5:0.5
+         Scale Width = 100.
+         Skew = 0.
+         Skew Axis = 0.
+         Opacity = 100.
+         Shutter Angle = 180.
+         Sampling = 0
+
+######## SEQUENCE CamMove - Fast Zoom Out Spin L  (export: CamMove - Fast Zoom Out Spin L)
+
+== VideoTrackGroup track 2 (VideoClipTrack), 1 items
+  [  0.000-  1.000] 'CamMove - Fast Zoom Out Spin L' in=3600.00  <- 1112293707
+      fx AE.ADBE Geometry2 (Transform)
+         KEY Scale Height: 3600.000s=170.[5,0,0,0.16666666666999999,-2.9851649330225882e-07,0.094089267654573358] | 3600.717s=100.[5,0,0,1,0,0.16666666666999999]
+         KEY Rotation: 3600.000s=19.[5,0,0,0.16666666666999999,-1.8869597333548427e-06,0.062361878945482882] | 3600.717s=0.[5,0,-1.1943008705908369,1,0,0.16666666666666666]
+         Anchor Point = 0.5:0.5
+         Position = 0.5:0.5
+         Scale Width = 100.
+         Skew = 0.
+         Skew Axis = 0.
+         Opacity = 100.
+         Shutter Angle = 180.
+         Sampling = 0
+
+######## SEQUENCE CamMove - Fast Zoom Out  (export: CamMove - Fast Zoom Out)
+
+== VideoTrackGroup track 1 (VideoClipTrack), 1 items
+  [  0.000-  1.000] 'CamMove - Fast Zoom Out' in=3600.00  <- 1112293707
+      fx AE.ADBE Geometry2 (Transform)
+         KEY Scale Height: 3600.000s=170.[5,0,0,0.16666666666999999,-2.9851649330225882e-07,0.094089267654573358] | 3600.717s=100.[5,0,0,1,0,0.16666666666999999]
+         Anchor Point = 0.5:0.5
+         Position = 0.5:0.5
+         Scale Width = 100.
+         Skew = 0.
+         Skew Axis = 0.
+         Rotation = 0.
+         Opacity = 100.
+         Shutter Angle = 180.
+         Sampling = 0

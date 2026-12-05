@@ -1,0 +1,127 @@
+E6: MONO mix, 54.7s, cuts 14, words 115
+   0.12 click   len 0.01 +28.4dB             You
+   0.27 click   len 0.03 +24.3dB             don't
+   0.66 click   len 0.01 +29.9dB             need
+   1.24 click   len 0.03 +17.8dB             an
+   1.42 click   len 0.04 +20.1dB             engineer
+   3.03 click   len 0.02 +23.5dB             But
+   3.23 snap    len 0.08 +22.4dB             if
+   3.42 click   len 0.01 +21.1dB             want
+   3.51 click   len 0.02 +24.2dB             want
+   3.67 click   len 0.02 +23.5dB             to
+   4.59 click   len 0.04 +18.1dB             agents,
+   4.80 snap    len 0.14 +19.3dB             agents,
+   5.04 snap    len 0.12 +24.7dB             (gap) next 'the' +0.24
+   5.29 click   len 0.05 +29.1dB             terminal
+   6.12 click   len 0.04 +20.5dB             your
+   6.49 click   len 0.06 +18.1dB             control
+   7.14 click   len 0.01 +10.3dB             (gap) next 'Start' +0.94
+   7.38 click   len 0.02 +18.8dB  cut 7.53   (gap) next 'Start' +0.70
+   7.64 click   len 0.02 +15.3dB  cut 7.53   (gap) next 'Start' +0.44
+   7.82 click   len 0.01 +15.2dB             (gap) next 'Start' +0.26
+   7.98 click   len 0.05 +28.3dB             Start
+  10.71 snap    len 0.13 +25.0dB             PWD
+  11.13 snap    len 0.14 +14.5dB             PWD
+  13.73 click   len 0.02 +20.9dB             (gap) next 'LS' +0.13
+  14.21 snap    len 0.14 +21.8dB             LS
+  14.66 BOOM    len 0.24 +14.4dB             shows
+  14.71 click   len 0.01 +21.6dB             shows
+  15.12 click   len 0.06 +27.9dB             shows
+  15.43 click   len 0.04 +13.6dB             what's
+  15.54 click   len 0.03 +27.7dB             what's
+  16.20 click   len 0.03 + 8.9dB             folder.
+  16.83 click   len 0.02 +21.0dB             (gap) next 'MakeD' +0.49
+  16.94 click   len 0.01 +15.8dB             (gap) next 'MakeD' +0.38
+  17.13 click   len 0.02 +12.3dB             (gap) next 'MakeD' +0.19
+  17.50 click   len 0.05 +19.4dB             MakeD
+  17.73 click   len 0.03 +19.2dB             MakeD
+  17.91 click   len 0.01 +21.7dB             MakeD
+  18.28 snap    len 0.09 + 8.5dB             creates
+  18.57 click   len 0.05 +24.2dB             a
+  19.90 click   len 0.03 + 8.1dB             (gap) next 'CD' +0.54
+  20.27 whoosh  len 0.25 +23.7dB             (gap) next 'CD' +0.18
+  20.93 click   len 0.01 +18.9dB             moves
+  21.12 click   len 0.04 +25.8dB             moves
+  21.45 click   len 0.05 +27.4dB             into
+  22.12 BOOM    len 0.25 +14.2dB             folder.
+  22.17 click   len 0.02 +21.7dB             (gap) next 'Open' +1.13
+  22.28 click   len 0.02 +21.8dB             (gap) next 'Open' +1.02
+  22.66 click   len 0.02 +10.8dB             (gap) next 'Open' +0.64
+  23.12 click   len 0.04 +18.1dB             (gap) next 'Open' +0.18
+  23.76 snap    len 0.12 +16.7dB             dot
+  23.97 click   len 0.01 +15.9dB             dot
+  24.02 click   len 0.02 +13.7dB             dot
+  24.16 click   len 0.01 +11.4dB             opens
+  24.43 click   len 0.02 +17.8dB             opens
+  25.43 click   len 0.02 +14.2dB             folder
+  25.62 click   len 0.05 +20.7dB             so
+  25.73 BOOM    len 0.30 +14.9dB             so
+  25.88 click   len 0.02 +21.9dB             you
+  26.09 snap    len 0.12 +28.7dB             see
+  26.62 BOOM    len 0.15 +17.4dB             files
+  27.00 click   len 0.04 +19.1dB             in
+  27.29 snap    len 0.07 +11.5dB             the
+  27.95 click   len 0.02 +14.2dB             That's
+  28.06 click   len 0.02 +18.3dB             That's
+  28.16 click   len 0.01 +21.0dB             That's
+  28.25 click   len 0.02 +24.5dB  cut 28.47  That's
+  28.34 click   len 0.02 +28.4dB  cut 28.47  That's
+  28.42 click   len 0.01 +26.9dB  cut 28.47  That's
+  28.50 click   len 0.02 +28.3dB  cut 28.47  That's
+  28.70 BOOM    len 0.10 +20.0dB  cut 28.47  That's
+  28.89 whoosh  len 0.25 +10.9dB             That's
+  29.16 BOOM    len 0.18 +17.6dB             That's
+  29.29 snap    len 0.11 +18.1dB             enough
+  29.84 snap    len 0.08 +23.6dB             treating
+  30.32 BOOM    len 0.16 +22.9dB             AI
+  30.90 click   len 0.05 +22.0dB  cut 31.07  chat
+  31.01 BOOM    len 0.18 +18.0dB  cut 31.07  chat
+  31.14 click   len 0.03 +23.3dB  cut 31.07  tab,
+  32.01 snap    len 0.16 +22.6dB             to
+  32.38 BOOM    len 0.14 +19.6dB             giving
+  32.48 whoosh  len 0.25 +16.2dB             giving
+  32.85 BOOM    len 0.16 +17.7dB             it
+  33.34 BOOM    len 0.04 +18.2dB  cut 33.23  real
+  34.01 BOOM    len 0.22 +22.3dB             workspace.
+  34.67 click   len 0.03 + 8.1dB             (gap) next 'Once' +0.62
+  34.75 RISER   len 0.75 +38.0dB             (gap) next 'Once' +0.55
+  35.44 click   len 0.06 +30.5dB             Once
+  36.77 snap    len 0.08 +19.5dB             folder,
+  37.71 BOOM    len 0.17 +21.6dB             Coddcode
+  37.84 whoosh  len 0.23 +10.9dB             Coddcode
+  38.30 click   len 0.05 +21.0dB  cut 38.30  Coddcode
+  38.40 BOOM    len 0.16 +17.3dB  cut 38.30  can
+  38.85 snap    len 0.11 +16.4dB             the
+  39.73 BOOM    len 0.14 +19.4dB             understand
+  39.76 click   len 0.05 +13.3dB             understand
+  39.97 click   len 0.06 +28.9dB             understand
+  40.88 snap    len 0.08 +21.2dB             (gap) next 'propose' +0.77
+  41.13 click   len 0.02 +10.7dB             (gap) next 'propose' +0.51
+  41.39 BOOM    len 0.17 +17.5dB             (gap) next 'propose' +0.25
+  41.80 click   len 0.05 +12.9dB             plan,
+  42.12 BOOM    len 0.22 +22.6dB             plan,
+  43.09 snap    len 0.14 +21.8dB             ship.
+  43.44 click   len 0.05 +17.4dB             (gap) next 'Start' +0.68
+  43.47 BOOM    len 0.11 +19.8dB             (gap) next 'Start' +0.65
+  43.90 click   len 0.03 +12.7dB             (gap) next 'Start' +0.22
+  43.92 BOOM    len 0.17 +17.6dB             (gap) next 'Start' +0.20
+  44.22 snap    len 0.07 +30.7dB  cut 44.30  Start
+  44.56 click   len 0.06 +24.1dB             here,
+  45.09 BOOM    len 0.17 +20.5dB             (gap) next 'five' +0.25
+  45.78 BOOM    len 0.16 +17.1dB             commands,
+  45.94 click   len 0.02 +20.6dB             commands,
+  46.21 snap    len 0.13 +21.1dB             commands,
+  46.67 click   len 0.03 + 9.4dB             (gap) next 'one' +0.13
+  46.75 BOOM    len 0.09 +10.8dB             one
+  47.16 BOOM    len 0.09 +18.5dB             folder,
+  47.28 click   len 0.02 +20.7dB             folder,
+  47.59 click   len 0.03 +13.8dB             (gap) next 'one' +0.49
+  49.33 click   len 0.04 +21.3dB             workspace.
+  49.64 snap    len 0.16 +13.9dB             (end)
+  49.94 BOOM    len 0.02 +11.2dB  cut 49.90  (end)
+SUMMARY E6: {'click': 71, 'snap': 20, 'BOOM': 24, 'whoosh': 4, 'RISER': 1}; per minute: click 78, snap 22, BOOM 26, whoosh 4, RISER 1
+  click: 9/71 at a cut
+  snap: 1/20 at a cut
+  BOOM: 5/24 at a cut
+  whoosh: 0/4 at a cut
+  RISER: 0/1 at a cut

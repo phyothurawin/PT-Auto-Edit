@@ -1,0 +1,481 @@
+{
+ "project": "p2.xml",
+ "sequence": "Roy_Mind_Went_Blank_Reel",
+ "tracks": [
+  {
+   "track": "V1",
+   "items": [
+    {
+     "name": "reel 3 2026-11-11 18.22.mp4",
+     "path": "D:\\MY WORK\\EMERGE Roy Kek\\04_Production\\November\\Week 2\\reel 3 2026-11-11 18.22.mp4",
+     "nested": null,
+     "in": 0.0,
+     "start": 0.0,
+     "end": 53.7,
+     "fx": []
+    }
+   ]
+  },
+  {
+   "track": "V2",
+   "items": [
+    {
+     "name": "Gaming stage speaking.mp4",
+     "path": "D:\\MY WORK\\EMERGE Roy Kek\\03_Media Library\\Roy Image and Videos\\Roy Short Clips\\Gaming stage speaking.mp4",
+     "nested": null,
+     "in": 1.2666666666666666,
+     "start": 20.466666666666665,
+     "end": 20.733333333333334,
+     "fx": [
+      {
+       "match": "AE.ADBE Motion",
+       "name": "Motion",
+       "params": {
+        "Position": "0.55925923585891724:0.5",
+        "Scale": "123.",
+        "Scale Width": "100.",
+        " ": "true",
+        "Rotation": "0.",
+        "Anchor Point": "0.5:0.5",
+        "Anti-flicker Filter": "0.",
+        "Crop Left": "0.",
+        "Crop Top": "0.",
+        "Crop Right": "0.",
+        "Crop Bottom": "0."
+       }
+      }
+     ]
+    },
+    {
+     "name": "Gaming stage speaking 2.mp4",
+     "path": "D:\\MY WORK\\EMERGE Roy Kek\\03_Media Library\\Roy Image and Videos\\Roy Short Clips\\Gaming stage speaking 2.mp4",
+     "nested": null,
+     "in": 0.0,
+     "start": 20.733333333333334,
+     "end": 21.033333333333335,
+     "fx": [
+      {
+       "match": "AE.ADBE Motion",
+       "name": "Motion",
+       "params": {
+        "Position": "0.45092591643333435:0.4713541567325592",
+        "Scale": "109.",
+        "Scale Width": "100.",
+        " ": "true",
+        "Rotation": "0.",
+        "Anchor Point": "0.5:0.5",
+        "Anti-flicker Filter": "0.",
+        "Crop Left": "0.",
+        "Crop Top": "0.",
+        "Crop Right": "0.",
+        "Crop Bottom": "0."
+       }
+      }
+     ]
+    },
+    {
+     "name": "event speaking.mp4",
+     "path": "D:\\MY WORK\\EMERGE Roy Kek\\03_Media Library\\Roy Image and Videos\\Roy Short Clips\\event speaking.mp4",
+     "nested": null,
+     "in": 3.3666666666666667,
+     "start": 21.033333333333335,
+     "end": 21.3,
+     "fx": [
+      {
+       "match": "AE.ADBE Motion",
+       "name": "Motion",
+       "params": {
+        "Position": "0.38333332538604736:0.59635418653488159",
+        "Scale": "123.",
+        "Scale Width": "100.",
+        " ": "true",
+        "Rotation": "0.",
+        "Anchor Point": "0.5:0.5",
+        "Anti-flicker Filter": "0.",
+        "Crop Left": "0.",
+        "Crop Top": "0.",
+        "Crop Right": "0.",
+        "Crop Bottom": "0."
+       }
+      }
+     ]
+    },
+    {
+     "name": "event speaking slow.mp4",
+     "path": "D:\\MY WORK\\EMERGE Roy Kek\\03_Media Library\\Roy Image and Videos\\Roy Short Clips\\event speaking slow.mp4",
+     "nested": null,
+     "in": 0.5333333333333333,
+     "start": 21.3,
+     "end": 21.566666666666666,
+     "fx": [
+      {
+       "match": "AE.ADBE Motion",
+       "name": "Motion",
+       "params": {
+        "Position": "0.5:0.37291666865348816",
+        "Scale": "128.",
+        "Scale Width": "100.",
+        " ": "true",
+        "Rotation": "0.",
+        "Anchor Point": "0.5:0.5",
+        "Anti-flicker Filter": "0.",
+        "Crop Left": "0.",
+        "Crop Top": "0.",
+        "Crop Right": "0.",
+        "Crop Bottom": "0."
+       }
+      }
+     ]
+    },
+    {
+     "name": "DJI_20250905143812_0509_D.mp4",
+     "path": "D:\\MY WORK\\EMERGE Roy Kek\\03_Media Library\\Roy's Videos\\DJI_20250905143812_0509_D.mp4",
+     "nested": null,
+     "in": 4.0,
+     "start": 21.566666666666666,
+     "end": 21.833333333333332,
+     "fx": [
+      {
+       "match": "AE.ADBE Motion",
+       "name": "Motion",
+       "params": {
+        "Position": "0.71111112833023071:0.5",
+        "Scale": "348.",
+        "Scale Width": "100.",
+        " ": "true",
+        "Rotation": "0.",
+        "Anchor Point": "0.5:0.5",
+        "Anti-flicker Filter": "0.",
+        "Crop Left": "0.",
+        "Crop Top": "0.",
+        "Crop Right": "0.",
+        "Crop Bottom": "0."
+       }
+      }
+     ]
+    },
+    {
+     "name": "MVI_9454.MOV",
+     "path": "D:\\MY WORK\\EMERGE Roy Kek\\03_Media Library\\Roy's Videos\\MVI_9454.MOV",
+     "nested": null,
+     "in": 7.066666666666666,
+     "start": 21.833333333333332,
+     "end": 22.266666666666666,
+     "fx": [
+      {
+       "match": "AE.ADBE Motion",
+       "name": "Motion",
+       "params": {
+        "Position": "0.46574074029922485:0.39739581942558289",
+        "Scale": "235.",
+        "Scale Width": "100.",
+        " ": "true",
+        "Rotation": "-90.",
+        "Anchor Point": "0.5:0.5",
+        "Anti-flicker Filter": "0.",
+        "Crop Left": "0.",
+        "Crop Top": "0.",
+        "Crop Right": "0.",
+        "Crop Bottom": "0."
+       }
+      }
+     ]
+    },
+    {
+     "name": "Color Matte",
+     "path": "1129270354",
+     "nested": null,
+     "in": 3600.0,
+     "start": 27.766666666666666,
+     "end": 28.433333333333334,
+     "fx": []
+    },
+    {
+     "name": "Color Matte",
+     "path": "1129270354",
+     "nested": null,
+     "in": 3600.0,
+     "start": 34.833333333333336,
+     "end": 35.5,
+     "fx": []
+    }
+   ]
+  },
+  {
+   "track": "V3",
+   "items": [
+    {
+     "name": "Creator Mode Scenario 8 (Vertical)",
+     "path": "D:\\Documents\\Adobe\\Premiere Pro\\Project Files\\Motion Graphics Template Media\\f9e25f06-8142-4845-a0a3-646b0790a1f1\\Creator Mode Scenario 8 (Vertical).aegraphic",
+     "nested": null,
+     "in": 0.0,
+     "start": 27.766666666666666,
+     "end": 28.433333333333334,
+     "fx": [
+      {
+       "match": "AE.ADBE Capsule",
+       "name": "Graphic Parameters",
+       "params": {
+        "Type your Text Here": {
+         "text": []
+        },
+        "Type your Text Here Position": "0.4988509566695602:0.59346656799316411",
+        "Type your Text Here Scale": "0.092592592592592587:0.052083333333333336",
+        "TEXT Gradient Ramp Start of Ramp": "0.07407407407407407:0.30208333333333331",
+        "TEXT Gradient Ramp Start Color": "72057594037927936",
+        "TEXT Gradient Ramp End of Ramp": "0.92222222222222228:0.6411458333333333",
+        "TEXT Gradient Ramp End Color": "72158136461515633",
+        "Background Color": "72337973781266176",
+        "Background Opacity": "100.",
+        "Invert Colors": "99."
+       }
+      }
+     ]
+    },
+    {
+     "name": "Creator Mode Scenario 8 (Vertical)",
+     "path": "D:\\Documents\\Adobe\\Premiere Pro\\Project Files\\Motion Graphics Template Media\\f9e25f06-8142-4845-a0a3-646b0790a1f1\\Creator Mode Scenario 8 (Vertical).aegraphic",
+     "nested": null,
+     "in": 0.0,
+     "start": 34.833333333333336,
+     "end": 35.5,
+     "fx": [
+      {
+       "match": "AE.ADBE Capsule",
+       "name": "Graphic Parameters",
+       "params": {
+        "Type your Text Here": {
+         "text": []
+        },
+        "Type your Text Here Position": "0.4988509566695602:0.59346656799316411",
+        "Type your Text Here Scale": "0.092592592592592587:0.052083333333333336",
+        "TEXT Gradient Ramp Start of Ramp": "0.07407407407407407:0.30208333333333331",
+        "TEXT Gradient Ramp Start Color": "72057594037927936",
+        "TEXT Gradient Ramp End of Ramp": "0.92222222222222228:0.6411458333333333",
+        "TEXT Gradient Ramp End Color": "72158136461515633",
+        "Background Color": "72337973781266176",
+        "Background Opacity": "100.",
+        "Invert Colors": "99."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "track": "V4",
+   "items": [
+    {
+     "name": "Adjustment Layer",
+     "path": "1112293707",
+     "nested": null,
+     "in": 3600.0,
+     "start": 0.0,
+     "end": 53.7,
+     "fx": [
+      {
+       "match": "AE.ADBE Gaussian Blur 2",
+       "name": "Gaussian Blur (Legacy)",
+       "params": {
+        "Blurriness": "20.",
+        "Blur Dimensions": "0",
+        " ": "true"
+       }
+      },
+      {
+       "match": "AE.Mettle SkyBox Digital Glitch",
+       "name": "VR Digital Glitch",
+       "params": {
+        "Auto VR Properties": "true",
+        "Frame Layout": "0",
+        "Horizontal Field of View": "360.",
+        "Vertical Field of View": "180.",
+        "Point of Interest": "0.5:0.5",
+        "POI Scale": "100.",
+        "POI Aspect": "0.",
+        "Master Amplitude": "100.",
+        "Distortion": "false",
+        "Color Distortion": "15.0442485809326171875",
+        "Geometry Distortion X": "0.",
+        "Geometry Distortion Y": "0.",
+        "Geometry Distortion Z": "0.",
+        "Distortion Complexity": "1.",
+        "Distortion Rate": "0.",
+        "Distortion Evolution": "0.",
+        "Color Evolution": "30.",
+        "Transform": "false",
+        "Scale X": "50.",
+        "Scale Y": "50.",
+        "Scale Z": "50.",
+        "Translate X": "0.",
+        "Translate Y": "0.",
+        "Translate Z": "0.",
+        "?": "false",
+        "Sub Settings": "false",
+        "Sub Influence": "95.",
+        "Sub Scaling": "50.",
+        "Noise": "false",
+        "Noise Strength": "0.",
+        "Noise Quantity": "100.",
+        "Noise Scale": "0.",
+        "Noise Evolution": "0.",
+        "Color Noise": "false",
+        "Random Seed": "0."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "track": "A1",
+   "items": [
+    {
+     "name": "reel 3 2026-11-11 18.22.mp4",
+     "path": "D:\\MY WORK\\EMERGE Roy Kek\\04_Production\\November\\Week 2\\reel 3 2026-11-11 18.22.mp4",
+     "nested": null,
+     "in": 0.0,
+     "start": 0.0,
+     "end": 53.7,
+     "fx": []
+    }
+   ]
+  },
+  {
+   "track": "A2",
+   "items": [
+    {
+     "name": "video_2026-06-17_13-26-55 [drum].mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\2. IG SFX\\video_2026-06-17_13-26-55 [drum].mp3",
+     "nested": null,
+     "in": 0.0,
+     "start": 0.0,
+     "end": 8.366666666666667,
+     "fx": []
+    },
+    {
+     "name": "video_2026-06-17_13-26-55 [drum].mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\2. IG SFX\\video_2026-06-17_13-26-55 [drum].mp3",
+     "nested": null,
+     "in": 8.366666666666667,
+     "start": 8.366666666666667,
+     "end": 9.7,
+     "fx": []
+    },
+    {
+     "name": "video_2026-06-17_13-26-55 [drum].mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\2. IG SFX\\video_2026-06-17_13-26-55 [drum].mp3",
+     "nested": null,
+     "in": 8.366666666666667,
+     "start": 9.7,
+     "end": 11.666666666666666,
+     "fx": []
+    },
+    {
+     "name": "video_2026-06-17_13-26-55 [drum].mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\2. IG SFX\\video_2026-06-17_13-26-55 [drum].mp3",
+     "nested": null,
+     "in": 10.333333333333334,
+     "start": 11.666666666666666,
+     "end": 16.133333333333333,
+     "fx": []
+    },
+    {
+     "name": "video_2026-06-17_13-26-55 [drum].mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\2. IG SFX\\video_2026-06-17_13-26-55 [drum].mp3",
+     "nested": null,
+     "in": 14.8,
+     "start": 16.133333333333333,
+     "end": 18.4,
+     "fx": []
+    },
+    {
+     "name": "video_2026-06-17_13-26-55 [drum].mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\2. IG SFX\\video_2026-06-17_13-26-55 [drum].mp3",
+     "nested": null,
+     "in": 14.733333333333333,
+     "start": 18.4,
+     "end": 20.033333333333335,
+     "fx": []
+    },
+    {
+     "name": "video_2026-06-17_13-26-55 [drum].mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\2. IG SFX\\video_2026-06-17_13-26-55 [drum].mp3",
+     "nested": null,
+     "in": 17.066666666666666,
+     "start": 20.033333333333335,
+     "end": 53.7,
+     "fx": []
+    }
+   ]
+  },
+  {
+   "track": "A3",
+   "items": [
+    {
+     "name": "walkman-button-272973.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\walkman-button-272973.mp3",
+     "nested": null,
+     "in": 0.6,
+     "start": 20.4,
+     "end": 20.6,
+     "fx": []
+    },
+    {
+     "name": "walkman-button-272973.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\walkman-button-272973.mp3",
+     "nested": null,
+     "in": 0.6,
+     "start": 20.666666666666668,
+     "end": 20.866666666666667,
+     "fx": []
+    },
+    {
+     "name": "walkman-button-272973.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\walkman-button-272973.mp3",
+     "nested": null,
+     "in": 0.6,
+     "start": 20.966666666666665,
+     "end": 21.166666666666668,
+     "fx": []
+    },
+    {
+     "name": "walkman-button-272973.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\walkman-button-272973.mp3",
+     "nested": null,
+     "in": 0.6,
+     "start": 21.233333333333334,
+     "end": 21.433333333333334,
+     "fx": []
+    },
+    {
+     "name": "walkman-button-272973.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\walkman-button-272973.mp3",
+     "nested": null,
+     "in": 0.6,
+     "start": 21.5,
+     "end": 21.7,
+     "fx": []
+    },
+    {
+     "name": "walkman-button-272973.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\walkman-button-272973.mp3",
+     "nested": null,
+     "in": 0.6,
+     "start": 21.766666666666666,
+     "end": 21.966666666666665,
+     "fx": []
+    },
+    {
+     "name": "walkman-button-272973.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\walkman-button-272973.mp3",
+     "nested": null,
+     "in": 0.6,
+     "start": 22.2,
+     "end": 22.4,
+     "fx": []
+    }
+   ]
+  }
+ ]
+}

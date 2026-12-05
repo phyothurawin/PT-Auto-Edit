@@ -1,0 +1,49 @@
+#### SFX files (count across 8 edits, median length, edits used in)
+ 22   0.30s  p3,p4,p5  MAIN SOUND EFFECT [drums] (2) - Copy.mp3
+ 16   0.67s  p4,p5  pinterestdownloader.com-1746433500.73932.mp4
+ 15   0.73s  p3,p4,p5,p6  MacKeyboardTypeStd PE262902.wav
+ 14   0.33s  p6  mouse_left_click_1.wav
+ 12   1.13s  p4  Digital Typing Text 03.wav
+ 12   0.07s  p4,p5,p6  mechanical-plastic-click-08.wav
+ 11   0.20s  p2,p5,p6  walkman-button-272973.mp3
+ 10   0.53s  p4,p6  paper-movement-and-crumble.wav
+  8   3.78s  p2  video_2026-06-17_13-26-55 [drum].mp3
+  8   0.48s  p3,p4,p5  circuit-breaker-shaker-002.wav
+  7   0.77s  p3,p4,p5  rotary-phone-dialing.wav
+  7   1.20s  p6  Transition Woosh @adobebasics.mp3
+  7   0.23s  p6  SnapInsta.to_AQP0yVLCaNmw9j_LhEPkn1ICiYpQN3yh1vDlb1IWzUD-04sqiY3cjxLHDm92aRxr0QOztxAcaRogW
+  6   0.92s  p4,p5,p6  TICK TICK TICK TICK TICK TICK TICK.mp3
+  5  12.63s  p5,p6  Intro seeet [rebalanced].mp3
+  4   0.45s  p3,p4,p5  clicking-mechanical-pencil.wav
+  3   0.17s  p2  Identity[rebalanced].mp3
+  3  13.00s  p2  SFX and BG music[just music].mp3
+  3  19.13s  p4  Cannonball[rebalanced].mp3
+  3  23.87s  p6  Gun shot intro[rebalanced].mp3
+  2   0.23s  p1  Click Click click click.mp3
+  2   0.87s  p1  Crazy sfx.mp3
+  2   0.23s  p3  Film Transition Elements with Sound Effects - Think Make Push (1080p, h264, youtube).mp4
+  2   0.77s  p3  Home @adobebasics.wav
+  2   1.90s  p3,p4  whoosh-07-410877.mp3
+  2   0.25s  p4  gear-change-pack-2.wav
+  2   0.55s  p4,p5  camera-wind-and-shutter-click-2.wav
+  2   2.13s  p4,p6  Metallic Riser.mp3
+  2   0.57s  p4  pop-402324.mp3
+  2   0.50s  p5  new-notification-1-398650.mp3
+  2   0.23s  p6  Plastic_Card_Slides_Reader_in_Device_Swipes_OCM-0034-277.wav
+  1   1.97s  p1  Dylan sfx.mp3
+  1   0.60s  p1  Identity[SFX].mp3
+  1   1.44s  p1  woosh and impact.mp3
+  1  38.80s  p1  Music and sfx bg matt.mp3
+  1   0.80s  p2  FilmBurn Sc SFX 01.wav
+  1   0.87s  p3  Ti Ti Ti digital.mp3
+  1   2.03s  p3  click-buttons-ui-menu-sounds-effects-button-7-203601.mp3
+  1   0.07s  p3  Tic.wav
+  1   0.70s  p3  wirling-t-shirt-2.wav
+  1   0.87s  p4  Eytan Krief - Slick UI - Short Click.wav
+  1   2.00s  p4  Woosh 02.mp3
+  1   0.47s  p4  MAIN notifications-sound-127856.mp3
+  1   1.47s  p4  little-bell-14606.mp3
+  1   1.83s  p4  video_2026-05-15_15-07-07.mp4
+  1   0.90s  p5  camera-olympus-sp510uz-shutter-and-focusing-mono.wav
+  1   0.50s  p6  message-envoye-iphone-apple-391098.mp3
+folders: [('D:\\VIDEO EDITING Items\\SFX\\1. COLLECT', 89), ('D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select', 71), ('D:\\VIDEO EDITING Items\\SFX\\2. IG SFX', 17), ('D:\\VIDEO EDITING Items\\SFX', 14), ('D:\\VIDEO EDITING Items\\SFX\\2. IG SFX\\New SFX', 7), ('D:\\VIDEO EDITING Items\\SFX\\Tactile Sounds', 6), ('D:\\VIDEO EDITING Items\\SFX\\Mechanical Sounds', 4), ('D:\\VIDEO EDITING Items\\SFX\\MUSICS', 3)]

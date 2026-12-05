@@ -1,0 +1,341 @@
+﻿"""Fast tests for the layered editor (no video needed): time mapping, subtitle words, the ASS file and the ffmpeg command."""
+import subprocess, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent.parent))
+import pytest
+import editor
+
+WORDS = [["Hello", 0.0, 0.4], ["brave", 0.4, 0.8], ["new", 0.8, 1.1], ["world.", 1.1, 1.6], ["Next", 3.0, 3.4], ["line", 3.4, 3.8]]
+P = {"width": 1080, "height": 1920, "fps": 30, "duration": 5.0, "source": "x.mp4", "segs": [[0.0, 5.0]], "layers": [], "color": dict(editor.COLOR0)}
+needs_fonts = pytest.mark.skipif(not editor.fonts(), reason="no fonts folder on this machine")
+
+
+def sb(preset="build", **kw):
+    s = editor.new_subs(preset); s.update(kw); return s
+
+
+def test_to_clip_and_windows_with_a_cut():
+    segs = [(0.0, 2.0), (4.0, 6.0)]
+    assert editor.to_clip(1.0, segs) == 1.0
+    assert editor.to_clip(3.0, segs) is None
+    assert editor.to_clip(5.0, segs) == 3.0
+    assert editor.windows(1.0, 5.0, segs) == [(1.0, 2.0), (2.0, 3.0)]
+    assert editor.windows(2.5, 3.5, segs) == []
+
+
+def test_all_at_once_makes_one_event_per_line():
+    ev = editor.sub_events(WORDS, sb("chunky", words=2), [(0.0, 5.0)])
+    assert [" ".join(p["t"] for p in e["parts"]) for e in ev] == ["HELLO BRAVE", "NEW WORLD.", "NEXT LINE"]
+    assert all(p["st"] == "on" for e in ev for p in e["parts"])
+
+
+def test_build_up_reveals_one_more_word_each_step():
+    ev = editor.sub_events(WORDS, sb("build", words=4, upper=False), [(0.0, 5.0)])
+    first = [e for e in ev if e["parts"][0]["t"] == "Hello"]
+    assert len(first) == 4
+    assert [sum(p["st"] != "off" for p in e["parts"]) for e in first] == [1, 2, 3, 4]
+    assert all(a["e"] <= b["s"] + 1e-6 for a, b in zip(ev, ev[1:]))
+
+
+def test_line_breaks_at_sentence_end_and_pause():
+    ev = editor.sub_events(WORDS, sb("chunky", words=8), [(0.0, 5.0)])
+    assert len(ev) == 2
+
+
+def test_cut_out_words_are_dropped():
+    ev = editor.sub_events(WORDS, sb("chunky", words=8), [(0.0, 2.0)])
+    assert all("NEXT" not in p["t"] for e in ev for p in e["parts"])
+
+
+@needs_fonts
+def test_font_ratio_is_line_height_over_em():
+    assert 1.0 <= editor.font_ratio("Poppins-Bold.ttf") <= 2.0
+
+
+@needs_fonts
+def test_ass_file_has_script_style_and_dialogue():
+    a = editor.build_ass(P, sb("pop"), [(0.0, 5.0)], WORDS)
+    assert "PlayResX: 1080" in a and "PlayResY: 1920" in a and a.count("Dialogue:") >= 3
+    assert "\\an5\\pos(540,1382)" in a
+    assert "{" not in editor.build_ass(P, sb("pop"), [(0.0, 5.0)], [["a{b}", 0, 1]]).split("Dialogue:")[1].split("}")[-1]
+
+
+@needs_fonts
+def test_text_png_is_cached_and_sized(tmp_path, monkeypatch):
+    monkeypatch.setattr(editor, "CACHE", tmp_path)
+    spec = {"text": "Hi there", "font": "Poppins-Bold.ttf", "size": .06, "color": "#FFFFFF", "stroke": .003, "scolor": "#000000", "maxw": .8}
+    f1, w, h = editor.render_text(spec, 1080, 1920); f2, w2, h2 = editor.render_text(spec, 1080, 1920)
+    assert f1 == f2 and f1.exists() and (w, h) == (w2, h2) and 0 < w < 1080 and h > 60
+    f3, *_ = editor.render_text({**spec, "color": "#FF0000"}, 1080, 1920)
+    assert f3 != f1
+
+
+@needs_fonts
+def test_ffmpeg_command_lays_layers_in_order(tmp_path, monkeypatch):
+    monkeypatch.setattr(editor, "CACHE", tmp_path)
+    logo = tmp_path / "logo.png"; logo.write_bytes(b"x")
+    p = {**P, "subs": sb("build"), "layers": [
+        {"type": "text", "text": "Hello", "font": "Poppins-Bold.ttf", "size": .06, "color": "#FFFFFF", "x": .5, "y": .2, "t0": 1, "t1": 3},
+        {"type": "image", "path": str(logo), "x": .8, "y": .1, "w": .2, "t0": 0, "t1": 2}]}
+    d = tmp_path / "proj"; d.mkdir(); (d / "words.json").write_text('[["Hi",0,0.4]]')
+    c = editor.build_cmd(d, p); g = c[c.index("-filter_complex") + 1]
+    assert g.index("overlay") < g.rindex("overlay") < g.index("ass=")
+    assert "between(t,1.000,3.000)" in g and "between(t,0.000,2.000)" in g
+    assert c.count("-i") == 3
+    assert "0:a?" in c and "0:a?" not in editor.build_cmd(d, p, audio=False)
+
+
+def test_empty_project_still_makes_a_valid_graph(tmp_path):
+    d = tmp_path; p = {**P, "subs": {**sb(), "on": False}}
+    g = editor.build_cmd(d, p); assert "null" in g[g.index("-filter_complex") + 1]
+
+
+def test_clean_segs_sorts_clips_and_never_goes_empty():
+    assert editor.clean_segs([[3, 9], [0, 1]], 5) == [[0.0, 1.0], [3.0, 5.0]]
+    assert editor.clean_segs([[2, 2.01]], 5) == [[0.0, 5.0]]
+    assert editor.merged([[0, 1], [1, 2], [3, 4]]) == [(0, 2), (3, 4)]
+
+
+def test_color_filter_is_empty_until_a_slider_moves():
+    assert editor.color_filter(dict(editor.COLOR0)) == ""
+    f = editor.color_filter({**editor.COLOR0, "contrast": 1.2, "warm": .5})
+    assert "eq=brightness=0.000:contrast=1.200" in f and "colorbalance" in f
+
+
+def test_output_folder_follows_the_setting(tmp_path, monkeypatch):
+    monkeypatch.setattr(editor, "settings", lambda: {"out_dir": ""})
+    assert editor.out_folder(tmp_path) == tmp_path / "export"
+    monkeypatch.setattr(editor, "settings", lambda: {"out_dir": str(tmp_path / "mine")})
+    assert editor.out_folder(tmp_path) == tmp_path / "mine"
+
+
+def test_cuts_become_trim_and_concat_and_broll_sits_under_text(tmp_path, monkeypatch):
+    monkeypatch.setattr(editor, "CACHE", tmp_path); monkeypatch.setattr(editor, "has_audio", lambda p: True)
+    clipf = tmp_path / "b.mp4"; clipf.write_bytes(b"x")
+    p = {**P, "subs": {**sb(), "on": False}, "segs": [[0.0, 1.0], [2.0, 5.0]], "color": {**editor.COLOR0, "sat": 1.3}, "layers": [
+        {"type": "text", "text": "Hi", "font": editor.fonts()[0]["file"] if editor.fonts() else "x", "size": .05, "color": "#FFFFFF", "x": .5, "y": .2, "t0": 0, "t1": 1},
+        {"type": "broll", "path": str(clipf), "track": 1, "in": 1.5, "x": .5, "y": .5, "w": 1, "t0": 2.5, "t1": 4}]}
+    if not editor.fonts(): p["layers"].pop(0)
+    c = editor.build_cmd(tmp_path, p); g = c[c.index("-filter_complex") + 1]
+    assert g.count("trim=start=") >= 3 and "concat=n=2:v=1:a=1" in g and "[am]" in c
+    assert "saturation=1.300" in g and "trim=start=1.500" in g
+    assert "between(t,1.500,3.000)" in g  # 2.5..4 in source = 1.5..3.0 after the cut
+    if editor.fonts(): assert g.index("trim=start=1.500") < g.index("format=rgba")
+    assert "[1:a]" in g and "amix" in g  # B-roll's own sound is mixed in (its track is not muted)
+
+
+
+
+def fx_layer(kind, **kw): return {"type": "fx", "kind": kind, "strength": .7, "size": .5, "t0": 0, "t1": 2, **kw}
+
+
+def test_effects_sit_above_broll_and_below_text(tmp_path):
+    d = tmp_path; p = {**P, "subs": {**sb(), "on": False}, "layers": [
+        {"type": "text", "text": "Hi", "font": "Poppins-Bold.ttf", "size": .06, "color": "#FFFFFF", "x": .5, "y": .2, "t0": 0, "t1": 2}, fx_layer("vignette")]}
+    g = editor.build_cmd(d, p); g = g[g.index("-filter_complex") + 1]
+    assert g.index("vignette") < g.index("overlay")
+
+
+@pytest.mark.parametrize("kind", list(editor.FX_KINDS))
+@pytest.mark.parametrize("part", [False, True])
+def test_every_effect_really_runs_in_ffmpeg(tmp_path, kind, part):
+    src = tmp_path / "t.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=320x568:r=25:d=2", "-pix_fmt", "yuv420p", str(src)], check=True)
+    p = {**P, "source": str(src), "width": 320, "height": 568, "duration": 2.0, "segs": [[0.0, 2.0]], "subs": {**sb(), "on": False},
+         "layers": [fx_layer(kind, t0=.5, t1=1.5) if part else fx_layer(kind)]}
+    out = tmp_path / "o.png"
+    r = subprocess.run(editor.build_cmd(tmp_path, p, audio=False) + ["-ss", "1", "-frames:v", "1", str(out)], capture_output=True)
+    assert r.returncode == 0, r.stderr.decode()[-400:]
+    assert out.exists() and out.stat().st_size > 1000
+
+
+def test_blend_screen_only_changes_inside_the_layer(tmp_path):
+    import numpy as np
+    from PIL import Image
+    src, pic = tmp_path / "grey.mp4", tmp_path / "white.png"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=0x404040:s=320x568:r=25:d=2", "-pix_fmt", "yuv420p", str(src)], check=True)
+    im = Image.new("RGBA", (40, 40), (0, 0, 0, 0)); im.paste((255, 255, 255, 255), (0, 0, 40, 40)); im.save(pic)
+    out = tmp_path / "b.png"
+    p = {**P, "source": str(src), "width": 320, "height": 568, "duration": 2.0, "segs": [[0.0, 2.0]], "subs": {**sb(), "on": False},
+         "layers": [{"type": "image", "path": str(pic), "x": .5, "y": .5, "w": .2, "t0": 0, "t1": 2, "blend": "screen"}]}
+    r = subprocess.run(editor.build_cmd(tmp_path, p, audio=False) + ["-ss", "1", "-frames:v", "1", str(out)], capture_output=True)
+    assert r.returncode == 0, r.stderr.decode()[-400:]
+    a = np.asarray(Image.open(out).convert("RGB"), dtype=int)
+    assert a[284, 160].min() > 200 and abs(int(a[20, 20, 0]) - 0x40) < 8
+
+
+def test_transition_and_sound_layers_export_with_sound(tmp_path):
+    src, tr, snd, out = tmp_path / "t.mp4", tmp_path / "tr.mp4", tmp_path / "s.wav", tmp_path / "o.mp4"
+    ff = lambda *a: subprocess.run(["ffmpeg", "-v", "error", "-y", *a], check=True)
+    ff("-f", "lavfi", "-i", "testsrc2=s=320x568:r=25:d=2", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-shortest", "-pix_fmt", "yuv420p", "-c:a", "aac", str(src))
+    ff("-f", "lavfi", "-i", "color=c=black:s=320x568:r=25:d=1", "-f", "lavfi", "-i", "sine=f=660:d=1", "-shortest", "-pix_fmt", "yuv420p", "-c:a", "aac", str(tr))
+    ff("-f", "lavfi", "-i", "sine=f=440:d=1", str(snd))
+    p = {**P, "source": str(src), "width": 320, "height": 568, "duration": 2.0, "segs": [[0.0, 2.0]], "subs": {**sb(), "on": False},
+         "layers": [{"type": "transition", "path": str(tr), "x": .5, "y": .5, "w": 1, "blend": "screen", "t0": .5, "t1": 1.5},
+                    {"type": "sound", "path": str(snd), "vol": 1, "t0": .5, "t1": 1.2}]}
+    r = subprocess.run(editor.build_cmd(tmp_path, p) + ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", str(out)], capture_output=True)
+    assert r.returncode == 0, r.stderr.decode()[-400:]
+    kinds = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(out)], capture_output=True, text=True).stdout
+    assert "audio" in kinds
+
+
+def test_transition_keeps_its_attached_sound_without_a_sound_layer(tmp_path):
+    src, tr, snd, out = tmp_path / "t.mp4", tmp_path / "tr.mp4", tmp_path / "s.wav", tmp_path / "o.mp4"
+    ff = lambda *a: subprocess.run(["ffmpeg", "-v", "error", "-y", *a], check=True)
+    ff("-f", "lavfi", "-i", "testsrc2=s=320x568:r=25:d=2", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-shortest", "-pix_fmt", "yuv420p", "-c:a", "aac", str(src))
+    ff("-f", "lavfi", "-i", "color=c=black:s=320x568:r=25:d=1", "-pix_fmt", "yuv420p", str(tr))
+    ff("-f", "lavfi", "-i", "sine=f=440:d=1", str(snd))
+    p = {**P, "source": str(src), "width": 320, "height": 568, "duration": 2.0, "segs": [[0.0, 2.0]], "subs": {**sb(), "on": False},
+         "layers": [{"type": "transition", "path": str(tr), "x": .5, "y": .5, "w": 1, "blend": "screen", "t0": .5, "t1": 1.5,
+                     "sfx": str(snd), "sfx_vol": 1, "sfx_at": .2, "sfx_len": .5}]}
+    r = subprocess.run(editor.build_cmd(tmp_path, p) + ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", str(out)], capture_output=True)
+    assert r.returncode == 0, r.stderr.decode()[-400:]
+    kinds = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(out)], capture_output=True, text=True).stdout
+    assert "audio" in kinds
+
+
+def test_switched_off_effect_changes_nothing(tmp_path):
+    p = {**P, "subs": {**sb(), "on": False}, "layers": [fx_layer("blur", off=True)]}
+    g = editor.build_cmd(tmp_path, p); assert "gblur" not in g[g.index("-filter_complex") + 1]
+
+REF = Path(__file__).parent / "ref"
+
+
+def frame_of(tmp_path, layers):
+    src = tmp_path / "t.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=320x568:r=25:d=2", "-pix_fmt", "yuv420p", str(src)], check=True)
+    p = {**P, "source": str(src), "width": 320, "height": 568, "duration": 2.0, "segs": [[0.0, 2.0]], "subs": {**sb(), "on": False}, "layers": layers}
+    out = tmp_path / "f.png"
+    r = subprocess.run(editor.build_cmd(tmp_path, p, audio=False) + ["-ss", "1", "-frames:v", "1", str(out)], capture_output=True)
+    assert r.returncode == 0, r.stderr.decode()[-400:]
+    return out
+
+
+@pytest.mark.parametrize("kind", list(editor.FX_KINDS) + ["none"])
+def test_exported_frame_matches_the_saved_reference(tmp_path, kind):
+    """Visual check: a frame of a fixed test picture with the effect must look like the picture saved in tests/ref.
+    Delete a reference file (after checking the new look by eye) to make a new one."""
+    import numpy as np
+    from PIL import Image
+    got = frame_of(tmp_path, [fx_layer(kind)] if kind != "none" else [])
+    ref = REF / f"{kind}.png"
+    if not ref.exists():
+        REF.mkdir(exist_ok=True); Image.open(got).convert("RGB").save(ref)
+    a = np.asarray(Image.open(got).convert("RGB"), dtype=float); b = np.asarray(Image.open(ref).convert("RGB"), dtype=float)
+    assert a.shape == b.shape and np.abs(a - b).mean() < 2.0
+
+
+def test_every_effect_really_changes_the_picture(tmp_path):
+    import numpy as np
+    from PIL import Image
+    base = np.asarray(Image.open(frame_of(tmp_path, [])).convert("RGB"), dtype=float)
+    for kind in editor.FX_KINDS:
+        d = np.abs(np.asarray(Image.open(frame_of(tmp_path, [fx_layer(kind)])).convert("RGB"), dtype=float) - base).mean()
+        assert d > 1.0, kind
+
+
+def test_motion_layer_exports_as_plain_text_for_now(tmp_path):
+    m = {"type": "motion", "anim": "pop", "d": 1, "text": "Hello", "font": "Poppins-Bold.ttf", "size": .06, "color": "#FFFFFF", "x": .5, "y": .3, "t0": 0, "t1": 2}
+    t = {**m, "type": "text"}; del t["anim"], t["d"]
+    mk = lambda L: editor.build_cmd(tmp_path, {**P, "subs": {**sb(), "on": False}, "layers": [L]})
+    assert mk(m)[mk(m).index("-filter_complex") + 1].count("overlay") == mk(t)[mk(t).index("-filter_complex") + 1].count("overlay") == 1
+
+
+def test_motion_library_saves_cleans_and_falls_back(tmp_path, monkeypatch):
+    monkeypatch.setattr(editor, "MOTION_FILE", tmp_path / "lib.json"); monkeypatch.setattr(editor, "APPDATA", tmp_path)
+    monkeypatch.setattr(editor, "HERE", tmp_path)
+    defaults = editor.MOTION_DEFAULT + editor.GFX_PRESETS + editor.PFX_PRESETS
+    assert [m["id"] for m in editor.motion_lib()] == [m["id"] for m in defaults]
+    out = editor.save_motion_lib([{"name": "My Pop!", "code": "tl.to(T.el,{x:1})"}, {"name": "My Pop!", "code": "x"}, {"name": "empty", "code": "  "}, "junk"])
+    assert [m["id"] for m in out] == ["my-pop", "my-pop-2"] + [m["id"] for m in editor.GFX_PRESETS + editor.PFX_PRESETS]
+    assert editor.motion_lib() == out
+
+
+def test_reload_folder_templates_without_losing_edits_or_hidden_state(tmp_path, monkeypatch):
+    monkeypatch.setattr(editor, "HERE", tmp_path)
+    monkeypatch.setattr(editor, "APPDATA", tmp_path)
+    monkeypatch.setattr(editor, "MOTION_FILE", tmp_path / "library" / "motions.json")
+    folder = tmp_path / "templates"
+    folder.mkdir()
+    scene = folder / "ui-panel.js"
+    scene.write_text("// Name: Panel\nexport function initMotion(host) {}", encoding="utf8")
+    old = {"id": "ui-panel", "name": "Panel", "kind": "scene", "code": scene.read_text(), "defaults": {"sc": .8}}
+    editor.write_template_file(editor.MOTION_FILE, [old])
+    assert editor.motion_lib()[0]["sourcePath"] == str(scene)
+    scene.write_text(scene.read_text().replace("Panel", "Card"), encoding="utf8")
+    graphic = folder / "New shape.js"
+    graphic.write_text("// Kind: graphic\ntl.from(T.el, {x: 50});", encoding="utf8")
+    items = editor.motion_lib()
+    assert next(m for m in items if m["id"] == "ui-panel")["name"] == "Card"
+    shape = next(m for m in items if m["sourcePath"] == str(graphic))
+    assert shape["kind"] == "graphic"
+    shape["hidden"] = True
+    graphic.write_text("// Kind: graphic\ntl.from(T.el, {x: 20});", encoding="utf8")
+    editor.save_motion_lib(items)
+    shape = next(m for m in editor.motion_lib() if m["id"] == shape["id"])
+    assert shape["hidden"] and "x: 20" in shape["code"]
+    editor.write_template_file(editor.MOTION_FILE, [{**old, "name": "My customised panel"}])
+    assert editor.motion_lib()[0]["sourcePath"] == str(editor.MOTION_FILE)
+
+
+@needs_fonts
+@pytest.mark.skipif(not (Path.home() / "AppData/Roaming/npm/node_modules/puppeteer").exists(), reason="Puppeteer is not installed")
+def test_moving_text_is_rendered_frame_by_frame_and_cached(tmp_path, monkeypatch):
+    import numpy as np
+    from PIL import Image
+    monkeypatch.setattr(editor, "CACHE", tmp_path / "cache")
+    src = tmp_path / "t.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=black:s=320x568:r=25:d=3", "-pix_fmt", "yuv420p", str(src)], check=True)
+    L = {"type": "motion", "anim": "pop", "d": 1, "text": "Hello", "font": editor.fonts()[0]["file"], "size": .1, "color": "#FFFFFF", "stroke": 0, "shadow": 0, "bg": "", "upper": False, "maxw": .8, "align": "center", "x": .5, "y": .5, "t0": 0, "t1": 3}
+    p = {**P, "source": str(src), "width": 320, "height": 568, "duration": 3.0, "segs": [[0.0, 3.0]], "subs": {**sb(), "on": False}, "layers": [L]}
+    mc = editor.motion_clips(p); folder, meta = mc[id(L)]
+    assert meta["frames"] > 20 and (folder / "0001.png").exists() and Image.open(folder / "0001.png").mode == "RGBA"
+    assert editor.motion_clips(p)[id(L)][0] == folder  # second call reuses the frames
+    def grab(t):
+        out = tmp_path / f"f{t}.png"; r = subprocess.run(editor.build_cmd(tmp_path, p, audio=False) + ["-ss", str(t), "-frames:v", "1", str(out)], capture_output=True); assert r.returncode == 0, r.stderr.decode()[-400:]
+        return np.asarray(Image.open(out).convert("L"), dtype=int).sum()
+    early, late, end = grab(.1), grab(1.5), grab(2.8)
+    assert early < late * .6 and late == end  # the text grows in, then the last frame stays
+
+
+def test_editor_page_has_no_garbled_characters():
+    s = (Path(editor.HERE) / 'editor.html').read_bytes()
+    assert not s.startswith(b'\xef\xbb\xbf') and b'\xc3\xa2\xe2\x82\xac' not in s  # a double-encoded save turns arrows and dots into letters like 'a-hat'
+
+
+
+def test_audio_filter_and_silence_cut(monkeypatch, tmp_path):
+    assert editor.audio_filter(None) == ""
+    f = editor.audio_filter({"clean": True, "gain": 6})
+    assert "afftdn" in f and "volume=6.0dB" in f and "alimiter" in f
+    monkeypatch.setattr(editor, "has_audio", lambda p: True)
+    c = editor.build_cmd(tmp_path, {**P, "subs": {**sb(), "on": False}, "audio": {"clean": True, "gain": -3}})
+    assert "[0:a]highpass" in c[c.index("-filter_complex") + 1] and "[mx]" in c
+    monkeypatch.setattr(editor, "find_silences", lambda s, db, m: [(1.0, 2.0), (4.9, 5.0)])
+    assert editor.cut_silences({**P}) == [[0.0, 1.12], [1.88, 5.0]]
+
+
+def test_alpha_broll_uses_vp9_decoder(monkeypatch, tmp_path):
+    monkeypatch.setattr(editor, "has_audio", lambda p: False)
+    f = tmp_path / "c.webm"; f.write_bytes(b"x")
+    p = {**P, "subs": {**sb(), "on": False}, "layers": [{"type": "broll", "path": str(f), "alpha": True, "in": 0, "w": 1, "t0": 1, "t1": 3}]}
+    c = editor.build_cmd(tmp_path, p)
+    assert c[c.index(str(f)) - 3:c.index(str(f))] == ["-c:v", "libvpx-vp9", "-i"] and "yuva420p" in c[c.index("-filter_complex") + 1]
+
+
+def test_broll_scale_and_position(monkeypatch, tmp_path):
+    monkeypatch.setattr(editor, "has_audio", lambda p: False)
+    f = tmp_path / "c.mp4"; f.write_bytes(b"x")
+    def fc(**kw):
+        p = {**P, "subs": {**sb(), "on": False}, "layers": [{"type": "broll", "path": str(f), "in": 0, "w": 1, "t0": 1, "t1": 3, **kw}]}
+        c = editor.build_cmd(tmp_path, p); return c[c.index("-filter_complex") + 1]
+    assert "overlay=x=0:y=0" in fc()
+    z = fc(w=1.5, x=.6, y=.4)
+    assert "scale=1620:2880" in z and "x=W*0.6000-w/2:y=H*0.4000-h/2" in z
+
+
+def test_motion_library_keeps_text_scenes_whole(tmp_path, monkeypatch):
+    monkeypatch.setattr(editor, "MOTION_FILE", tmp_path / "lib.json"); monkeypatch.setattr(editor, "APPDATA", tmp_path)
+    big = "export function initMotion(root){}\n" + "// x\n" * 50000
+    out = editor.save_motion_lib([{"name": "Scene", "kind": "scene", "code": big}])
+    assert out[0]["kind"] == "scene" and out[0]["code"] == big

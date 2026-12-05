@@ -1,0 +1,52 @@
+{
+ "project": "p1.xml",
+ "sequence": "1. The Deal That Fell Apart After We Already Made Commitments backup",
+ "tracks": [
+  {
+   "track": "V1",
+   "items": [
+    {
+     "name": "1. The Deal That Fell Apart After We Already Made Commitments.MOV",
+     "path": "D:\\MY WORK\\EMERGE Roy Kek\\04_Production\\November\\Week 4\\1. The Deal That Fell Apart After We Already Made Commitments.MOV",
+     "nested": null,
+     "in": 1.237657399970868,
+     "start": 0.0,
+     "end": 31.94494099924808,
+     "fx": []
+    },
+    {
+     "name": "1. The Deal That Fell Apart After We Already Made Commitments.MOV",
+     "path": "D:\\MY WORK\\EMERGE Roy Kek\\04_Production\\November\\Week 4\\1. The Deal That Fell Apart After We Already Made Commitments.MOV",
+     "nested": null,
+     "in": 33.182598399218946,
+     "start": 31.94494099924808,
+     "end": 41.17719619903077,
+     "fx": []
+    }
+   ]
+  },
+  {
+   "track": "A1",
+   "items": [
+    {
+     "name": "1. The Deal That Fell Apart After We Already Made Commitments.MOV",
+     "path": "D:\\MY WORK\\EMERGE Roy Kek\\04_Production\\November\\Week 4\\1. The Deal That Fell Apart After We Already Made Commitments.MOV",
+     "nested": null,
+     "in": 1.237657399970868,
+     "start": 0.0,
+     "end": 31.94494099924808,
+     "fx": []
+    },
+    {
+     "name": "1. The Deal That Fell Apart After We Already Made Commitments.MOV",
+     "path": "D:\\MY WORK\\EMERGE Roy Kek\\04_Production\\November\\Week 4\\1. The Deal That Fell Apart After We Already Made Commitments.MOV",
+     "nested": null,
+     "in": 33.182598399218946,
+     "start": 31.94494099924808,
+     "end": 41.17719619903077,
+     "fx": []
+    }
+   ]
+  }
+ ]
+}

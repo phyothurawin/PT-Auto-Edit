@@ -1,0 +1,40 @@
+/* scene-core.js: runs a "text scene" (an After Effects to GSAP export with an initMotion function). The editor preview and the export frame renderer both use this. */
+(function () {
+  const RE = /const (\w+_text_content) = "((?:[^"\\]|\\.)*)";/g;
+  const CRE = /const (\w+_color) = "(#[0-9a-fA-F]{3,8})";/g;  // a scene's editable colours (the UI templates name theirs like accent_color)
+  window.SCENE_CORE = {
+    words(code) { return [...code.matchAll(RE)].map(m => { try { return JSON.parse('"' + m[2] + '"'); } catch (e) { return m[2]; } }); },
+    colors(code) { return [...code.matchAll(CRE)].map(m => m[2]); },
+    // readable names for the word and colour boxes: "value_text_content" -> "Value", "accent_color" -> "Accent"
+    labels(code, colors) { return [...code.matchAll(colors ? CRE : RE)].map(m => { const n = m[1].replace(/_text_content$|_color$/, "").replace(/_/g, " "); return n.charAt(0).toUpperCase() + n.slice(1); }); },
+    // opt.colors replaces the scene's colours in order; opt.scale (1 = as designed) grows or shrinks the whole scene about the frame centre
+    build(code, words, host, W, H, styles = [], opt = {}) {
+      if (window.CustomEase) gsap.registerPlugin(CustomEase);
+      const sz = /\/\/ Size:\s*(\d+)x(\d+)/.exec(code), VW = sz ? +sz[1] : 2160, VH = sz ? +sz[2] : 3840;  // the comp size the plugin wrote in its header; older exports are 2160x3840
+      const s = Math.min(5, Math.max(.05, +opt.scale || 1)), vw = VW / s, vh = VH / s;
+      host.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${(VW - vw) / 2} ${(VH - vh) / 2} ${vw} ${vh}" width="${W}" height="${H}" preserveAspectRatio="xMidYMid meet" style="display:block;overflow:visible"><g class="main-group"></g></svg>`;
+      const indices = new Map();
+      let src = code.replace(/export\s+function\s+initMotion/, "function initMotion").replace(RE, (m, n) => {
+        const i = indices.size, w = words?.[i];
+        indices.set(n, i);
+        return w == null ? m : `const ${n} = ${JSON.stringify(String(w))};`;
+      });
+      let ci = 0; src = src.replace(CRE, (m, n) => { const c = opt.colors?.[ci++]; return /^#[0-9a-fA-F]{3,8}$/.test(c || "") ? `const ${n} = "${c}";` : m; });
+      if (styles.some(Boolean)) src = src.replace(/(\w+)\.textContent\s*=\s*(\w+);/g, (m, node, name) =>
+        indices.has(name) ? `${m} ${node}.setAttribute("data-motion-word", "${indices.get(name)}");` : m);
+      const tl = new Function("gsap", "CustomEase", "host", src + "\nreturn initMotion(host);")(gsap, window.CustomEase, host);
+      tl.pause();
+      host.querySelectorAll("text[data-motion-word]").forEach(node => {
+        const style = styles[+node.dataset.motionWord];
+        if (!style) return;
+        if (style.font) node.style.fontFamily = JSON.stringify("f:" + style.font) + ", sans-serif";
+        const group = document.createElementNS(node.namespaceURI, "g");
+        group.style.transformBox = "fill-box";
+        group.style.transformOrigin = "center";
+        group.style.transform = `translate(${(style.x || 0) * Math.max(VW, VH * W / H) / 100}px, ${(style.y || 0) * Math.max(VH, VW * H / W) / 100}px) scale(${(style.scale ?? 100) / 100})`;
+        node.before(group); group.appendChild(node);
+      });
+      return tl;
+    }
+  };
+})();

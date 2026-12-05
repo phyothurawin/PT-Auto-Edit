@@ -1,0 +1,2760 @@
+{
+ "project": "p6.xml",
+ "sequence": "5 Claude Settings High Edit",
+ "tracks": [
+  {
+   "track": "V1",
+   "items": [
+    {
+     "name": "m2-res_1080p.mp4",
+     "path": "D:\\MY WORK\\AI Native Founder\\Anthropic Videos\\m2-res_1080p.mp4",
+     "nested": null,
+     "in": 30.466666666666665,
+     "start": 0.1,
+     "end": 4.5,
+     "fx": [
+      {
+       "match": "AE.ADBE Motion",
+       "name": "Motion",
+       "params": {
+        "Position": "0.5:0.30312499403953552",
+        "Scale": "195.",
+        "Scale Width": "100.",
+        " ": "true",
+        "Rotation": "0.",
+        "Anchor Point": "0.5:0.5",
+        "Anti-flicker Filter": "0.",
+        "Crop Left": "0.",
+        "Crop Top": "0.",
+        "Crop Right": "0.",
+        "Crop Bottom": "0."
+       }
+      }
+     ]
+    },
+    {
+     "name": "work in project.mp4",
+     "path": "D:\\MY WORK\\AI Native Founder\\Footages\\Trimmed\\work in project.mp4",
+     "nested": null,
+     "in": 0.0,
+     "start": 4.5,
+     "end": 7.6,
+     "fx": [
+      {
+       "match": "AE.ADBE Motion",
+       "name": "Motion",
+       "params": {
+        "Position": "0.76944446563720703:0.30312499403953552",
+        "Scale": "195.",
+        "Scale Width": "100.",
+        " ": "true",
+        "Rotation": "0.",
+        "Anchor Point": "0.5:0.5",
+        "Anti-flicker Filter": "0.",
+        "Crop Left": "0.",
+        "Crop Top": "0.",
+        "Crop Right": "0.",
+        "Crop Bottom": "0."
+       }
+      }
+     ]
+    },
+    {
+     "name": "5 Claude Settings Linked Comp 02Install Claude code.aep_Rendered.mov",
+     "path": "D:\\Documents\\Adobe\\Premiere Pro\\Rendered Files\\5 Claude Settings Linked Comp 02Install Claude code.aep_Rendered.mov",
+     "nested": null,
+     "in": 0.0,
+     "start": 7.6,
+     "end": 8.766666666666667,
+     "fx": []
+    },
+    {
+     "name": "m2-res_1080p.mp4",
+     "path": "D:\\MY WORK\\AI Native Founder\\Anthropic Videos\\m2-res_1080p.mp4",
+     "nested": null,
+     "in": 1.1666666666666667,
+     "start": 8.766666666666667,
+     "end": 14.033333333333333,
+     "fx": [
+      {
+       "match": "AE.ADBE Motion",
+       "name": "Motion",
+       "params": {
+        "Position": "0.5:0.30312499403953552",
+        "Scale": "195.",
+        "Scale Width": "100.",
+        " ": "true",
+        "Rotation": "0.",
+        "Anchor Point": "0.5:0.5",
+        "Anti-flicker Filter": "0.",
+        "Crop Left": "0.",
+        "Crop Top": "0.",
+        "Crop Right": "0.",
+        "Crop Bottom": "0."
+       }
+      }
+     ]
+    },
+    {
+     "name": "Color Matte",
+     "path": "1129270354",
+     "nested": null,
+     "in": 3600.0,
+     "start": 14.033333333333333,
+     "end": 25.033333333333335,
+     "fx": []
+    }
+   ]
+  },
+  {
+   "track": "V2",
+   "items": [
+    {
+     "name": "Getting started with connectors in Claude.ai.mp4",
+     "path": "D:\\MY WORK\\AI Native Founder\\Anthropic Videos\\Getting started with connectors in Claude.ai.mp4",
+     "nested": null,
+     "in": 7.466666666666667,
+     "start": 14.033333333333333,
+     "end": 14.633333333333333,
+     "fx": [
+      {
+       "match": "AE.ADBE Motion",
+       "name": "Motion",
+       "params": {
+        "Position": "0.5:0.30312499403953552",
+        "Scale": "195.",
+        "Scale Width": "100.",
+        " ": "true",
+        "Rotation": "0.",
+        "Anchor Point": "0.5:0.5",
+        "Anti-flicker Filter": "0.",
+        "Crop Left": "0.",
+        "Crop Top": "0.",
+        "Crop Right": "0.",
+        "Crop Bottom": "0."
+       }
+      }
+     ]
+    },
+    {
+     "name": "Getting started with projects in Claude.ai.mp4",
+     "path": "D:\\MY WORK\\AI Native Founder\\Anthropic Videos\\Getting started with projects in Claude.ai.mp4",
+     "nested": null,
+     "in": 163.5,
+     "start": 14.633333333333333,
+     "end": 25.033333333333335,
+     "fx": [
+      {
+       "match": "AE.ADBE Motion",
+       "name": "Motion",
+       "params": {
+        "Position": "0.5:0.2994791567325592",
+        "Scale": {
+         "keys": [
+          {
+           "t": 163.5,
+           "v": "144.",
+           "ease": [
+            5.0,
+            0.0,
+            0.0,
+            0.16666666666666666,
+            0.0,
+            0.0001
+           ]
+          },
+          {
+           "t": 164.03333333333333,
+           "v": "176.",
+           "ease": [
+            5.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.16666666666666666
+           ]
+          }
+         ]
+        },
+        "Scale Width": "100.",
+        " ": "true",
+        "Rotation": "0.",
+        "Anchor Point": "0.5:0.5",
+        "Anti-flicker Filter": "0.",
+        "Crop Left": "0.",
+        "Crop Top": "0.",
+        "Crop Right": "0.",
+        "Crop Bottom": "0."
+       }
+      }
+     ]
+    },
+    {
+     "name": "Color Matte",
+     "path": "1129270354",
+     "nested": null,
+     "in": 3600.0,
+     "start": 52.53333333333333,
+     "end": 56.3,
+     "fx": []
+    }
+   ]
+  },
+  {
+   "track": "V3",
+   "items": [
+    {
+     "name": "Color Matte",
+     "path": "1129270354",
+     "nested": null,
+     "in": 3600.0,
+     "start": 27.033333333333335,
+     "end": 27.866666666666667,
+     "fx": []
+    },
+    {
+     "name": "Color Matte",
+     "path": "1129270354",
+     "nested": null,
+     "in": 3600.0,
+     "start": 27.866666666666667,
+     "end": 41.733333333333334,
+     "fx": []
+    }
+   ]
+  },
+  {
+   "track": "V4",
+   "items": [
+    {
+     "name": "Graphic",
+     "path": "1196574294",
+     "nested": null,
+     "in": 3600.1666666666665,
+     "start": 14.266666666666667,
+     "end": 14.633333333333333,
+     "fx": [
+      {
+       "match": "AE.ADBE Graphic Group",
+       "name": "Vector Motion",
+       "params": {
+        "Position": "0.5:0.34322917461395264",
+        "Scale": "100.",
+        "Scale Width": "100.",
+        " ": "true",
+        "Rotation": "0.",
+        "Anchor Point": "0.5:0.5"
+       }
+      },
+      {
+       "match": "AE.ADBE Geometry",
+       "name": "Transform",
+       "params": {
+        "Anchor Point": "0.5:0.5",
+        "Position": "0.5:0.5",
+        "?": "true",
+        "Scale Height": {
+         "keys": [
+          {
+           "t": 3600.1666666666665,
+           "v": "106.",
+           "ease": [
+            5.0,
+            0.0,
+            0.0,
+            0.16666666666666666,
+            -32.78760515361625,
+            0.16666666666666666
+           ]
+          },
+          {
+           "t": 3600.7266666666665,
+           "v": "100.",
+           "ease": [
+            5.0,
+            0.0,
+            1.709249041675376,
+            0.16666666666666666,
+            0.0,
+            0.16666666666666666
+           ]
+          }
+         ]
+        },
+        "Scale Width": "100.",
+        "Skew": "0.",
+        "Skew Axis": "0.",
+        "Rotation": "0.",
+        "Opacity": "100.",
+        "Shutter Angle": "270.",
+        "Sampling": "0"
+       }
+      },
+      {
+       "match": "AE.Mettle SkyBox Digital Glitch",
+       "name": "VR Digital Glitch",
+       "params": {
+        "Auto VR Properties": "true",
+        "Frame Layout": "0",
+        "Horizontal Field of View": "360.",
+        "Vertical Field of View": "180.",
+        "Point of Interest": "0.5:0.5",
+        "POI Scale": "100.",
+        "POI Aspect": "0.",
+        "Master Amplitude": {
+         "keys": [
+          {
+           "t": 3600.1666666666665,
+           "v": "100.",
+           "ease": [
+            5.0,
+            0.0,
+            0.0,
+            0.16666666666666666,
+            -592.8717358844183,
+            0.16666666666666666
+           ]
+          },
+          {
+           "t": 3600.6066666666666,
+           "v": "0.",
+           "ease": [
+            5.0,
+            0.0,
+            0.0,
+            0.16666666666666666,
+            0.0,
+            0.16666666666666666
+           ]
+          }
+         ]
+        },
+        "Distortion": "false",
+        "Color Distortion": "80.",
+        "Geometry Distortion X": "20.",
+        "Geometry Distortion Y": "0.",
+        "Geometry Distortion Z": "0.",
+        "Distortion Complexity": "100.",
+        "Distortion Rate": "20.",
+        "Distortion Evolution": "0.",
+        "Color Evolution": "0.",
+        "Transform": "false",
+        "Scale X": "50.",
+        "Scale Y": "50.",
+        "Scale Z": "50.",
+        "Translate X": "0.",
+        "Translate Y": "0.",
+        "Translate Z": "0.",
+        "?": "false",
+        "Sub Settings": "false",
+        "Sub Influence": "95.",
+        "Sub Scaling": "50.",
+        "Noise": "false",
+        "Noise Strength": "0.",
+        "Noise Quantity": "100.",
+        "Noise Scale": "0.",
+        "Noise Evolution": "0.",
+        "Color Noise": "false",
+        "Random Seed": "0."
+       }
+      },
+      {
+       "match": "AE.ADBE Gaussian Blur 2",
+       "name": "Gaussian Blur (Legacy)",
+       "params": {
+        "Blurriness": {
+         "keys": [
+          {
+           "t": 3600.1666666666665,
+           "v": "18.",
+           "ease": [
+            5.0,
+            0.0,
+            0.0,
+            0.16666666666666666,
+            -219.81989208740103,
+            0.16666666666666666
+           ]
+          },
+          {
+           "t": 3600.5266666666666,
+           "v": "0.",
+           "ease": [
+            5.0,
+            0.0,
+            0.0,
+            0.16666666666666666,
+            0.0,
+            0.16666666666666666
+           ]
+          }
+         ]
+        },
+        "Blur Dimensions": "0",
+        " ": "true"
+       }
+      },
+      {
+       "match": "AE.ADBE Text",
+       "name": "Text",
+       "params": {
+        "Source Text": {
+         "text": [
+          "D3\"",
+          "Geologica-Black",
+          "m,C"
+         ]
+        },
+        "Transform": "false",
+        "Position": "0.49645832180976868:0.49971014643087985",
+        "Scale": "174.642974853516",
+        "Horizontal Scale": "174.642974853516",
+        " ": "false",
+        "Rotation": "0.",
+        "Opacity": "100.",
+        "Anchor Point": "0:0",
+        "?": "false",
+        "start": "-1.",
+        "end": "-1.",
+        "Parent Width": "0.",
+        "Parent Height": "0.",
+        "Parent Rotation": "0."
+       }
+      },
+      {
+       "match": "AE.ADBE Posterize Time",
+       "name": "Posterize Time",
+       "params": {
+        "Frame Rate": "7."
+       }
+      },
+      {
+       "match": "AE.ADBE Turbulent Displace",
+       "name": "Turbulent Displace",
+       "params": {
+        "Displacement": "0",
+        "Amount": "12.",
+        "Size": "14.5",
+        "Offset (Turbulence)": "0.5:0.5",
+        "Complexity": "1.",
+        "Evolution": {
+         "keys": [
+          {
+           "t": 3600.001777777778,
+           "v": "0.",
+           "ease": [
+            0.0,
+            0.0,
+            0.0,
+            0.16666666666666666,
+            348.1300403232626,
+            0.16666666666666666
+           ]
+          },
+          {
+           "t": 3601.058854034852,
+           "v": "368.",
+           "ease": [
+            0.0,
+            0.0,
+            348.1300403232626,
+            0.16666666666666666,
+            0.0,
+            0.16666666666666666
+           ]
+          }
+         ]
+        },
+        "Evolution Options": "false",
+        " ": "false",
+        "Cycle (in Revolutions)": {
+         "keys": [
+          {
+           "t": 3600.001777777778,
+           "v": "1",
+           "ease": [
+            0.0,
+            0.0,
+            0.0,
+            0.16666666666666666,
+            3.784958279788171,
+            0.16666666666666666
+           ]
+          },
+          {
+           "t": 3601.0585925969426,
+           "v": "5",
+           "ease": [
+            0.0,
+            0.0,
+            3.784958279788171,
+            0.16666666666666666,
+            34424.99986031331,
+            0.16666666666666666
+           ]
+          },
+          {
+           "t": 3601.058854034852,
+           "v": "14",
+           "ease": [
+            0.0,
+            0.0,
+            34424.99986031331,
+            0.16666666666666666,
+            0.0,
+            0.16666666666666666
+           ]
+          }
+         ]
+        },
+        "Random Seed": "false",
+        "Pinning": "2",
+        "Antialiasing for Best Quality": "0"
+       }
+      }
+     ]
+    },
+    {
+     "name": "5 Claude Settings Linked Comp 02Install Claude code.aep_Rendered_001.mov",
+     "path": "D:\\Documents\\Adobe\\Premiere Pro\\Rendered Files\\5 Claude Settings Linked Comp 02Install Claude code.aep_Rendered_001.mov",
+     "nested": null,
+     "in": 0.0,
+     "start": 25.033333333333335,
+     "end": 25.933333333333334,
+     "fx": []
+    },
+    {
+     "name": "Getting started with connectors in Claude.ai.mp4",
+     "path": "D:\\MY WORK\\AI Native Founder\\Anthropic Videos\\Getting started with connectors in Claude.ai.mp4",
+     "nested": null,
+     "in": 66.83333333333333,
+     "start": 25.933333333333334,
+     "end": 27.033333333333335,
+     "fx": [
+      {
+       "match": "AE.ADBE Motion",
+       "name": "Motion",
+       "params": {
+        "Position": "0.5:0.2994791567325592",
+        "Scale": {
+         "keys": [
+          {
+           "t": 66.83333333333333,
+           "v": "257.",
+           "ease": [
+            5.0,
+            0.0,
+            0.0,
+            0.16666666666666666,
+            0.0,
+            0.0001
+           ]
+          },
+          {
+           "t": 67.56495726495575,
+           "v": "196.",
+           "ease": [
+            5.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.16666666666666666
+           ]
+          }
+         ]
+        },
+        "Scale Width": "100.",
+        " ": "true",
+        "Rotation": "0.",
+        "Anchor Point": "0.5:0.5",
+        "Anti-flicker Filter": "0.",
+        "Crop Left": "0.",
+        "Crop Top": "0.",
+        "Crop Right": "0.",
+        "Crop Bottom": "0."
+       }
+      }
+     ]
+    },
+    {
+     "name": "Screen Recording 2026-07-30 163038.mp4",
+     "path": "D:\\MY WORK\\AI Native Founder\\Footages\\Screen Recording 2026-07-30 163038.mp4",
+     "nested": null,
+     "in": 2.966666666666667,
+     "start": 27.033333333333335,
+     "end": 27.866666666666667,
+     "fx": [
+      {
+       "match": "AE.ADBE Motion",
+       "name": "Motion",
+       "params": {
+        "Position": "0.5:0.2317708283662796",
+        "Scale": "83.",
+        "Scale Width": "100.",
+        " ": "true",
+        "Rotation": "0.",
+        "Anchor Point": "0.5:0.5",
+        "Anti-flicker Filter": "0.",
+        "Crop Left": "0.",
+        "Crop Top": "0.",
+        "Crop Right": "0.",
+        "Crop Bottom": "0."
+       }
+      }
+     ]
+    },
+    {
+     "name": "Screen Recording 2026-07-30 163118.mp4",
+     "path": "D:\\MY WORK\\AI Native Founder\\Footages\\Screen Recording 2026-07-30 163118.mp4",
+     "nested": null,
+     "in": 2.6666666666666665,
+     "start": 27.866666666666667,
+     "end": 28.5,
+     "fx": [
+      {
+       "match": "AE.ADBE Motion",
+       "name": "Motion",
+       "params": {
+        "Position": "0.5:0.25416666269302368",
+        "Scale": "116.",
+        "Scale Width": "100.",
+        " ": "true",
+        "Rotation": "0.",
+        "Anchor Point": "0.5:0.5",
+        "Anti-flicker Filter": "0.",
+        "Crop Left": "0.",
+        "Crop Top": "0.",
+        "Crop Right": "0.",
+        "Crop Bottom": "0."
+       }
+      }
+     ]
+    },
+    {
+     "name": "Screen Recording 2026-07-30 163153.mp4",
+     "path": "D:\\MY WORK\\AI Native Founder\\Footages\\Screen Recording 2026-07-30 163153.mp4",
+     "nested": null,
+     "in": 9.266666666666667,
+     "start": 28.5,
+     "end": 29.1,
+     "fx": [
+      {
+       "match": "AE.ADBE Motion",
+       "name": "Motion",
+       "params": {
+        "Position": "0.5:0.24583333730697632",
+        "Scale": "146.",
+        "Scale Width": "100.",
+        " ": "true",
+        "Rotation": "0.",
+        "Anchor Point": "0.5:0.5",
+        "Anti-flicker Filter": "0.",
+        "Crop Left": "0.",
+        "Crop Top": "0.",
+        "Crop Right": "0.",
+        "Crop Bottom": "0."
+       }
+      }
+     ]
+    },
+    {
+     "name": "Screen Recording 2026-07-30 163226.mp4",
+     "path": "D:\\MY WORK\\AI Native Founder\\Footages\\Screen Recording 2026-07-30 163226.mp4",
+     "nested": null,
+     "in": 1.6333333333333333,
+     "start": 29.1,
+     "end": 29.7,
+     "fx": [
+      {
+       "match": "AE.ADBE Motion",
+       "name": "Motion",
+       "params": {
+        "Position": "0.5:0.24635416269302368",
+        "Scale": "119.",
+        "Scale Width": "100.",
+        " ": "true",
+        "Rotation": "0.",
+        "Anchor Point": "0.5:0.5",
+        "Anti-flicker Filter": "0.",
+        "Crop Left": "0.",
+        "Crop Top": "0.",
+        "Crop Right": "0.",
+        "Crop Bottom": "0."
+       }
+      }
+     ]
+    },
+    {
+     "name": "Getting started with connectors in Claude.ai.mp4",
+     "path": "D:\\MY WORK\\AI Native Founder\\Anthropic Videos\\Getting started with connectors in Claude.ai.mp4",
+     "nested": null,
+     "in": 124.1,
+     "start": 29.7,
+     "end": 32.36666666666667,
+     "fx": [
+      {
+       "match": "AE.ADBE Motion",
+       "name": "Motion",
+       "params": {
+        "Position": "0.5:0.30312499403953552",
+        "Scale": "195.",
+        "Scale Width": "100.",
+        " ": "true",
+        "Rotation": "0.",
+        "Anchor Point": "0.5:0.5",
+        "Anti-flicker Filter": "0.",
+        "Crop Left": "0.",
+        "Crop Top": "0.",
+        "Crop Right": "0.",
+        "Crop Bottom": "0."
+       }
+      }
+     ]
+    },
+    {
+     "name": "Getting started with connectors in Claude.ai.mp4",
+     "path": "D:\\MY WORK\\AI Native Founder\\Anthropic Videos\\Getting started with connectors in Claude.ai.mp4",
+     "nested": null,
+     "in": 73.26666666666667,
+     "start": 32.36666666666667,
+     "end": 34.833333333333336,
+     "fx": [
+      {
+       "match": "AE.ADBE Motion",
+       "name": "Motion",
+       "params": {
+        "Position": "0.5:0.30312499403953552",
+        "Scale": "195.",
+        "Scale Width": "100.",
+        " ": "true",
+        "Rotation": "0.",
+        "Anchor Point": "0.5:0.5",
+        "Anti-flicker Filter": "0.",
+        "Crop Left": "0.",
+        "Crop Top": "0.",
+        "Crop Right": "0.",
+        "Crop Bottom": "0."
+       }
+      }
+     ]
+    },
+    {
+     "name": "5 Claude Settings Linked Comp 02Install Claude code.aep_Rendered_002.mov",
+     "path": "D:\\Documents\\Adobe\\Premiere Pro\\Rendered Files\\5 Claude Settings Linked Comp 02Install Claude code.aep_Rendered_002.mov",
+     "nested": null,
+     "in": 0.0,
+     "start": 34.833333333333336,
+     "end": 36.0,
+     "fx": []
+    },
+    {
+     "name": "Claude+Code+model+setup_+Opus+vs+Sonnet+vs+Haiku+compared+_Shorts+(1080,+youtube).mp4.mp4",
+     "path": "D:\\Download\\Claude+Code+model+setup_+Opus+vs+Sonnet+vs+Haiku+compared+_Shorts+(1080,+youtube).mp4.mp4",
+     "nested": null,
+     "in": 4.133333333333334,
+     "start": 36.0,
+     "end": 41.733333333333334,
+     "fx": [
+      {
+       "match": "AE.ADBE Motion",
+       "name": "Motion",
+       "params": {
+        "Position": "0.5:0.31666666269302368",
+        "Scale": "78.",
+        "Scale Width": "100.",
+        " ": "true",
+        "Rotation": "0.",
+        "Anchor Point": "0.5:0.5",
+        "Anti-flicker Filter": "0.",
+        "Crop Left": "0.",
+        "Crop Top": "0.",
+        "Crop Right": "0.",
+        "Crop Bottom": "0."
+       }
+      }
+     ]
+    },
+    {
+     "name": "Getting started with projects in Claude.ai.mp4",
+     "path": "D:\\MY WORK\\AI Native Founder\\Anthropic Videos\\Getting started with projects in Claude.ai.mp4",
+     "nested": null,
+     "in": 15.266666666666667,
+     "start": 41.733333333333334,
+     "end": 44.266666666666666,
+     "fx": [
+      {
+       "match": "AE.ADBE Motion",
+       "name": "Motion",
+       "params": {
+        "Position": "0.91203701496124268:0.31145831942558289",
+        "Scale": "197.",
+        "Scale Width": "100.",
+        " ": "true",
+        "Rotation": "0.",
+        "Anchor Point": "0.5:0.5",
+        "Anti-flicker Filter": "0.",
+        "Crop Left": "0.",
+        "Crop Top": "0.",
+        "Crop Right": "0.",
+        "Crop Bottom": "0."
+       }
+      }
+     ]
+    },
+    {
+     "name": "Getting started with projects in Claude.ai.mp4",
+     "path": "D:\\MY WORK\\AI Native Founder\\Anthropic Videos\\Getting started with projects in Claude.ai.mp4",
+     "nested": null,
+     "in": 205.1,
+     "start": 44.266666666666666,
+     "end": 47.63333333333333,
+     "fx": [
+      {
+       "match": "AE.ADBE Motion",
+       "name": "Motion",
+       "params": {
+        "Position": "0.5:0.30312499403953552",
+        "Scale": "195.",
+        "Scale Width": "100.",
+        " ": "true",
+        "Rotation": "0.",
+        "Anchor Point": "0.5:0.5",
+        "Anti-flicker Filter": "0.",
+        "Crop Left": "0.",
+        "Crop Top": "0.",
+        "Crop Right": "0.",
+        "Crop Bottom": "0."
+       }
+      }
+     ]
+    },
+    {
+     "name": "Getting started with projects in Claude.ai.mp4",
+     "path": "D:\\MY WORK\\AI Native Founder\\Anthropic Videos\\Getting started with projects in Claude.ai.mp4",
+     "nested": null,
+     "in": 223.3,
+     "start": 47.63333333333333,
+     "end": 49.833333333333336,
+     "fx": [
+      {
+       "match": "AE.ADBE Motion",
+       "name": "Motion",
+       "params": {
+        "Position": "0.23796296119689941:0.30312499403953552",
+        "Scale": "195.",
+        "Scale Width": "100.",
+        " ": "true",
+        "Rotation": "0.",
+        "Anchor Point": "0.5:0.5",
+        "Anti-flicker Filter": "0.",
+        "Crop Left": "0.",
+        "Crop Top": "0.",
+        "Crop Right": "0.",
+        "Crop Bottom": "0."
+       }
+      }
+     ]
+    },
+    {
+     "name": "Getting started with projects in Claude.ai.mp4",
+     "path": "D:\\MY WORK\\AI Native Founder\\Anthropic Videos\\Getting started with projects in Claude.ai.mp4",
+     "nested": null,
+     "in": 293.23333333333335,
+     "start": 49.833333333333336,
+     "end": 52.53333333333333,
+     "fx": [
+      {
+       "match": "AE.ADBE Motion",
+       "name": "Motion",
+       "params": {
+        "Position": "0.30185183882713318:0.30312499403953552",
+        "Scale": "195.",
+        "Scale Width": "100.",
+        " ": "true",
+        "Rotation": "0.",
+        "Anchor Point": "0.5:0.5",
+        "Anti-flicker Filter": "0.",
+        "Crop Left": "0.",
+        "Crop Top": "0.",
+        "Crop Right": "0.",
+        "Crop Bottom": "0."
+       }
+      }
+     ]
+    },
+    {
+     "name": "many claude appear.mp4",
+     "path": "D:\\MY WORK\\AI Native Founder\\Footages\\Trimmed\\many claude appear.mp4",
+     "nested": null,
+     "in": 0.0,
+     "start": 52.53333333333333,
+     "end": 54.53333333333333,
+     "fx": [
+      {
+       "match": "AE.ADBE Motion",
+       "name": "Motion",
+       "params": {
+        "Position": "0.5:0.30312499403953552",
+        "Scale": "142.",
+        "Scale Width": "100.",
+        " ": "true",
+        "Rotation": "0.",
+        "Anchor Point": "0.5:0.5",
+        "Anti-flicker Filter": "0.",
+        "Crop Left": "0.",
+        "Crop Top": "0.",
+        "Crop Right": "0.",
+        "Crop Bottom": "0."
+       }
+      }
+     ]
+    },
+    {
+     "name": "5 Claude Settings Linked Comp 03Install Claude code.aep_Rendered_001.mov",
+     "path": "D:\\Documents\\Adobe\\Premiere Pro\\Rendered Files\\5 Claude Settings Linked Comp 03Install Claude code.aep_Rendered_001.mov",
+     "nested": null,
+     "in": 0.0,
+     "start": 54.53333333333333,
+     "end": 56.3,
+     "fx": []
+    }
+   ]
+  },
+  {
+   "track": "V5",
+   "items": [
+    {
+     "name": "Nested Sequence 02",
+     "path": null,
+     "nested": "Nested Sequence 02",
+     "in": 0.0,
+     "start": 0.0,
+     "end": 56.3,
+     "fx": [
+      {
+       "match": "AE.ADBE Motion",
+       "name": "Motion",
+       "params": {
+        "Position": "0.5:0.63229167461395264",
+        "Scale": "100.",
+        "Scale Width": "100.",
+        " ": "true",
+        "Rotation": "0.",
+        "Anchor Point": "0.5:0.5",
+        "Anti-flicker Filter": "0.",
+        "Crop Left": "0.",
+        "Crop Top": "0.",
+        "Crop Right": "0.",
+        "Crop Bottom": "0."
+       }
+      },
+      {
+       "match": "AE.ADBE Ultra Key",
+       "name": "Ultra Key",
+       "params": {
+        "Output": "0",
+        "Setting": "0",
+        "Key Color": "18374686483127736064",
+        "Matte Generation": "false",
+        "Transparency": "45.",
+        "Highlight": "10.",
+        "Shadow": "50.",
+        "Tolerance": "50.",
+        "Pedestal": "10.",
+        "?": "false",
+        "Matte Cleanup": "false",
+        "Choke": "0.",
+        "Soften": "0.",
+        "Contrast": "0.",
+        "Mid Point": "50.",
+        "Spill Suppression": "false",
+        "Desaturate": "25.",
+        "Range": "50.",
+        "Spill": "50.",
+        "Luma": "50.",
+        "Color Correction": "false",
+        "Saturation": "100.",
+        "Hue": "0.",
+        "Luminance": "100."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "track": "V6",
+   "items": [
+    {
+     "name": "Color Matte",
+     "path": "1129270354",
+     "nested": null,
+     "in": 3600.0,
+     "start": 0.0,
+     "end": 1.0333333333333334,
+     "fx": []
+    },
+    {
+     "name": "Color Matte",
+     "path": "1129270354",
+     "nested": null,
+     "in": 3600.0,
+     "start": 3.566666666666667,
+     "end": 4.5,
+     "fx": []
+    }
+   ]
+  },
+  {
+   "track": "V7",
+   "items": [
+    {
+     "name": "working on claude with animation.mp4",
+     "path": "D:\\MY WORK\\AI Native Founder\\Footages\\Trimmed\\working on claude with animation.mp4",
+     "nested": null,
+     "in": 0.0,
+     "start": 0.0,
+     "end": 1.0333333333333334,
+     "fx": [
+      {
+       "match": "AE.ADBE Motion",
+       "name": "Motion",
+       "params": {
+        "Position": "0.5:0.5",
+        "Scale": "147.",
+        "Scale Width": "100.",
+        " ": "true",
+        "Rotation": "0.",
+        "Anchor Point": "0.5:0.5",
+        "Anti-flicker Filter": "0.",
+        "Crop Left": "0.",
+        "Crop Top": "0.",
+        "Crop Right": "0.",
+        "Crop Bottom": "0."
+       }
+      },
+      {
+       "match": "AE.Mettle SkyBox Digital Glitch",
+       "name": "VR Digital Glitch",
+       "params": {
+        "Auto VR Properties": "true",
+        "Frame Layout": "0",
+        "Horizontal Field of View": "360.",
+        "Vertical Field of View": "180.",
+        "Point of Interest": "0.5:0.5",
+        "POI Scale": "100.",
+        "POI Aspect": "0.",
+        "Master Amplitude": "100.",
+        "Distortion": "false",
+        "Color Distortion": "15.0442485809326171875",
+        "Geometry Distortion X": "0.",
+        "Geometry Distortion Y": "0.",
+        "Geometry Distortion Z": "0.",
+        "Distortion Complexity": "1.",
+        "Distortion Rate": "0.",
+        "Distortion Evolution": "0.",
+        "Color Evolution": "30.",
+        "Transform": "false",
+        "Scale X": "50.",
+        "Scale Y": "50.",
+        "Scale Z": "50.",
+        "Translate X": "0.",
+        "Translate Y": "0.",
+        "Translate Z": "0.",
+        "?": "false",
+        "Sub Settings": "false",
+        "Sub Influence": "95.",
+        "Sub Scaling": "50.",
+        "Noise": "false",
+        "Noise Strength": "0.",
+        "Noise Quantity": "100.",
+        "Noise Scale": "0.",
+        "Noise Evolution": "0.",
+        "Color Noise": "false",
+        "Random Seed": "0."
+       }
+      }
+     ]
+    },
+    {
+     "name": "Nested Sequence 05",
+     "path": null,
+     "nested": "Nested Sequence 05",
+     "in": 0.0,
+     "start": 3.566666666666667,
+     "end": 4.5,
+     "fx": [
+      {
+       "match": "AE.ADBE Motion",
+       "name": "Motion",
+       "params": {
+        "Position": "0.5:0.5",
+        "Scale": "69.",
+        "Scale Width": "100.",
+        " ": "true",
+        "Rotation": "0.",
+        "Anchor Point": "0.5:0.5",
+        "Anti-flicker Filter": "0.",
+        "Crop Left": "0.",
+        "Crop Top": "0.",
+        "Crop Right": "0.",
+        "Crop Bottom": "0."
+       }
+      },
+      {
+       "match": "AE.ADBE Geometry2",
+       "name": "Transform",
+       "params": {
+        "Anchor Point": "0.5:0.5",
+        "Position": {
+         "keys": [
+          {
+           "t": 0.0,
+           "v": "0.5:0.5",
+           "ease": [
+            5.0,
+            0.0,
+            0.0,
+            0.3333333333333333,
+            0.0,
+            0.5374283043139453
+           ]
+          },
+          {
+           "t": 0.29902912621252203,
+           "v": "0.4947916567325592:0.53101849555969238",
+           "ease": [
+            5.0,
+            0.0,
+            0.0,
+            0.9244215262905574,
+            0.0,
+            0.3333333333333333
+           ]
+          }
+         ]
+        },
+        "?": "false",
+        "Scale Height": {
+         "keys": [
+          {
+           "t": 0.0,
+           "v": "100.",
+           "ease": [
+            5.0,
+            0.0,
+            0.0,
+            0.3333333333333333,
+            0.0,
+            0.5374283043139453
+           ]
+          },
+          {
+           "t": 0.29902912621252203,
+           "v": "120.",
+           "ease": [
+            5.0,
+            0.0,
+            0.0,
+            0.9244215262905574,
+            0.0,
+            0.3333333333333333
+           ]
+          }
+         ]
+        },
+        "Scale Width": "100.",
+        "Skew": "0.",
+        "Skew Axis": "0.",
+        "Rotation": "0.",
+        "Opacity": "100.",
+        "Shutter Angle": "360.",
+        "Sampling": "0"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "track": "V8",
+   "items": [
+    {
+     "name": "Adjustment Layer",
+     "path": "1112293707",
+     "nested": null,
+     "in": 3600.0,
+     "start": 3.3333333333333335,
+     "end": 3.7666666666666666,
+     "fx": [
+      {
+       "match": "AE.Mettle SkyBox Glow",
+       "name": "VR Glow",
+       "params": {
+        "Auto VR Properties": "true",
+        "Frame Layout": "0",
+        "Horizontal Field of View": "360.",
+        "Vertical Field of View": "180.",
+        "Luma Threshold": "0.299999982118606567382812",
+        "Glow Radius": "100.",
+        "Glow Brightness": {
+         "keys": [
+          {
+           "t": 3600.0,
+           "v": "0.",
+           "ease": [
+            0.0,
+            0.0,
+            0.0,
+            0.16666666666666666,
+            6.923076923068689,
+            0.16666666666666666
+           ]
+          },
+          {
+           "t": 3600.1444444444446,
+           "v": "1.",
+           "ease": [
+            0.0,
+            0.0,
+            6.923076923068689,
+            0.16666666666666666,
+            93.46153846157442,
+            0.16666666666666666
+           ]
+          },
+          {
+           "t": 3600.240740740741,
+           "v": "10.",
+           "ease": [
+            0.0,
+            0.0,
+            93.46153846157442,
+            0.16666666666666666,
+            -207.6923076933684,
+            0.16666666666666666
+           ]
+          },
+          {
+           "t": 3600.288888888889,
+           "v": "0.",
+           "ease": [
+            0.0,
+            0.0,
+            -207.6923076933684,
+            0.16666666666666666,
+            0.0,
+            0.16666666666666666
+           ]
+          }
+         ]
+        },
+        "Glow Saturation": "1.",
+        "Use Tint Color": "false",
+        "Tint Color": "18374966859414961920"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "track": "A1",
+   "items": [
+    {
+     "name": "IMG_7880-enhanced-v2.mp3",
+     "path": "D:\\MY WORK\\AI Native Founder\\Claude Setting and Claude md\\IMG_7880-enhanced-v2.mp3",
+     "nested": null,
+     "in": 1.9,
+     "start": 0.0,
+     "end": 1.9333333333333333,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "IMG_7880-enhanced-v2.mp3",
+     "path": "D:\\MY WORK\\AI Native Founder\\Claude Setting and Claude md\\IMG_7880-enhanced-v2.mp3",
+     "nested": null,
+     "in": 4.366666666666666,
+     "start": 1.9333333333333333,
+     "end": 3.566666666666667,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "IMG_7880-enhanced-v2.mp3",
+     "path": "D:\\MY WORK\\AI Native Founder\\Claude Setting and Claude md\\IMG_7880-enhanced-v2.mp3",
+     "nested": null,
+     "in": 7.6,
+     "start": 3.566666666666667,
+     "end": 4.5,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "IMG_7880-enhanced-v2.mp3",
+     "path": "D:\\MY WORK\\AI Native Founder\\Claude Setting and Claude md\\IMG_7880-enhanced-v2.mp3",
+     "nested": null,
+     "in": 9.933333333333334,
+     "start": 4.5,
+     "end": 7.6,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "IMG_7880-enhanced-v2.mp3",
+     "path": "D:\\MY WORK\\AI Native Founder\\Claude Setting and Claude md\\IMG_7880-enhanced-v2.mp3",
+     "nested": null,
+     "in": 18.0,
+     "start": 7.6,
+     "end": 8.133333333333333,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "IMG_7880-enhanced-v2.mp3",
+     "path": "D:\\MY WORK\\AI Native Founder\\Claude Setting and Claude md\\IMG_7880-enhanced-v2.mp3",
+     "nested": null,
+     "in": 18.9,
+     "start": 8.133333333333333,
+     "end": 8.733333333333333,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "IMG_7880-enhanced-v2.mp3",
+     "path": "D:\\MY WORK\\AI Native Founder\\Claude Setting and Claude md\\IMG_7880-enhanced-v2.mp3",
+     "nested": null,
+     "in": 19.9,
+     "start": 8.733333333333333,
+     "end": 9.5,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "IMG_7880-enhanced-v2.mp3",
+     "path": "D:\\MY WORK\\AI Native Founder\\Claude Setting and Claude md\\IMG_7880-enhanced-v2.mp3",
+     "nested": null,
+     "in": 20.966666666666665,
+     "start": 9.5,
+     "end": 10.466666666666667,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "IMG_7880-enhanced-v2.mp3",
+     "path": "D:\\MY WORK\\AI Native Founder\\Claude Setting and Claude md\\IMG_7880-enhanced-v2.mp3",
+     "nested": null,
+     "in": 26.0,
+     "start": 10.466666666666667,
+     "end": 14.033333333333333,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "IMG_7880-enhanced-v2.mp3",
+     "path": "D:\\MY WORK\\AI Native Founder\\Claude Setting and Claude md\\IMG_7880-enhanced-v2.mp3",
+     "nested": null,
+     "in": 31.166666666666668,
+     "start": 14.033333333333333,
+     "end": 16.566666666666666,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "IMG_7880-enhanced-v2.mp3",
+     "path": "D:\\MY WORK\\AI Native Founder\\Claude Setting and Claude md\\IMG_7880-enhanced-v2.mp3",
+     "nested": null,
+     "in": 35.43333333333333,
+     "start": 16.566666666666666,
+     "end": 19.033333333333335,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "IMG_7880-enhanced-v2.mp3",
+     "path": "D:\\MY WORK\\AI Native Founder\\Claude Setting and Claude md\\IMG_7880-enhanced-v2.mp3",
+     "nested": null,
+     "in": 40.5,
+     "start": 19.033333333333335,
+     "end": 20.133333333333333,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "IMG_7880-enhanced-v2.mp3",
+     "path": "D:\\MY WORK\\AI Native Founder\\Claude Setting and Claude md\\IMG_7880-enhanced-v2.mp3",
+     "nested": null,
+     "in": 44.2,
+     "start": 20.133333333333333,
+     "end": 22.033333333333335,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "IMG_7880-enhanced-v2.mp3",
+     "path": "D:\\MY WORK\\AI Native Founder\\Claude Setting and Claude md\\IMG_7880-enhanced-v2.mp3",
+     "nested": null,
+     "in": 62.6,
+     "start": 22.033333333333335,
+     "end": 25.033333333333335,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "IMG_7880-enhanced-v2.mp3",
+     "path": "D:\\MY WORK\\AI Native Founder\\Claude Setting and Claude md\\IMG_7880-enhanced-v2.mp3",
+     "nested": null,
+     "in": 66.8,
+     "start": 25.033333333333335,
+     "end": 27.033333333333335,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "IMG_7880-enhanced-v2.mp3",
+     "path": "D:\\MY WORK\\AI Native Founder\\Claude Setting and Claude md\\IMG_7880-enhanced-v2.mp3",
+     "nested": null,
+     "in": 71.26666666666667,
+     "start": 27.033333333333335,
+     "end": 29.9,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "IMG_7880-enhanced-v2.mp3",
+     "path": "D:\\MY WORK\\AI Native Founder\\Claude Setting and Claude md\\IMG_7880-enhanced-v2.mp3",
+     "nested": null,
+     "in": 82.76666666666667,
+     "start": 29.9,
+     "end": 32.46666666666667,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "IMG_7880-enhanced-v2.mp3",
+     "path": "D:\\MY WORK\\AI Native Founder\\Claude Setting and Claude md\\IMG_7880-enhanced-v2.mp3",
+     "nested": null,
+     "in": 85.73333333333333,
+     "start": 32.46666666666667,
+     "end": 34.833333333333336,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "IMG_7880-enhanced-v2.mp3",
+     "path": "D:\\MY WORK\\AI Native Founder\\Claude Setting and Claude md\\IMG_7880-enhanced-v2.mp3",
+     "nested": null,
+     "in": 89.76666666666667,
+     "start": 34.833333333333336,
+     "end": 37.0,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "IMG_7880-enhanced-v2.mp3",
+     "path": "D:\\MY WORK\\AI Native Founder\\Claude Setting and Claude md\\IMG_7880-enhanced-v2.mp3",
+     "nested": null,
+     "in": 93.53333333333333,
+     "start": 37.0,
+     "end": 39.36666666666667,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "IMG_7880-enhanced-v2.mp3",
+     "path": "D:\\MY WORK\\AI Native Founder\\Claude Setting and Claude md\\IMG_7880-enhanced-v2.mp3",
+     "nested": null,
+     "in": 100.06666666666666,
+     "start": 39.36666666666667,
+     "end": 41.733333333333334,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "IMG_7880-enhanced-v2.mp3",
+     "path": "D:\\MY WORK\\AI Native Founder\\Claude Setting and Claude md\\IMG_7880-enhanced-v2.mp3",
+     "nested": null,
+     "in": 108.93333333333334,
+     "start": 41.733333333333334,
+     "end": 43.46666666666667,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "IMG_7880-enhanced-v2.mp3",
+     "path": "D:\\MY WORK\\AI Native Founder\\Claude Setting and Claude md\\IMG_7880-enhanced-v2.mp3",
+     "nested": null,
+     "in": 110.83333333333333,
+     "start": 43.46666666666667,
+     "end": 44.233333333333334,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "IMG_7880-enhanced-v2.mp3",
+     "path": "D:\\MY WORK\\AI Native Founder\\Claude Setting and Claude md\\IMG_7880-enhanced-v2.mp3",
+     "nested": null,
+     "in": 118.76666666666667,
+     "start": 44.233333333333334,
+     "end": 48.03333333333333,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "IMG_7880-enhanced-v2.mp3",
+     "path": "D:\\MY WORK\\AI Native Founder\\Claude Setting and Claude md\\IMG_7880-enhanced-v2.mp3",
+     "nested": null,
+     "in": 123.03333333333333,
+     "start": 48.03333333333333,
+     "end": 51.03333333333333,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "IMG_7880-enhanced-v2.mp3",
+     "path": "D:\\MY WORK\\AI Native Founder\\Claude Setting and Claude md\\IMG_7880-enhanced-v2.mp3",
+     "nested": null,
+     "in": 126.5,
+     "start": 51.03333333333333,
+     "end": 52.333333333333336,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "IMG_7880-enhanced-v2.mp3",
+     "path": "D:\\MY WORK\\AI Native Founder\\Claude Setting and Claude md\\IMG_7880-enhanced-v2.mp3",
+     "nested": null,
+     "in": 132.43333333333334,
+     "start": 52.333333333333336,
+     "end": 55.2,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    },
+    {
+     "name": "IMG_7880-enhanced-v2.mp3",
+     "path": "D:\\MY WORK\\AI Native Founder\\Claude Setting and Claude md\\IMG_7880-enhanced-v2.mp3",
+     "nested": null,
+     "in": 138.26666666666668,
+     "start": 55.2,
+     "end": 56.3,
+     "fx": [
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      },
+      {
+       "match": "AudioFilterComponent",
+       "name": "",
+       "params": {}
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "track": "A2",
+   "items": [
+    {
+     "name": "working on claude with animation.mp4",
+     "path": "D:\\MY WORK\\AI Native Founder\\Footages\\Trimmed\\working on claude with animation.mp4",
+     "nested": null,
+     "in": 0.0,
+     "start": 0.0,
+     "end": 1.9,
+     "fx": []
+    },
+    {
+     "name": "TICK TICK TICK TICK TICK TICK TICK.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\TICK TICK TICK TICK TICK TICK TICK.mp3",
+     "nested": null,
+     "in": 5.066666666666666,
+     "start": 2.2666666666666666,
+     "end": 2.6333333333333333,
+     "fx": []
+    },
+    {
+     "name": "walkman-button-272973.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\walkman-button-272973.mp3",
+     "nested": null,
+     "in": 0.7333333333333333,
+     "start": 3.6333333333333333,
+     "end": 3.8333333333333335,
+     "fx": []
+    },
+    {
+     "name": "mechanical-plastic-click-08.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\mechanical-plastic-click-08.wav",
+     "nested": null,
+     "in": 0.0,
+     "start": 3.9,
+     "end": 3.966666666666667,
+     "fx": []
+    },
+    {
+     "name": "Transition Woosh @adobebasics.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\Transition Woosh @adobebasics.mp3",
+     "nested": null,
+     "in": 0.0,
+     "start": 5.366666666666666,
+     "end": 6.566666666666666,
+     "fx": []
+    },
+    {
+     "name": "mechanical-plastic-click-08.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\mechanical-plastic-click-08.wav",
+     "nested": null,
+     "in": 0.0,
+     "start": 6.633333333333334,
+     "end": 6.733333333333333,
+     "fx": []
+    },
+    {
+     "name": "mechanical-plastic-click-08.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\mechanical-plastic-click-08.wav",
+     "nested": null,
+     "in": 0.0,
+     "start": 7.866666666666666,
+     "end": 7.933333333333334,
+     "fx": []
+    },
+    {
+     "name": "Transition Woosh @adobebasics.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\Transition Woosh @adobebasics.mp3",
+     "nested": null,
+     "in": 0.0,
+     "start": 9.6,
+     "end": 10.8,
+     "fx": []
+    },
+    {
+     "name": "mouse_left_click_1.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\mouse_left_click_1.wav",
+     "nested": null,
+     "in": 0.1,
+     "start": 13.9,
+     "end": 14.233333333333333,
+     "fx": []
+    },
+    {
+     "name": "mechanical-plastic-click-08.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\mechanical-plastic-click-08.wav",
+     "nested": null,
+     "in": 0.0,
+     "start": 14.633333333333333,
+     "end": 14.7,
+     "fx": []
+    },
+    {
+     "name": "MacKeyboardTypeStd PE262902.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\MacKeyboardTypeStd PE262902.wav",
+     "nested": null,
+     "in": 14.266666666666667,
+     "start": 15.1,
+     "end": 22.2,
+     "fx": []
+    },
+    {
+     "name": "mouse_left_click_1.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\mouse_left_click_1.wav",
+     "nested": null,
+     "in": 0.1,
+     "start": 23.633333333333333,
+     "end": 23.966666666666665,
+     "fx": []
+    },
+    {
+     "name": "mouse_left_click_1.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\mouse_left_click_1.wav",
+     "nested": null,
+     "in": 0.1,
+     "start": 24.9,
+     "end": 25.233333333333334,
+     "fx": []
+    },
+    {
+     "name": "mechanical-plastic-click-08.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\mechanical-plastic-click-08.wav",
+     "nested": null,
+     "in": 0.0,
+     "start": 25.633333333333333,
+     "end": 25.7,
+     "fx": []
+    },
+    {
+     "name": "walkman-button-272973.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\walkman-button-272973.mp3",
+     "nested": null,
+     "in": 0.6333333333333333,
+     "start": 25.866666666666667,
+     "end": 25.966666666666665,
+     "fx": []
+    },
+    {
+     "name": "Plastic_Card_Slides_Reader_in_Device_Swipes_OCM-0034-277.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\Plastic_Card_Slides_Reader_in_Device_Swipes_OCM-0034-277.wav",
+     "nested": null,
+     "in": 1.9,
+     "start": 26.933333333333334,
+     "end": 27.166666666666668,
+     "fx": []
+    },
+    {
+     "name": "Plastic_Card_Slides_Reader_in_Device_Swipes_OCM-0034-277.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\Plastic_Card_Slides_Reader_in_Device_Swipes_OCM-0034-277.wav",
+     "nested": null,
+     "in": 1.9,
+     "start": 27.766666666666666,
+     "end": 28.0,
+     "fx": []
+    },
+    {
+     "name": "message-envoye-iphone-apple-391098.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\message-envoye-iphone-apple-391098.mp3",
+     "nested": null,
+     "in": 0.0,
+     "start": 28.266666666666666,
+     "end": 28.766666666666666,
+     "fx": []
+    },
+    {
+     "name": "paper-movement-and-crumble.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\paper-movement-and-crumble.wav",
+     "nested": null,
+     "in": 5.166666666666667,
+     "start": 28.966666666666665,
+     "end": 29.333333333333332,
+     "fx": []
+    },
+    {
+     "name": "paper-movement-and-crumble.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\paper-movement-and-crumble.wav",
+     "nested": null,
+     "in": 7.6,
+     "start": 29.333333333333332,
+     "end": 30.066666666666666,
+     "fx": []
+    },
+    {
+     "name": "mouse_left_click_1.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\mouse_left_click_1.wav",
+     "nested": null,
+     "in": 0.1,
+     "start": 32.333333333333336,
+     "end": 32.666666666666664,
+     "fx": []
+    },
+    {
+     "name": "mouse_left_click_1.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\mouse_left_click_1.wav",
+     "nested": null,
+     "in": 0.1,
+     "start": 34.7,
+     "end": 35.03333333333333,
+     "fx": []
+    },
+    {
+     "name": "SnapInsta.to_AQP0yVLCaNmw9j_LhEPkn1ICiYpQN3yh1vDlb1IWzUD-04sqiY3cjxLHDm92aRxr0QOztxAcaRogWCOYSti02Zok2_9tgxl6Dw4soxY.mp4",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\SnapInsta.to_AQP0yVLCaNmw9j_LhEPkn1ICiYpQN3yh1vDlb1IWzUD-04sqiY3cjxLHDm92aRxr0QOztxAcaRogWCOYSti02Zok2_9tgxl6Dw4soxY.mp4",
+     "nested": null,
+     "in": 7.0,
+     "start": 36.13333333333333,
+     "end": 36.36666666666667,
+     "fx": []
+    },
+    {
+     "name": "SnapInsta.to_AQP0yVLCaNmw9j_LhEPkn1ICiYpQN3yh1vDlb1IWzUD-04sqiY3cjxLHDm92aRxr0QOztxAcaRogWCOYSti02Zok2_9tgxl6Dw4soxY.mp4",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\SnapInsta.to_AQP0yVLCaNmw9j_LhEPkn1ICiYpQN3yh1vDlb1IWzUD-04sqiY3cjxLHDm92aRxr0QOztxAcaRogWCOYSti02Zok2_9tgxl6Dw4soxY.mp4",
+     "nested": null,
+     "in": 7.0,
+     "start": 36.53333333333333,
+     "end": 36.766666666666666,
+     "fx": []
+    },
+    {
+     "name": "SnapInsta.to_AQP0yVLCaNmw9j_LhEPkn1ICiYpQN3yh1vDlb1IWzUD-04sqiY3cjxLHDm92aRxr0QOztxAcaRogWCOYSti02Zok2_9tgxl6Dw4soxY.mp4",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\SnapInsta.to_AQP0yVLCaNmw9j_LhEPkn1ICiYpQN3yh1vDlb1IWzUD-04sqiY3cjxLHDm92aRxr0QOztxAcaRogWCOYSti02Zok2_9tgxl6Dw4soxY.mp4",
+     "nested": null,
+     "in": 7.0,
+     "start": 36.833333333333336,
+     "end": 37.06666666666667,
+     "fx": []
+    },
+    {
+     "name": "mouse_left_click_1.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\mouse_left_click_1.wav",
+     "nested": null,
+     "in": 0.1,
+     "start": 41.6,
+     "end": 41.93333333333333,
+     "fx": []
+    },
+    {
+     "name": "mouse_left_click_1.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\mouse_left_click_1.wav",
+     "nested": null,
+     "in": 0.1,
+     "start": 44.13333333333333,
+     "end": 44.46666666666667,
+     "fx": []
+    },
+    {
+     "name": "mouse_left_click_1.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\mouse_left_click_1.wav",
+     "nested": null,
+     "in": 0.1,
+     "start": 47.5,
+     "end": 47.833333333333336,
+     "fx": []
+    },
+    {
+     "name": "mouse_left_click_1.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\mouse_left_click_1.wav",
+     "nested": null,
+     "in": 0.1,
+     "start": 49.7,
+     "end": 50.03333333333333,
+     "fx": []
+    },
+    {
+     "name": "SnapInsta.to_AQP0yVLCaNmw9j_LhEPkn1ICiYpQN3yh1vDlb1IWzUD-04sqiY3cjxLHDm92aRxr0QOztxAcaRogWCOYSti02Zok2_9tgxl6Dw4soxY.mp4",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\SnapInsta.to_AQP0yVLCaNmw9j_LhEPkn1ICiYpQN3yh1vDlb1IWzUD-04sqiY3cjxLHDm92aRxr0QOztxAcaRogWCOYSti02Zok2_9tgxl6Dw4soxY.mp4",
+     "nested": null,
+     "in": 2.8333333333333335,
+     "start": 52.6,
+     "end": 52.666666666666664,
+     "fx": []
+    },
+    {
+     "name": "SnapInsta.to_AQP0yVLCaNmw9j_LhEPkn1ICiYpQN3yh1vDlb1IWzUD-04sqiY3cjxLHDm92aRxr0QOztxAcaRogWCOYSti02Zok2_9tgxl6Dw4soxY.mp4",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\SnapInsta.to_AQP0yVLCaNmw9j_LhEPkn1ICiYpQN3yh1vDlb1IWzUD-04sqiY3cjxLHDm92aRxr0QOztxAcaRogWCOYSti02Zok2_9tgxl6Dw4soxY.mp4",
+     "nested": null,
+     "in": 2.8333333333333335,
+     "start": 53.0,
+     "end": 53.06666666666667,
+     "fx": []
+    },
+    {
+     "name": "SnapInsta.to_AQP0yVLCaNmw9j_LhEPkn1ICiYpQN3yh1vDlb1IWzUD-04sqiY3cjxLHDm92aRxr0QOztxAcaRogWCOYSti02Zok2_9tgxl6Dw4soxY.mp4",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\SnapInsta.to_AQP0yVLCaNmw9j_LhEPkn1ICiYpQN3yh1vDlb1IWzUD-04sqiY3cjxLHDm92aRxr0QOztxAcaRogWCOYSti02Zok2_9tgxl6Dw4soxY.mp4",
+     "nested": null,
+     "in": 2.466666666666667,
+     "start": 53.06666666666667,
+     "end": 53.8,
+     "fx": []
+    },
+    {
+     "name": "SnapInsta.to_AQP0yVLCaNmw9j_LhEPkn1ICiYpQN3yh1vDlb1IWzUD-04sqiY3cjxLHDm92aRxr0QOztxAcaRogWCOYSti02Zok2_9tgxl6Dw4soxY.mp4",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\SnapInsta.to_AQP0yVLCaNmw9j_LhEPkn1ICiYpQN3yh1vDlb1IWzUD-04sqiY3cjxLHDm92aRxr0QOztxAcaRogWCOYSti02Zok2_9tgxl6Dw4soxY.mp4",
+     "nested": null,
+     "in": 2.8333333333333335,
+     "start": 53.8,
+     "end": 53.86666666666667,
+     "fx": []
+    },
+    {
+     "name": "paper-movement-and-crumble.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\paper-movement-and-crumble.wav",
+     "nested": null,
+     "in": 7.9,
+     "start": 54.3,
+     "end": 54.8,
+     "fx": []
+    },
+    {
+     "name": "mouse_left_click_1.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\mouse_left_click_1.wav",
+     "nested": null,
+     "in": 0.1,
+     "start": 55.06666666666667,
+     "end": 55.4,
+     "fx": []
+    }
+   ]
+  },
+  {
+   "track": "A3",
+   "items": [
+    {
+     "name": "Intro seeet [rebalanced].mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\Intro seeet [rebalanced].mp3",
+     "nested": null,
+     "in": 0.1,
+     "start": 0.0,
+     "end": 0.8333333333333334,
+     "fx": []
+    },
+    {
+     "name": "typing on claude.mp4",
+     "path": "D:\\MY WORK\\AI Native Founder\\Footages\\Trimmed\\typing on claude.mp4",
+     "nested": null,
+     "in": 0.1,
+     "start": 0.8666666666666667,
+     "end": 1.7,
+     "fx": []
+    },
+    {
+     "name": "walkman-button-272973.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\walkman-button-272973.mp3",
+     "nested": null,
+     "in": 0.6333333333333333,
+     "start": 3.533333333333333,
+     "end": 3.566666666666667,
+     "fx": []
+    },
+    {
+     "name": "mechanical-plastic-click-08.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\mechanical-plastic-click-08.wav",
+     "nested": null,
+     "in": 0.0,
+     "start": 3.566666666666667,
+     "end": 3.6333333333333333,
+     "fx": []
+    },
+    {
+     "name": "mouse_left_click_1.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\mouse_left_click_1.wav",
+     "nested": null,
+     "in": 0.1,
+     "start": 5.2,
+     "end": 5.666666666666667,
+     "fx": []
+    },
+    {
+     "name": "mouse_left_click_1.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\mouse_left_click_1.wav",
+     "nested": null,
+     "in": 0.1,
+     "start": 7.466666666666667,
+     "end": 7.8,
+     "fx": []
+    },
+    {
+     "name": "Transition Woosh @adobebasics.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\Transition Woosh @adobebasics.mp3",
+     "nested": null,
+     "in": 0.0,
+     "start": 13.9,
+     "end": 15.1,
+     "fx": []
+    },
+    {
+     "name": "mouse_left_click_1.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\mouse_left_click_1.wav",
+     "nested": null,
+     "in": 0.1,
+     "start": 18.9,
+     "end": 19.233333333333334,
+     "fx": []
+    },
+    {
+     "name": "Transition Woosh @adobebasics.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\Transition Woosh @adobebasics.mp3",
+     "nested": null,
+     "in": 0.0,
+     "start": 21.666666666666668,
+     "end": 22.866666666666667,
+     "fx": []
+    },
+    {
+     "name": "Transition Woosh @adobebasics.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\Transition Woosh @adobebasics.mp3",
+     "nested": null,
+     "in": 0.0,
+     "start": 24.9,
+     "end": 26.1,
+     "fx": []
+    },
+    {
+     "name": "Transition Woosh @adobebasics.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\Transition Woosh @adobebasics.mp3",
+     "nested": null,
+     "in": 0.0,
+     "start": 31.466666666666665,
+     "end": 32.666666666666664,
+     "fx": []
+    },
+    {
+     "name": "paper-movement-and-crumble.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\paper-movement-and-crumble.wav",
+     "nested": null,
+     "in": 7.6,
+     "start": 34.833333333333336,
+     "end": 35.56666666666667,
+     "fx": []
+    },
+    {
+     "name": "Transition Woosh @adobebasics.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\Transition Woosh @adobebasics.mp3",
+     "nested": null,
+     "in": 0.0,
+     "start": 52.0,
+     "end": 53.2,
+     "fx": []
+    }
+   ]
+  },
+  {
+   "track": "A4",
+   "items": [
+    {
+     "name": "Metallic Riser.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\Metallic Riser.mp3",
+     "nested": null,
+     "in": 2.5,
+     "start": 1.0666666666666667,
+     "end": 3.6666666666666665,
+     "fx": []
+    },
+    {
+     "name": "TICK TICK TICK TICK TICK TICK TICK.mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\TICK TICK TICK TICK TICK TICK TICK.mp3",
+     "nested": null,
+     "in": 3.0,
+     "start": 7.8,
+     "end": 8.4,
+     "fx": []
+    }
+   ]
+  },
+  {
+   "track": "A5",
+   "items": [
+    {
+     "name": "mouse_left_click_1.wav",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\1. COLLECT\\select\\mouse_left_click_1.wav",
+     "nested": null,
+     "in": 0.1,
+     "start": 1.5666666666666667,
+     "end": 2.033333333333333,
+     "fx": []
+    }
+   ]
+  },
+  {
+   "track": "A6",
+   "items": [
+    {
+     "name": "Gun shot intro[rebalanced].mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\2. IG SFX\\Gun shot intro[rebalanced].mp3",
+     "nested": null,
+     "in": 0.0,
+     "start": 0.0,
+     "end": 3.3,
+     "fx": []
+    },
+    {
+     "name": "Gun shot intro[rebalanced].mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\2. IG SFX\\Gun shot intro[rebalanced].mp3",
+     "nested": null,
+     "in": 3.3,
+     "start": 3.3,
+     "end": 27.166666666666668,
+     "fx": []
+    },
+    {
+     "name": "Gun shot intro[rebalanced].mp3",
+     "path": "D:\\VIDEO EDITING Items\\SFX\\2. IG SFX\\Gun shot intro[rebalanced].mp3",
+     "nested": null,
+     "in": 3.3,
+     "start": 27.166666666666668,
+     "end": 56.3,
+     "fx": []
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+
+#### Scale / position / rotation keyframes
+
+p1_1_The_Deal_That_Fell_Apart_After_We_Already_Made_Commitments
+  V3  24.35 1112293707                             ADBE Geometry      Scale Height: 193.@0.00(in0.17/out0.02) -> 100.@3.32(in1.00/out0.17)
+  V3  30.44 1112293707                             ADBE Geometry      Scale Height: 193.@0.00(in0.17/out0.02) -> 100.@3.32(in1.00/out0.17)
+  V3  32.68 1112293707                             ADBE Geometry      Scale Height: 193.@0.00(in0.17/out0.02) -> 100.@3.32(in1.00/out0.17)
+  V4   6.69 1112293707                             ADBE Geometry      Scale Height: 193.@0.00(in0.17/out0.02) -> 100.@3.32(in1.00/out0.17)
+  V5  12.31 1112293707                             ADBE Geometry      Scale Height: 193.@0.00(in0.17/out0.02) -> 100.@3.32(in1.00/out0.17)
+  V8   0.00 1112293707                             ADBE Geometry      Scale Height: 193.@0.00(in0.17/out0.02) -> 100.@3.32(in1.00/out0.17)
+  V12  20.61 1112293707                             ADBE Geometry      Scale Height: 193.@0.00(in0.17/out0.02) -> 100.@3.32(in1.00/out0.17)
+
+p2_Roy_Mind_Went_Blank_Reel_Copy_01
+  V1   0.00 IMG_2084.mov                           ADBE Motion        Scale: 100.@0.00(in0.17/out0.17) -> 102.969390869141@0.03(in0.17/out0.17) -> 106.059700012207@0.07(in0.17/out0.17) -> 109.129516601562@0.10(in0.17/out0.17) -> 112.05200958252@0.13(in0.17/out0.17)
+  V3  13.83 1112293707                             ADBE Geometry      Scale Height: 193.@0.00(in0.17/out0.00) -> 100.@3.33(in1.00/out0.17)
+  V4   0.80 1129270354                             ADBE Motion        Position: 0.5:-0.48802083730697632@0.00(in0.17/out0.17) -> 0.5:-0.43839510439818508@0.03(in0.17/out0.17) -> 0.5:-0.38844394061635046@0.07(in0.17/out0.17) -> 0.5:-0.34413885530203403@0.10(in0.17/out0.17) -> 0.5:-0.30769555896784928@0.13(in0.17/out0.17)
+  V4   7.30 1112293707                             ADBE Geometry2     Scale Height: 100.@0.00(in0.17/out0.17) -> 100.018264770508@0.02(in0.17/out0.17) -> 100.23796081543@0.04(in0.17/out0.17) -> 100.453567504883@0.06(in0.17/out0.17) -> 100.75114440918@0.08(in0.17/out0.17)
+  V4  40.63 1112293707                             ADBE Geometry      Scale Height: 193.@0.00(in0.17/out0.00) -> 100.@3.33(in1.00/out0.17)
+  V5   0.80 1129270354                             ADBE Motion        Position: 0.5:1.4968750476837158@0.00(in0.17/out0.17) -> 0.5:1.4456006567247859@0.03(in0.17/out0.17) -> 0.5:1.3939900234811284@0.07(in0.17/out0.17) -> 0.5:1.3482130418081271@0.10(in0.17/out0.17) -> 0.5:1.3105590321936897@0.13(in0.17/out0.17)
+  V7   0.67 Nested Sequence 02                     ADBE Motion        Scale: 196.@0.00(in0.17/out0.17) -> 195.30224609375@0.03(in0.17/out0.17) -> 194.6044921875@0.07(in0.17/out0.17) -> 193.906723022461@0.10(in0.17/out0.17) -> 193.208969116211@0.13(in0.17/out0.17)
+
+p2_Roy_Week_2_Nov2_Edit
+  V3   0.07 1112293707                             ADBE Geometry2     Scale: 100.@0.00(in0.17/out0.17) -> 100.018264770508@0.02(in0.17/out0.17) -> 100.23796081543@0.04(in0.17/out0.17) -> 100.453567504883@0.06(in0.17/out0.17) -> 100.75114440918@0.08(in0.17/out0.17)
+
+p2_IMG_2082_Loyalty_Edit
+  V5   0.03 1112293707                             ADBE Geometry2     Scale: 100.@0.00(in0.17/out0.17) -> 100.018264770508@0.02(in0.17/out0.17) -> 100.23796081543@0.04(in0.17/out0.17) -> 100.453567504883@0.06(in0.17/out0.17) -> 100.75114440918@0.08(in0.17/out0.17)
+  V6   4.20 1112293707                             ADBE Gaussian Blur Blurriness: 0.@0.00(in0.17/out0.33) -> 100.@0.03(in0.17/out0.33) -> 0.@0.10(in0.00/out0.33)
+  V6   4.20 1112293707                             ADBE Gaussian Blur Blurriness: 0.@0.00(in0.17/out0.33) -> 77.@0.07(in0.17/out0.33) -> 0.@0.11(in0.00/out0.33)
+  V6   4.43 1112293707                             ADBE Motion Blur   Blur Length: 22.@0.00(in0.17/out0.33) -> 0.@0.13(in0.17/out0.33)
+
+p3_Loop_Command_High_Edit
+  V3  10.77 Cron create.gif                        ADBE Motion        Position: 0.5:0.57660460472106934@0.00(in0.17/out0.00) -> 0.5:0.49926081299781799@0.70(in1.00/out0.17)
+
+p4_Reel_002_This_one_file_makes_Claude_Code_dramatically_easier
+
+p5_Terminal_is_your_control_room_High_Edit
+  V3   7.40 1112293707                             ADBE Gaussian Blur Blurriness: 0.@0.00(in0.17/out0.17) -> 67.@0.17(in0.17/out0.17) -> 0.@0.30(in0.17/out0.17)
+  V4  28.30 1112293707                             ADBE Gaussian Blur Blurriness: 0.@0.00(in0.17/out0.17) -> 67.@0.17(in0.17/out0.17) -> 0.@0.30(in0.17/out0.17)
+
+p6_5_Claude_Settings_High_Edit
+  V2  14.63 Getting started with projects in Claud ADBE Motion        Scale: 144.@0.00(in0.17/out0.00) -> 176.@0.53(in1.00/out0.17)
+  V4  14.27 1196574294                             ADBE Geometry      Scale Height: 106.@0.00(in0.17/out0.17) -> 100.@0.56(in0.17/out0.17)
+  V4  14.27 1196574294                             ADBE Gaussian Blur Blurriness: 18.@0.00(in0.17/out0.17) -> 0.@0.36(in0.17/out0.17)
+  V4  25.93 Getting started with connectors in Cla ADBE Motion        Scale: 257.@0.00(in0.17/out0.00) -> 196.@0.73(in1.00/out0.17)
+  V7   3.57 Nested Sequence 05                     ADBE Geometry2     Position: 0.5:0.5@0.00(in0.33/out0.54) -> 0.4947916567325592:0.53101849555969238@0.30(in0.92/out0.33)
+  V7   3.57 Nested Sequence 05                     ADBE Geometry2     Scale Height: 100.@0.00(in0.33/out0.54) -> 120.@0.30(in0.92/out0.33)

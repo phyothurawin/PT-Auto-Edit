@@ -1,0 +1,61 @@
+/* motion-core.js: builds the text of a "Motion" layer. The editor preview and the export frame renderer both use this, so they look the same. */
+(function () {
+  window.MOCORE = {
+    words(text) { return String(text || "").match(/\S+/g) || []; },
+    appearance(L, stackPreset) {
+      return stackPreset && L.stack == null ? {...L, stack: true, shadow: L.shadow || .006} : L;
+    },
+    fontFamily(font) { return JSON.stringify("f:" + font); },
+    fonts(L) {
+      return [...new Set([L.font, ...(L.accent || []).map(a => a.font), ...(L.wordStyles || []).map(a => a?.font)].filter(Boolean))];
+    },
+    build(L, W, H, fixed) {
+      const box = document.createElement("div"); box.className = "mt";
+      const ol = (L.stroke || 0) * H, sh = (L.shadow || 0) * H, sd = [];
+      if (ol) for (let a = 0; a < 8; a++) sd.push(`${(Math.cos(a * .785) * ol).toFixed(1)}px ${(Math.sin(a * .785) * ol).toFixed(1)}px 0 ${L.scolor}`);
+      if (sh) sd.push(`${sh}px ${sh}px ${sh}px rgba(0,0,0,.6)`);
+      Object.assign(box.style, {width: (L.maxw || .8) * W + "px", textAlign: L.align || "center", fontFamily: MOCORE.fontFamily(L.font), fontSize: L.size * H + "px", lineHeight: L.lh || 1.15, color: L.color, textShadow: sd.join(","), textTransform: L.upper ? "uppercase" : "none", whiteSpace: "normal"});
+      // L.accent = [{w:"word", color:"#..", font:"file.ttf", size:.75, italic:true}] styles single words differently (the reference clips mix a green italic accent word into white type)
+      const acc = (L.accent || []).map(a => ({...a, w: String(a.w || "").toLowerCase()}));
+      const chars = [], words = [], aeChars = [];
+      const styled = (L.wordStyles || []).some(Boolean) || L.stack;
+      const lines = L.stack ? MOCORE.words(L.text) : (L.text || "").split("\n");
+      if (fixed && !styled) box.textContent = (L.text || "").replace(/\n/g, " ");  // the AE presets split the text themselves
+      else lines.forEach((line, lineIndex) => {
+        const ln = document.createElement("div"); if (L.bg) { ln.style.cssText = `background:${L.bg};display:inline-block;padding:0 .2em;border-radius:.2em`; }
+        const token = ch => { const el = document.createElement("span"); el.style.cssText = "display:inline-block;white-space:pre"; el.textContent = ch; return el; };
+        const space = () => {
+          if (fixed) { const el = token(" "); ln.appendChild(el); aeChars.push(el); }
+          else ln.appendChild(document.createTextNode(" "));
+        };
+        MOCORE.words(line).forEach((w, i, arr) => {
+          const style = L.wordStyles?.[words.length];
+          const ws = document.createElement("span"); ws.style.cssText = "display:inline-block;white-space:pre"; words.push(ws);
+          const a = acc.find(x => x.w == w.toLowerCase() || x.w == line.toLowerCase());
+          if (a) {
+            if (a.color) ws.style.color = a.color;
+            if (a.font) ws.style.fontFamily = MOCORE.fontFamily(a.font);
+            if (a.size) ws.style.fontSize = a.size + "em";
+            if (a.italic) ws.style.fontStyle = "italic";
+            if (a.weight) ws.style.fontVariationSettings = `"wght" ${a.weight}`;
+            if (a.ls) ws.style.letterSpacing = a.ls + "em";
+            if (a.indent) ws.style.marginLeft = a.indent + "em";   // push a word right (the reference stacks are ragged, not flush left)
+            if (a.gap) ws.style.marginRight = a.gap + "em";        // force a gap before the next word
+          }
+          if (style?.font) { ws.style.fontFamily = MOCORE.fontFamily(style.font); ws.style.fontStyle = "normal"; ws.style.fontVariationSettings = "normal"; }
+          for (const ch of w) { const cs = token(ch); ws.appendChild(cs); chars.push(cs); aeChars.push(cs); }
+          const wrapper = document.createElement("span"); wrapper.style.cssText = "display:inline-block;white-space:pre";
+          if (style) {
+            wrapper.style.transform = `translate(${(style.x || 0) * W / 100}px, ${(style.y || 0) * H / 100}px) scale(${(style.scale ?? 100) / 100})`;
+          }
+          wrapper.appendChild(ws); ln.appendChild(wrapper);
+          if (i < arr.length - 1) space();
+        });
+        if (fixed && lineIndex < lines.length - 1) space();
+        const wrap = document.createElement("div"); wrap.appendChild(ln); box.appendChild(wrap);
+      });
+      if (fixed && styled) box._motionUnits = {words, chars: aeChars};
+      return {box, chars, words};
+    }
+  };
+})();
