@@ -115,7 +115,7 @@ async function renderLinked(browser, job, item, vendorURL) {
         const e = document.getElementById("e"), {box, chars, words} = MOCORE.build(MOCORE.appearance(L, L.stackPreset), W, H, fixed), wr = total || L.grad || L.mb > 0 ? MOCORE.wraps(box, L) : {out: box, kf: box, top: box, mb: null}; e.appendChild(wr.top);
         e.style.filter = MOCORE.shadow(L, H);
         box.style.rotate = L.rot ? L.rot + "deg" : "";
-        const tl = gsap.timeline({paused: true}); new Function("gsap", "tl", "T", code)(gsap, tl, {el: box, chars, words, d: fixed ? 1 : d, ease: MOCORE.easeFor(L)});
+        const tl = gsap.timeline({paused: true}); MOCORE.entrance(code, tl, {el: box, chars, words, d: fixed ? 1 : d, ease: MOCORE.easeFor(L)}, L);
         const out = gsap.timeline({paused: true}), hasOut = total && MOCORE.outro(out, wr.out, L), outAt = total - MOCORE.outLen(L);
         const kf = gsap.timeline({paused: true}), hasKf = total && MOCORE.keyframes(kf, wr.kf, L, W, H, box);
         const seek = t => { const du = tl.duration(); tl.time(du ? Math.min(du, fixed ? t * (L.templateRate || 1) : t * du / d) : 0); if (hasOut) out.time(Math.max(0, t - outAt)); if (hasKf) kf.time(t); };

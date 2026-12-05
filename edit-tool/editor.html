@@ -154,7 +154,7 @@ input[type=range]{padding:0;width:100%}input[type=color]{padding:0;width:34px;he
 .angle-dial:active{cursor:grabbing}
 .angle-dial span{position:absolute;inset:3px;display:block;transform:rotate(var(--angle));pointer-events:none}
 .angle-dial span::before{content:"";position:absolute;top:0;left:50%;width:3px;height:9px;border-radius:2px;background:var(--ac);transform:translateX(-50%)}
-</style></head><body>
+.pt-switch{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:8px;background:var(--well,#20242b);white-space:nowrap}.pt-switch>*{padding:5px 8px;border-radius:6px;font:600 12px system-ui}.pt-switch [aria-current]{background:#285cc0;color:white}</style></head><body>
 
 <div id="start"><div class="box">
   <h1>Edit Tool</h1><p class="note">Open one video. Add subtitles, text and PNG pictures on a timeline, then export.</p>
@@ -165,7 +165,7 @@ input[type=range]{padding:0;width:100%}input[type=color]{padding:0;width:34px;he
 
 <svg width="0" height="0" style="position:absolute"><filter id="fxchroma" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/><feOffset in="r" id="chR" dx="0" dy="0" result="r2"/><feOffset in="b" id="chB" dx="0" dy="0" result="b2"/><feBlend in="r2" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="b2" mode="screen"/></filter></svg>
 <div id="top">
-  <b>Edit Tool</b><button type="button" hidden data-pt-open="clip" title="Switch to Livestream Clip Tool">Clip Tool ↗</button><button id="newProjectBtn">+ New Project</button><span class="nm" id="vname"></span>
+  <div class="pt-switch" aria-label="Tool"><button type="button" hidden data-pt-open="clip">Clip Tool</button><span aria-current="page">Edit Tool</span></div><button id="newProjectBtn">+ New Project</button><span class="nm" id="vname"></span>
   <span style="flex:1"></span>
   <span id="saved" class="note" style="margin:0"></span>
   <button id="createBtn" title="A screen of its own for making text animations and motion graphics, then sending them to the main screen">Creation</button>
@@ -1155,7 +1155,7 @@ function setLayerField(L, key, value) {
   L[key] = value;
 }
 // "Make default" in Creation: the look a new piece starts with, per kind (text, shape, and each particle effect), kept in this browser
-const CRDEFKEYS = {text: ["font", "size", "color", "grad", "color2", "gang", "gpos", "stroke", "scolor", "shadow", "upper", "maxw", "autoWidth", "align", "lh", "allWordStyle", "d", "out", "od"],
+const CRDEFKEYS = {text: ["textEase", "textEaseStrength", "font", "size", "color", "grad", "color2", "gang", "gpos", "stroke", "scolor", "shadow", "upper", "maxw", "autoWidth", "align", "lh", "allWordStyle", "d", "out", "od"],
   shape: ["shape", "sw", "sh", "fill", "bd", "bdc", "rad", "op", "eo", "ea", "d", "out", "od"], pfx: ["fill", "sw", "sh", "op", "d", "out", "od"]};
 let CRDEF = (() => { try { return JSON.parse(localStorage.getItem("creation-defaults")) || {}; } catch (e) { return {}; } })();
 const crDefKey = L => isParticle(L) ? L.anim : isShape(L) ? "shape" : "text", crDefKind = L => isParticle(L) ? "pfx" : isShape(L) ? "shape" : "text";
@@ -1248,7 +1248,7 @@ function crPlay(st, kind, m, w, h) {
       const ld = kind == "graphic" ? {...GR, sw: .36, sh: .2, ...(pfxId(m.id) ? {...m.defaults, sw: .75, sh: .75} : {})} : motionAppearance({...defText(), ...(m.defaults || {})}, m);
       if (kind == "text") { if (!(m.defaults && m.defaults.text)) ld.text = MOSAMPLE || "Your words"; ld.size = Math.min(.3, Math.max(ld.size || 0, .24)); ld.maxw = .96; loadMotionFonts(MOCORE.fonts(ld)); }
       const {box, chars, words} = MOCORE.build(ld, w, h, !!m.fixed);
-      st.appendChild(box); tl = gsap.timeline(); runMotion(m.code, tl, {el: box, chars, words, d: m.fixed ? 1 : ld.d || 1, ease: MOCORE.easeFor(ld)});
+      st.appendChild(box); tl = gsap.timeline(); MOCORE.entrance(m.code, tl, {el: box, chars, words, d: m.fixed ? 1 : ld.d || 1, ease: MOCORE.easeFor(ld)}, ld);
     }
   } catch (err) { st.textContent = "(mistake in the code)"; st.style.fontSize = "11px"; return null; }
   tl._still = pfxId(m.id) ? .4 : 1;  // a burst is gone at its end, so its card shows it half way
@@ -1548,13 +1548,16 @@ function renderCrInsp() {
       ${ctl("Align", "align", {align: L.align || "center"}, "sel", [["center", "Center"], ["left", "Left"], ["right", "Right"]])}${motionWidth(L)}`;
   const num = (lab, k) => `<div class="row"><label>${lab}</label><input type="number" data-k="${k}" min="0" max="${len}" step=".05" value="${L[k]}"></div>`;
   const motion = `<h4>${sc ? "Timing" : "Entrance"}</h4>${sc ? `<div class="note">${esc(m ? m.name : L.anim)}: a whole scene with its own animation.</div>` : ctl("Animation", "anim", L, "sel", anims)}
+      ${!sc && !sh ? `<div class="btns" role="group" aria-label="Text entrance easing">${[["preset","Preset"],["smooth","Smooth"],["elastic","Elastic"],["bounce","Bounce"]].map(([value,label]) => `<button data-text-ease="${value}" aria-pressed="${(L.textEase || "preset") === value}" class="${(L.textEase || "preset") === value ? "on" : ""}">${label}</button>`).join("")}</div>${L.textEase ? numberControl("Entrance strength (%)", "data-k", "textEaseStrength", L.textEaseStrength ?? .75, 0, 100, 1, "scrub", 100) : ""}` : ""}
       ${!sc && m && !m.fixed ? rng("Length", "d", L, 'min=".2" max="4" step=".05"') : ""}
       ${sh && !pf ? `<div class="btns">${EASES.map(([k, n]) => `<button data-eo="${k}" class="${(L.eo || "smooth") == k ? "on" : ""}">${n}</button>`).join("")}</div>${rng("Bounciness", "ea", {ea: L.ea ?? .5}, 'min="0" max="1" step=".01"')}` : ""}
       ${num("Starts at (s)", "rt0")}${num("Ends at (s)", "rt1")}
       ${!sc ? crKfPanel(L) : ""}
       ${sc ? "" : `<h4>Exit</h4>` + exitCtl(L)}
       <h4>Place</h4>${positionControls(L)}`;
-  el.innerHTML = pcs + parentSelector(L) + look + shadowControls(L) + motion + (sh ? "" : "<div data-motion-words></div>") + `<div class="btns" style="margin-top:12px"><button id="crFront">To front</button><button id="crToBack">To back</button><button id="crDup">Duplicate</button><button id="crDel" style="border-color:#7a1f24">Remove</button></div>
+  el.innerHTML = pcs + parentSelector(L) + look + shadowControls(L) + motion + (sh ? "" : "<div data-motion-words></div>") + `<h4>Layer order</h4>
+    <div class="btns" role="group" aria-label="Layer order"><button id="crStepUp" aria-label="Move forward one layer" title="Move forward one layer">↑</button><button id="crStepDown" aria-label="Move back one layer" title="Move back one layer">↓</button><button id="crFront">To front</button><button id="crToBack">To back</button></div>
+    <div class="btns" style="margin-top:12px"><button id="crDup">Duplicate</button><button id="crDel" style="border-color:#7a1f24">Remove</button></div>
     ${sc ? "" : `<div class="btns"><button id="crDefSet" title="New ${pf ? "pieces of this particle effect" : sh ? "shapes" : "text animations"} start with this look${pf || sh ? "" : " (presets with a design of their own keep theirs)"}">Make default</button>${CRDEF[crDefKey(L)] ? `<button id="crDefClr" title="New ones start with the built-in look again">Reset default</button>` : ""}</div>`}`;
   crBindInsp(el, L);
 }
@@ -1718,6 +1721,11 @@ function crBindInsp(el, L) {
     else if (i.tagName == "SELECT" || i.type == "number") i.onchange = fn; else i.oninput = fn;
   });
   el.querySelectorAll("[data-shp]").forEach(b => b.onclick = () => { setCreationField(L, "shape", b.dataset.shp); if (!L.kf?.length) L.text = shapeName(L.shape); done(true); });
+  el.querySelectorAll("[data-text-ease]").forEach(button => button.onclick = () => {
+    if (button.dataset.textEase === "preset") delete L.textEase;
+    else L.textEase = button.dataset.textEase;
+    done(true);
+  });
   el.querySelectorAll("[data-eo]").forEach(b => b.onclick = () => { L.eo = b.dataset.eo; done(true); });
   el.querySelectorAll("[data-sw]").forEach(i => i.onchange = () => { L.words[+i.dataset.sw] = i.value; L.text = L.words.join(" "); done(false); if (words) updateWords(); });
   bindSceneColors(el, L, () => done(false));
@@ -1733,9 +1741,17 @@ function crBindInsp(el, L) {
     if (i.matches("[data-scrub],[data-dial]")) bindNumberControl(i, update);
     else i.oninput = () => update(+i.value);
   });
-  const ps = CRDOC.pieces, move = to => { CRDOC.pieces = ps.filter(p => p !== L); to ? CRDOC.pieces.push(L) : CRDOC.pieces.unshift(L); done(true); };
+  const pieces = CRDOC.pieces, index = pieces.indexOf(L), last = pieces.length - 1;
+  for (const [id,target] of [["crStepUp",index+1],["crStepDown",index-1],["crFront",last],["crToBack",0]]) {
+    const button = document.getElementById(id);
+    button.disabled = target < 0 || target > last || target === index;
+    button.onclick = () => {
+      pieces.splice(index,1);
+      pieces.splice(target,0,L);
+      done(true);
+    };
+  }
   const ds = $("#crDefSet"), dc = $("#crDefClr"); if (ds) ds.onclick = () => { crSetDefault(L, true); renderCrInsp(); }; if (dc) dc.onclick = () => { crSetDefault(L, false); renderCrInsp(); };
-  $("#crFront").onclick = () => move(true); $("#crToBack").onclick = () => move(false);
   $("#crDup").onclick = () => { const c = structuredClone(L); c.pieceId = crypto.randomUUID(); c.x = Math.min(1.5, (c.x ?? .5) + .04); c.y = Math.min(1.5, (c.y ?? .5) + .04); CRDOC.pieces.push(c); CRPICK = c; done(true); };
   $("#crDel").onclick = () => crRemove(L);
 }

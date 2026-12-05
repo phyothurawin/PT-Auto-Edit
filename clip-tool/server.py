@@ -216,9 +216,9 @@ def payload(a):
     p, d = clip.load(a), clip.pdir(a)
     sf = d / ".cache" / "silence.json"
     fonts = {k:captions.family(f) for k,f in captions.imported(clip.APPDATA/"caption-fonts").items()}
-    rows = {c:clip.caption_rows(p,c) for c in p["resolved"] if captions.style(p,c)["enabled"] and clip.words_of(p)}
     placements = {c: clip.clip_motions(p, c) for c in p["resolved"] if p["decisions"].get(c, {}).get("motions")}
-    return {"motions": placements, "motion_defs": motion_defs([item for items in placements.values() for item in items]), "caption_fonts":fonts,"caption_rows":rows,"p": p, "cues": [[s, e, clip.clean(t)] for s, e, t in clip.parse_srt(p["srt"])] if p.get("srt") else [],
+    rows = {c:clip.caption_rows(p,c,placements.get(c, [])) for c in p["resolved"] if captions.style(p,c)["enabled"] and clip.words_of(p)}
+    return {"music": {c:clip.music.signature(p,c) for c in p["resolved"]}, "motions": placements, "motion_defs": motion_defs([item for items in placements.values() for item in items]), "caption_fonts":fonts,"caption_rows":rows,"p": p, "cues": [[s, e, clip.clean(t)] for s, e, t in clip.parse_srt(p["srt"])] if p.get("srt") else [],
             "sil": json.loads(sf.read_text()) if sf.exists() else [], "proxy": (d / ".cache" / "proxy.mp4").exists(),
             "names": {c: clip.eff_name(p, c) for c in p["resolved"]}, "hist": history(p, d), "plan_newer": plan_newer(p, d), "default_dest": str(clip.default_dest(a.folder, p.get("mode"))),
             "words": json.loads((d / ".cache" / "words.json").read_text()) if (d / ".cache" / "words.json").exists() else []}
@@ -226,6 +226,9 @@ def payload(a):
 
 def pick_folder(file=False, kind=None, start=None):
     """Native Windows folder / file dialog. Runs in its own process so Tk never touches the server threads. kind "any" = a timestamp file of any type."""
+    if kind == "music":
+        code = "import tkinter as t, tkinter.filedialog as f; r=t.Tk(); r.withdraw(); r.attributes('-topmost',True); print(f.askdirectory(title='Choose background music folder'))"
+        return {"folder":subprocess.check_output([sys.executable,"-X","utf8","-c",code],encoding="utf-8").strip()}
     if kind == "any":
         code = "import tkinter as t, tkinter.filedialog as f\nr = t.Tk(); r.withdraw(); r.attributes('-topmost', True)\nprint(f.askopenfilename(title='Choose the timestamp file from the other AI'))"
         return {"folder": subprocess.check_output([sys.executable, "-c", code]).decode().strip().replace("/", "\\")}
@@ -889,11 +892,15 @@ def selected_motion(p, b):
     if not template:
         raise ValueError("Refresh the template library and choose a template.")
     words = clip.words_of(p) or []
-    first, last = sorted((int(b["first"]), int(b["last"])))
+    if "playhead" in b:
+        first, last = motions.playhead_phrase(words, clip.eff_segs(p, c), float(b["playhead"]), template["doc"])
+    else:
+        first, last = sorted((int(b["first"]), int(b["last"])))
     if not 0 <= first <= last < len(words):
         raise ValueError("Select transcript words in this Short.")
     entry = {"id": uuid4().hex, "template": b["template"], "name": template["name"],
              "source": [words[first][1], words[last][2]]}
+    if "playhead" in b: entry["playhead"] = float(b["playhead"])
     preview, = motions.resolve(p, c, clip.eff_segs(p,c), words, [entry])
     if not preview["layers"]:
         raise ValueError(preview.get("error") or "Select words inside a retained segment.")
@@ -917,8 +924,15 @@ def decide(a, b):
         p["resolved"], p["decisions"] = res, dec
         for k, v in p["decisions"].items(): v["log"] = logs.get(k, [])
         c = c if c in res else next(iter(res), None); clip.log_decision(a, p, c, act); clip.save(a, p); return c  # None when the project has no clips (e.g. undoing a sync into an empty project)
-    if act == "motionadd":
+    if act == "musicfolder": pool = clip.music.collection(b["folder"])
+    if act == "musiclevel" and not 0 <= float(b["value"]) <= .4: raise ValueError("Choose a level from 0 to 40%.")
+    if act in ("motionadd", "motionmove"):
+        if act == "motionmove":
+            old = next((m for m in p["decisions"].get(c, {}).get("motions", []) if m["id"] == b["id"]), None)
+            if not old: raise ValueError("This animation has been removed.")
+            b = {**b, "template": old["template"]}
         entry, _ = selected_motion(p, b)
+        if act == "motionmove": entry["id"] = old["id"]
     if act in ("brolladd", "brolltrim", "brollcut", "brollpos"):
         for i, item in enumerate(p.get("broll_add", {}).get(c, [])):
             item.setdefault("id", f"legacy-{i}")
@@ -940,6 +954,9 @@ def decide(a, b):
     elif act in ("captiondefault","captionword"):
         key = "caption_default" if act=="captiondefault" else "caption_edits"
         snapshot += ({key:copy.deepcopy(p.get(key,{}))},)
+    elif act in ("musicfolder","broll"):
+        key = "music" if act == "musicfolder" else "broll"
+        snapshot += ({key: copy.deepcopy(p.get(key, {} if key == "music" else False))},)
     elif act == "framedefault":
         snapshot += ({"frame_default": copy.deepcopy(p.get("frame_default"))},)
     st.append(snapshot)
@@ -952,8 +969,17 @@ def decide(a, b):
     kw0, ret = {}, None
     if act == "motionadd":
         d.setdefault("motions", []).append(entry)
+    elif act == "motionmove":
+        d["motions"] = [entry if m["id"] == entry["id"] else m for m in d["motions"]]
     elif act == "motionremove":
         d["motions"] = [x for x in d.get("motions", []) if x["id"] != b["id"]]
+    elif act == "introzoom": d["intro_zoom"] = bool(b["value"])
+    elif act == "musicfolder": p["music"] = pool
+    elif act == "musicshuffle":
+        d["music_next"] = d.get("music_next",0) + 1
+        d["music_off"] = False
+    elif act == "musicon": d["music_off"] = not b["value"]
+    elif act == "musiclevel": d["music_level"] = float(b["value"])
     elif act == "captionstyle":
         d["caption"] = captions.validate({**captions.style(p,c), **b["style"]}, clip.APPDATA/"caption-fonts")
     elif act == "captiondefault":
@@ -1194,6 +1220,10 @@ class H(BaseHTTPRequestHandler):
                 return self.send(200, [{"file": f, "description": descriptions.get(f, ""), "category": category}
                                        for category, _, group in broll.library_entries(files) for f in group])
             a = args_for(q.get("out", ""))
+            if u.path == "/api/music":
+                p = clip.load(a); c = q["clip"]
+                if c not in p["resolved"]: raise ValueError("Unknown clip")
+                return self.file(clip.music.bed(p,c,clip.eff_segs(p,c)))
             if u.path == "/api/wordstatus":
                 job = WORD_JOBS.get(a.out)
                 log = clip.pdir(a)/"words.log"
@@ -1243,7 +1273,7 @@ class H(BaseHTTPRequestHandler):
                     w, h = broll.shape(x["file"])
                     cards.append({**x, "image": broll.is_image(x["file"]), "ar": w / h})
                 files = broll.assets()
-                return self.send(200, {"broll": cards, "broll_on": p.get("broll", True), "broll_planned": not clip.broll_matches_names(p["resolved"][c]),
+                return self.send(200, {"broll": cards, "broll_on": p.get("broll", False), "broll_planned": not clip.broll_matches_names(p["resolved"][c]),
                                        "words": bool(clip.words_of(p)), "broll_folder": str(broll.FOLDER), "broll_files": len(files),
                                        "broll_list": [{"file": files[name], "name": broll.base_name(name), "category": category, "takes": len(group)}
                                                       for category, name, group in broll.library_entries(files)]})
@@ -1276,9 +1306,16 @@ class H(BaseHTTPRequestHandler):
                 with LOCK: broll.save_descriptions(b.get("descriptions"))
                 return self.send(200, {})
             a = args_for(b.get("out", ""))
+            if self.path == "/api/musicdefault":
+                pool = clip.load(a).get("music") or {}
+                if not pool.get("folder"): raise ValueError("Choose a music folder first.")
+                (clip.APPDATA / "music-folder.json").write_text(json.dumps(pool["folder"]),encoding="utf-8")
+                return self.send(200,{})
             if self.path == "/api/motionpreview":
-                _, item = selected_motion(clip.load(a), b)
-                return self.send(200, {"item": item, "defs": motion_defs([item])})
+                p = clip.load(a); c = b["clip"]
+                _, item = selected_motion(p, b)
+                rows = clip.caption_rows(p,c,[*clip.clip_motions(p,c),item]) if captions.style(p,c)["enabled"] else []
+                return self.send(200, {"item": item, "defs": motion_defs([item]), "caption_rows": rows})
             if self.path == "/api/importfont":
                 return self.send(200,{"font":captions.import_font(b["file"],clip.APPDATA/"caption-fonts")})
             if self.path == "/api/retrysetup":

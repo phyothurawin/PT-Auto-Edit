@@ -15,6 +15,7 @@ Exports are ALWAYS cut from the original source in project.json; the proxy is fo
 import argparse, hashlib, json, os, re, statistics, subprocess, sys, time, urllib.parse
 import captions
 import motions
+import music
 from tempfile import TemporaryDirectory
 import context_review
 from bisect import bisect_left, bisect_right
@@ -165,6 +166,11 @@ def cmd_new(a):
     p = {"source": str(vids[0]), "srt": str(srts[0]) if srts else None, "audio": str(mp3[0]) if mp3 else None,
          **info, "mode": "landscape" if long_clips else "vertical", "created": now(),
          "resolved": {}, "decisions": {}, "history": [], "srt_offset": 0.0}
+    p["broll"] = False
+    music_default = APPDATA / "music-folder.json"
+    if music_default.is_file():
+        try: p["music"] = music.collection(json.loads(music_default.read_text(encoding="utf-8")))
+        except (OSError, ValueError) as error: print("Music folder unavailable:", error)
     save(a, p)
     register_project(a)
     print(f"{vids[0].name}: {info['width']}x{info['height']} {info['fps']:g}fps {info['codec']} "
@@ -1122,7 +1128,7 @@ def manual_broll(p, c):
 
 def broll_of(p, c, *, include_hidden=False):
     """Return the same B-roll placement list for Shorts preview, timeline and FFmpeg export."""
-    if p["mode"] != "vertical" or (not include_hidden and not p.get("broll", True)): return []
+    if p["mode"] != "vertical" or (not include_hidden and not p.get("broll", False)): return []
     import broll
     files = broll.assets()
     groups = broll.variant_groups(files)
@@ -1179,6 +1185,10 @@ BROLL_SFX = HERE / "sfx" / "UI sfx 03.mp3"  # the sound where a B-roll card appe
 BROLL_SFX_GAIN = 0.25  # (this file is a little louder than pop.mp3, so a little lower)
 
 
+def intro_zoom(p, c):
+    return p["decisions"].get(c, {}).get("intro_zoom", True)
+
+
 def clip_key(p, c, enc):  # same key = same cut from the same file made the same way (enc = True/False for GPU/CPU encode, "copy" for no re-encode): nothing to redo
     d = p["decisions"].get(c, {}); card = [card_title(p, c), card_icon(p, c) or "none", card_opts(p, c), card_move(p, c), card_scale(p, c), d.get("cardsec") or 0] if burn(p, c) else None  # a changed title, icon or position means a new burn
     brs = broll_of(p, c)
@@ -1187,6 +1197,9 @@ def clip_key(p, c, enc):  # same key = same cut from the same file made the same
             BROLL_SFX_GAIN, BROLL_SFX.exists() and os.path.getmtime(BROLL_SFX)]
     if any(x["position"] != framing for x in brs): bkey.append([x["position"] for x in brs])
     k = [eff_segs(p, c), p["source"], os.path.getsize(p["source"]), enc] + ([card] if card else []) + ([["vol", vol(p, c)]] if vol(p, c) != 1 else []) + ([["blur", blurs(p, c)]] if blurs(p, c) else []) + ([["frame", frame_of(p, c)]] if frame_of(p, c) != (0.0, 0.0, 1.0) else []) + ([bkey] if brs else []) + ([["lut", lut_of(p, c), os.path.getmtime(lut_of(p, c)[0])]] if lut_of(p, c) else [])  # unchanged clips keep their old key
+    if intro_zoom(p,c): k.append(["center-zoom", .8, .1, 1])
+    track = music.signature(p,c)
+    if track: k.append(track)
     style = captions.style(p,c)
     if style["enabled"]: k.extend([style,caption_rows(p,c)])
     if d.get("motions"):
@@ -1207,16 +1220,18 @@ def clip_motions(p, c):
     return motions.resolve(p, c, eff_segs(p, c), words_of(p))
 
 
-def caption_rows(p,c):
+def caption_rows(p,c,placements=None):
     words = words_of(p)
     if not words: raise ValueError("Generate the word transcript before exporting captions.")
-    return captions.groups(words,eff_segs(p,c),captions.style(p,c),p.get("caption_edits",{}))
+    placements = clip_motions(p,c) if placements is None else placements
+    windows = [w for item in placements if not item.get("error") for w in item.get("caption_windows", [])]
+    return captions.groups(words,eff_segs(p,c),captions.style(p,c),p.get("caption_edits",{}),windows)
 
 
 def copy_ok(p, c):  # a stream copy is only possible for a clip that is one piece from start to end: no cut in the middle, nothing joined
     target = long_export_size(p)
     if target == (1080, 1920) and (target != (p["width"], p["height"]) or p.get("rotation")): return False
-    return not p["decisions"].get(c, {}).get("motions") and not captions.style(p,c)["enabled"] and len(eff_segs(p, c)) == 1 and not burn(p, c) and vol(p, c) == 1 and not blurs(p, c) and frame_of(p, c) == (0.0, 0.0, 1.0) and not broll_of(p, c) and not lut_of(p, c)  # a burned-in title, a changed volume, a blur box, a moved picture, B-roll or a colour look needs a re-encode
+    return not intro_zoom(p,c) and not music.selected(p,c) and not p["decisions"].get(c, {}).get("motions") and not captions.style(p,c)["enabled"] and len(eff_segs(p, c)) == 1 and not burn(p, c) and vol(p, c) == 1 and not blurs(p, c) and frame_of(p, c) == (0.0, 0.0, 1.0) and not broll_of(p, c) and not lut_of(p, c)  # a burned-in title, a changed volume, a blur box, a moved picture, B-roll or a colour look needs a re-encode
 
 
 def keyframe_before(src, t):
@@ -1304,7 +1319,23 @@ def cmd_export(a):
                 lg, vin = lut_graph(p, c, "v0"); fc += lg  # the colour look goes on the picture only, before anything is drawn on it
                 bg, vin = blur_graph(p, c, vin); fc += bg  # blur boxes next, so the title card is drawn on top of them
                 fg, vin = frame_graph(p, c, vin); fc += fg  # then the picture is moved / resized on the black frame (the blur boxes move with it), and the title card goes on top
+                if intro_zoom(p,c):
+                    # Source-space perspective keeps the centre fixed without changing frame cadence.
+                    length = max(1, (p.get("fps") or 30)*.8)
+                    inset = f"(1-1/(1+0.1*pow(max(0,1-(on-1)/{length}),3)))/2"
+                    fc += (f";[{vin}]perspective=x0='W*{inset}':y0='H*{inset}':x1='W*(1-{inset})':y1='H*{inset}':"
+                           f"x2='W*{inset}':y2='H*(1-{inset})':x3='W*(1-{inset})':y3='H*(1-{inset})':"
+                           "eval=frame:enable='lt(t,0.8)'[intro]")
+                    vin = "intro"
                 fc += sg
+                if music.selected(p,c):
+                    print("Preparing background music: " + name, flush=True)
+                    music_index = ins.count("-i")
+                    ins += ["-i", str(music.bed(p,c,segs))]
+                    gain = music.level(p,c) * vol(p,c)
+                    fc += (f";[{music_index}:a]volume={gain:.6f}[bed];[{am}][bed]amix=inputs=2:"
+                           "duration=first:normalize=0,alimiter=limit=0.97:level=0:latency=1[mix]")
+                    am = "mix"
                 vw, vh = p["width"], p["height"]
                 for k, x in enumerate(brs):
                     bx, by, size = x["position"]
@@ -1353,7 +1384,7 @@ def cmd_export(a):
         row = {"name": name, "key": key, "file": str(dst), "secs": round(o["duration"], 1), "enc": enc_label}
         if use_copy: row["early"] = round(early, 2)
         if captions.style(p,c)["enabled"]:
-            sc = [(s,e,text) for _,_,s,e,text in caption_rows(p,c)]
+            sc = [(s,e,text) for _,_,s,e,text in caption_rows(p,c,placements=[])]
             write_srt(out / f"{name}.srt",sc)
             row["srt"] = {"cues":len(sc),"words":sum(len(t.split()) for _,_,t in sc)}
         elif p["mode"] == "landscape" and o["duration"] >= 180 and cues:

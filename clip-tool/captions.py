@@ -43,11 +43,14 @@ def validate(s, directory):
     return {k:s[k] for k in DEFAULT}
 
 
-def groups(words, ranges, settings, edits):
+def groups(words, ranges, settings, edits, windows=()):
     """Return source and playback times. Chunk within each retained segment and speech run."""
     result = []
     elapsed = 0
     from bisect import bisect_left
+    hidden = {}
+    for a,b,ids in windows:
+        for i in ids: hidden.setdefault(i,[]).append((a,b))
     mids = [(s+e)/2 for _,s,e in words]
     for start,end in ranges:
         run = []
@@ -64,7 +67,18 @@ def groups(words, ranges, settings, edits):
         for i in range(bisect_left(mids,start),bisect_left(mids,end)):
             word,s,e = words[i]
             if run and s-run[-1][2]>.5: flush()
-            run.append((edits.get(str(i),word),s,e))
+            text = edits.get(str(i),word)
+            if i not in hidden:
+                run.append((text,s,e))
+                continue
+            flush()
+            left, right = max(start,s), min(end,e)
+            for a,b in sorted(hidden[i]):
+                a,b = a - elapsed + start, b - elapsed + start
+                if b <= left or a >= right: continue
+                if a-left > .001: run.append((text,left,a)); flush()
+                left = max(left,b)
+            if right-left > .001: run.append((text,left,right)); flush()
         flush()
         elapsed += end-start
     return result

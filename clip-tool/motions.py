@@ -36,6 +36,29 @@ def catalog(stamp):
     return bridge("catalog")
 
 
+def playhead_phrase(words, segments, at, doc):
+    """Use the current utterance within this kept part, up to the template duration."""
+    import math
+    if not math.isfinite(at):
+        raise ValueError("Choose a valid playhead position.")
+    segment = next(((s, e) for s, e in segments if s <= at < e), None)
+    if not segment:
+        raise ValueError("Move the playhead inside a kept part of the Short.")
+    s, e = segment
+    keep = [(i, w) for i, w in enumerate(words) if s <= (w[1]+w[2])/2 < e and w[2] > at]
+    if not keep or keep[0][1][1] > at + .65:
+        raise ValueError("No speech here. Move the playhead to the phrase you want.")
+    first, word = keep[0]
+    last = first
+    limit = at + max(.25, float(doc["len"]))
+    for i, nxt in keep[1:]:
+        if (word[0].rstrip('”"’').endswith((".", "!", "?")) or nxt[1]-word[2] > .5
+                or nxt[2] > limit):
+            break
+        last, word = i, nxt
+    return first, last
+
+
 def resolve(p, c, segments, words, assignments=None):
     """Rebuild visible words and output times after every trim, split, reorder or caption edit."""
     assignments = p["decisions"].get(c, {}).get("motions", []) if assignments is None else assignments
@@ -53,6 +76,7 @@ def resolve(p, c, segments, words, assignments=None):
         lo, hi = entry["source"]
         offset = 0
         runs = []
+        item["caption_windows"] = []
         covered_until = None
         for start, end in segments:
             a, b = max(lo, start), min(hi, end)
@@ -61,34 +85,51 @@ def resolve(p, c, segments, words, assignments=None):
                 last = bisect_left(words, b, key=lambda w: (w[1] + w[2]) / 2)
                 if first < last:
                     x, y = max(a, words[first][1]), min(b, words[last-1][2])
+                    if first == bisect_left(words, lo, key=lambda w: (w[1]+w[2])/2) and "playhead" in entry:
+                        x = max(start, min(y, entry["playhead"]))
+                    if x >= y:
+                        offset += end-start
+                        continue
                     t = offset + x - start
                     text = [p.get("caption_edits", {}).get(str(i), words[i][0]) for i in range(first, last)]
                     # Join only consecutive kept intervals. Unrelated speech between them stays clear.
                     if runs and covered_until is not None and abs(covered_until - (offset + a - start)) < .001:
                         runs[-1][1] = offset + y - start
                         runs[-1][2].extend(text)
+                        runs[-1][3].extend(range(first, last))
                     else:
-                        runs.append([t, offset + y - start, text])
+                        runs.append([t, offset + y - start, text, list(range(first, last))])
                     item["ranges"].append([x, y])
                     covered_until = offset + b - start
             offset += end-start
         try:
-            for t, end, text in runs:
-                item["layers"].extend(bind(template["doc"], text, t, end, library["motions"]))
+            for t, end, text, ids in runs:
+                layers = bind(template["doc"], text, t, end, library["motions"], ids)
+                item["layers"].extend(layers)
+                text_layers = [layer for layer in layers if layer.get("captionIds")]
+                spoken = sorted({i for layer in text_layers for i in layer["captionIds"]})
+                # Suppress the covered phrase while any of its template text is visible.
+                intervals = []
+                for a,b in sorted((layer["t0"],layer["t1"]) for layer in text_layers):
+                    if intervals and a <= intervals[-1][1]:
+                        intervals[-1][1] = max(intervals[-1][1],b)
+                    else:
+                        intervals.append([a,b])
+                item["caption_windows"].extend([a,b,spoken] for a,b in intervals)
         except ValueError as error:
             item["layers"].clear()
             item["error"] = str(error)
     return result
 
 
-def bind(doc, words, start, end, definitions):
+def bind(doc, words, start, end, definitions, ids=()):
     pieces = deepcopy(doc["pieces"])
     slots = []
     for layer in sorted(pieces, key=lambda p: p["rt0"]):
         anim = layer.get("anim", "")
         if anim and anim not in definitions:
             raise ValueError("Missing component in PT template: " + anim)
-        if layer.get("shape"):
+        if layer.get("shape") or layer.get("off") or layer["rt1"] <= layer["rt0"]:
             continue
         if definitions.get(anim, {}).get("kind") == "scene":
             slots.extend((layer, i) for i in range(len(layer.get("words", []))))
@@ -104,6 +145,7 @@ def bind(doc, words, start, end, definitions):
         count, extra = divmod(len(words), len(slots))
         first = i * count + min(i, extra)
         text = " ".join(words[first:first + count + (i < extra)])
+        layer.setdefault("captionIds", []).extend(ids[first:first + count + (i < extra)])
         if slot is None:
             layer["text"] = text
         else:

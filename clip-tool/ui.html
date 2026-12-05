@@ -134,8 +134,14 @@ body:has(#C.setup){grid-template-areas:"top top top" "L C C" "L C C"}body:has(#C
 .caption-options label{display:inline-flex;align-items:center;gap:4px;margin:4px}
 .caption-options input[type=range]{width:85px}
 #motion-overlay{position:absolute;overflow:hidden;pointer-events:none}#motion-overlay .pt-layer{position:absolute;transform:translate(-50%,-50%)}.pt-motions{padding:7px 0;border-bottom:1px solid var(--ln)}.pt-motions select{max-width:100%}.pt-motions summary{cursor:pointer;font-weight:600}
+#featurebar{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:0 12px 8px}#featurebar button{display:flex;align-items:center;justify-content:space-between;min-width:0;gap:6px;text-align:left;background:var(--well)}#featurebar button span{white-space:nowrap}#featurebar small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--mu);max-width:45%}#featurebar button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--ac)}
+#features,#appearance{overflow:auto;min-height:0;padding:4px 14px 14px;flex:1}#D [hidden],.lanes [hidden]{display:none!important}
+#appearance summary{padding:10px 2px;cursor:pointer;font-weight:600}#appearance details{border-top:1px solid var(--ln)}
+#D:not([data-tab=seg])>#tbl,#D:not([data-tab=txt])>#R{display:none}#features h4{margin:5px 0}.placement{padding:8px;border-top:1px solid var(--ln)}.placement.chosen{border-left:3px solid #4887f2}
+#motionstrip{position:relative;height:18px;background:var(--well);overflow:hidden;border-radius:5px;touch-action:none}#motionstrip button{position:absolute;height:100%;min-width:4px;padding:0 5px;background:#285cc0;color:white;border:0;border-radius:4px;overflow:hidden;text-align:left;white-space:nowrap;font-size:10px;cursor:grab}
+.pt-switch{display:inline-flex;align-items:center;background:var(--well,#20242b);border-radius:8px;padding:2px;gap:2px;white-space:nowrap}.pt-switch>*{border:0;border-radius:6px;padding:5px 8px;font:600 12px system-ui}.pt-switch [aria-current]{background:#17674c;color:white}.pt-switch button{color:var(--tx);cursor:pointer}#tnav{overflow-x:auto;flex-shrink:0}#tmid{min-width:0;overflow:hidden}
 </style></head><body>
-<header id="top"><div class="brand"><span class="logo">✂</span>Clip tool</div><button type="button" hidden data-pt-open="edit" title="Switch to Edit Tool">Edit Tool ↗</button><nav id="tnav"></nav><div id="tmid"></div><div id="tright"></div></header>
+<header id="top"><div class="pt-switch" aria-label="Tool"><span aria-current="page">Clip Tool</span><button type="button" hidden data-pt-open="edit">Edit Tool</button></div><nav id="tnav"></nav><div id="tmid"></div><div id="tright"></div></header>
 <section id="L"></section>
 <section id="C"><div id="back"><button title="Back to the review screen" onclick="goReview()">← Back to review</button></div><div id="setup"></div><div id="head"></div>
   <div class="stage"><span id="caption-overlay" hidden></span><video preload="metadata" onclick="togglePlay()"></video><canvas id="lutcv"></canvas><button id="fsbtn" title="Full screen (Esc to leave). The title card shows too; Space plays and pauses." onclick="toggleFS()">⛶</button><div id="blurlay"></div><div id="blay"><video id="brollv" muted playsinline preload="auto"></video><img id="brollimg" alt="" style="display:none"></div><div id="cardlay"><img id="cardov" alt="" draggable="false" title="Drag the title to move it. It is burned into the video when you export."></div><div id="motion-overlay"></div></div>
@@ -143,12 +149,17 @@ body:has(#C.setup){grid-template-areas:"top top top" "L C C" "L C C"}body:has(#C
     <button title="Go to the start of this clip" onclick="jumpClip(0)">⏮</button><button title="Back one frame (or hold the left arrow)" onclick="stepFrame(-1)">◁</button><button class="pp" id="pp" title="Play or pause (Space)" onclick="togglePlay()">▶</button><button title="Forward one frame" onclick="stepFrame(1)">▷</button><button title="Go to the end of this clip" onclick="jumpClip(1)">⏭</button>
     <span class="sp"></span><button id="mute" title="Sound on or off (only for listening here)" onclick="V().muted=!V().muted;this.textContent=V().muted?'🔇':'🔊'">🔊</button><input type="range" id="vol" min="0" max="500" value="100" style="width:90px" title="Volume of the export: you hear it here. It is set for ALL clips at once (and for clips you make later). 100% = as recorded." oninput="volLive(this.value)" onchange="decide('vol',{value:this.value/100})"><span id="volv" class="mu" style="width:40px;font-size:11px">100%</span></div>
   <div id="ctrl"></div></section>
-<aside id="D" data-tab="seg"><div class="dh"><span class="dt">DETAILS</span><div class="dtabs"><button id="dt-seg" onclick="dTab('seg')">Segments</button><button id="dt-title" onclick="dTab('title')">Title</button><button id="dt-frame" onclick="dTab('frame')">Frame</button><button id="dt-look" onclick="dTab('look')">Look</button><button id="dt-txt" onclick="dTab('txt')">Transcript</button></div></div><div id="tbl"></div><div id="ttab"></div><div id="ftab"></div><div id="ltab"></div><section id="R"></section></aside>
+<aside id="D" data-tab="seg"><div class="dh"><span class="dt">DETAILS</span><div class="dtabs"><button id="dt-seg" onclick="dTab('seg')">Segments</button><button id="dt-txt" onclick="dTab('txt')">Transcript</button><button id="dt-appearance" onclick="dTab('appearance')">Appearance</button></div></div>
+<div id="featurebar"></div><div id="features"></div><div id="tbl"></div><div id="appearance">
+<details data-section="title"><summary>Title</summary><div id="ttab"></div></details>
+<details data-section="frame"><summary>Frame</summary><div id="ftab"></div></details>
+<details data-section="look"><summary>Look</summary><div id="ltab"></div></details></div><section id="R"></section></aside>
 <section id="TLP"><div class="tlh"><span class="tlt">TIMELINE</span><span class="sp"></span>
   <button class="tonly" type="button" title="Choose a video or image to add at the playhead" onclick="addBroll()">+ B-roll</button>
   <button title="Zoom the timeline to this clip" onclick="zoomTo('clip')">Clip</button><button title="Zoom in" onclick="zoomTo('in')">+</button><button title="Zoom out" onclick="zoomTo('out')">−</button>
   <button title="Show the whole stream" onclick="zoomTo('all')">Whole</button><button title="Zoom to 20 s around the playhead, for exact cuts" onclick="zoomTo('head')">Playhead</button></div>
   <div class="lanes"><div class="lh2"></div><div id="ticks"></div>
+    <div class="lh2" hidden>Text animations</div><div id="motionstrip" hidden></div>
     <div class="lh2 blab">B-roll</div><div id="bstrip" title="Where the B-roll cards of the stream are (dashed = added by you). Click one to select its clip and jump to it."></div>
     <div class="lh2">Clips</div><div id="strip" title="Click to jump there. Click another clip to select it. Drag the white edges of the selected clip to trim it. Mouse wheel scrolls, Ctrl + wheel zooms." onclick="seekFrac(event)" onmousedown="dragEdge(event)"></div>
     <div class="lh2 tonly">Titles</div><div id="tstrip" class="tonly" title="Where each title card sits, matched to its clip. Click one to select that clip."></div>
@@ -580,9 +591,10 @@ function load(d) {
 }
 function draw() {
   const a = document.activeElement; if (a && (a.tagName == "TEXTAREA" || (a.tagName == "INPUT" && a.type == "text"))) return;
+  if(HIST||PLANV||PANEL) musicPlayer.pause();
   drawL(); drawR(); $("#C").classList.toggle("setup", HIST || PLANV || !!PANEL); HIST ? drawHist() : PLANV ? drawPlan() : PANEL ? drawPanel() : drawC();
 }
-function selectClip(c) { CUR = c; MARK = null; SEL = null; CHIP = {reason: null, scope: null}; VIEW = null; PLAY = null; SUMMARY = false; draw(); const k = kept(c)[0]; if (k) V().currentTime = Math.max(0, k.s - 1); }
+function selectClip(c) { motionDraft=null; motionFocus=""; CUR = c; MARK = null; SEL = null; CHIP = {reason: null, scope: null}; VIEW = null; PLAY = null; SUMMARY = false; draw(); const k = kept(c)[0]; if (k) V().currentTime = Math.max(0, k.s - 1); }
 
 function toggleTheme() { const t = document.documentElement.dataset.theme == "dark" ? "light" : "dark"; document.documentElement.dataset.theme = t; try { localStorage.setItem("clipTheme", t); } catch (e) {} WAVE = {}; if (CUR && !HIST && !PLANV && !PANEL) drawStrip(); }
 function drawL() {
@@ -594,13 +606,8 @@ function drawL0() {
   const nav = (label, on, js, t) => `<button class="${on ? "on" : ""}" title="${esc(t)}" onclick="${js}">${label}</button>`;
   $("#tnav").innerHTML = nav("Review", none, "HIST=false;PLANV=false;PANEL=null;SUMMARY=false;draw()", "Back to reviewing clips")
   + nav(D.plan_newer ? "Plan •" : "Plan", PLANV, "PLANV=!PLANV;HIST=false;PANEL=null;draw()", "Read what Codex picked and why, before you export")
-  + nav("History", HIST, "HIST=!HIST;PLANV=false;PANEL=null;draw()", "Every export, and whether each file still matches your current cuts")
-  + nav("Find", PANEL == "find", "openView('find')", "Search the whole transcript for a phrase and add that spot to a clip")
-  + nav("Fillers", PANEL == "fill", "openView('fill')", "List ums, uhs, repeated words and long pauses in this clip and cut the ones you tick")
-  + nav("Learn", PANEL == "learn", "openView('learn')", "What the tool learned from your decisions: proposed rule changes for you to approve")
-  + nav("Keys", PANEL == "keys", "openView('keys')", "Choose your own keyboard shortcuts")
-  + nav("Settings", PANEL == "settings", "openView('settings')", "Waveform height, video height")
-  + nav("Summary", SUMMARY, "SUMMARY=true;dTab('txt');drawR()", "Every decision you made on this stream");
+  + nav("History", HIST, "HIST=!HIST;SUMMARY=false;PLANV=false;PANEL=null;draw()", "Every export, and whether each file still matches your current cuts")
+  + nav("Settings", ["settings","learn","keys"].includes(PANEL), "openView('settings')", "Filler preferences, keyboard shortcuts and learning");
   $("#tmid").innerHTML = `<b>${esc(p.source.split("\\").pop())}</b><span id="msg">${esc(MSG)}</span>`;
   $("#tright").innerHTML = tip("Undo your last change (Ctrl+Z)", "↶", "undo()") + tip("Redo what you just undid (Ctrl+Y)", "↷", "redo()") + tip("Switch between dark and light", "◐", "toggleTheme()")
   + tip("Export the ticked clips from the ORIGINAL file: choose quiet mode, GPU, or a start time", `⬆ Export ${ticked.length} clip${ticked.length == 1 ? "" : "s"}`, "openView('export')", "go");
@@ -633,7 +640,7 @@ function drawC() {
     <div class="mu" style="margin-top:8px">Why (optional): saved with your next reject, extend, shorten or remove, then cleared.</div>
     <div class="row"><span class="mu">Reason</span>${REASONS.map(x => chip("reason", x, "What was wrong or missing, so it can learn your taste")).join("")}</div>
     <div class="row"><span class="mu">Applies to</span>${SCOPES.map(x => chip("scope", x, {"always": "A rule for every stream", "this stream only": "Only this livestream, not a general rule", "exception": "Goes against a rule it followed"}[x])).join("")}</div></div></details>`;
-  drawCard(); layCard(); loadBroll(); drawBlur(); drawFrame(); layFrame(); drawLook(); applyVol();
+  drawCard(); layCard(); loadBroll(); drawBlur(); drawFrame(); layFrame(); drawLook(); applyVol(); syncMusic();
   $("#tbl").innerHTML = more + silenceButtons() + markBanner() + S.map(x => `<div class="sg ${x.rm ? "rm" : ""}" data-i="${x.i}"><div class="sgh"><span class="n">${x.i + 1}</span><span class="t">${mt(x.s)}</span><span class="ar">→</span><span class="t">${mt(x.e)}</span><span class="ln">${(x.e - x.s).toFixed(1)} s</span><span class="sp"></span>
     ${x.rm ? tip("Put this segment back", IC.back, `decide('restore',{seg:${x.i}})`, "ib") :
       (() => { const up = S.slice(0, x.i).reverse().find(y => !y.rm), dn = S.slice(x.i + 1).find(y => !y.rm);  // the nearest visible neighbours; removed segments are stepped over
@@ -659,10 +666,18 @@ function toggleChip(k, x) { CHIP[k] = CHIP[k] == x ? null : x; drawC(); }
 
 // timeline: VIEW = [from, to] seconds; default whole stream
 const STATE = {current: ["✓ up to date", "ok"], changed: ["⚠ cuts changed since export", "fl"], missing: ["✗ file missing", "bad"], gone: ["clip no longer in the project", "mu"]};
+function decisionRows() {
+    const rows = names().map(c => { const d = dec(c), lg = d.log || [];
+      return `<div class="cut" style="color:var(--tx)"><b>${esc(nm(c))}</b> ${status(c) || '<span class="mu">no verdict</span>'} · ${len(c).toFixed(0)}s · ${inc(c) ? "will export" : "excluded"}</div>` +
+        (lg.map(l => `<div class="mu">${l.time.slice(11)} ${l.action}${l.length_before != null && l.length_after != l.length_before ? ` ${l.length_before}→${l.length_after}s` : ""}${l.reason ? " · " + esc(l.reason) : ""}${l.scope ? " · " + esc(l.scope) : ""}</div>`).join("") || `<div class="mu">no changes</div>`); }).join("");
+    return rows;
+}
 function drawHist() {
+  const nav = '<div class="row"><button onclick="SUMMARY=false;drawHist()">Exports</button><button onclick="SUMMARY=true;drawHist()">Review decisions</button></div>';
+  if (SUMMARY) { $("#setup").innerHTML = "<h2>History</h2>"+nav+decisionRows(); return; }
   const H = D.hist, stale = [...new Set(H.runs.flatMap(r => r.clips).filter(c => ["changed", "missing"].includes(c.state) && inc(c.clip)).map(c => c.clip))];
   const open = p => `<button title="Show in File Explorer" onclick="api('/api/open',{path:'${esc(p).replace(/\\/g, "\\\\")}'})">Show</button>`;
-  $("#setup").innerHTML = `<h2>Export history</h2><div class="row">${tip("Back to the review screen", "← Back to review", "HIST=false;PANEL=null;draw()")}
+  $("#setup").innerHTML = `<h2>History</h2>${nav}<div class="row">${tip("Back to the review screen", "← Back to review", "HIST=false;PANEL=null;draw()")}
     ${tip("Cut again only the ticked clips whose cuts changed (or whose file is gone). Unchanged clips are skipped.", `Re-export changed (${stale.length})`, "exportNames(" + JSON.stringify(stale).replace(/"/g, "&quot;") + ")", stale.length ? "go" : "")}${open(OUT)}</div><div id="msg">${esc(MSG)}</div>` +
     (H.runs.map(r => `<h4>${r.time} · ${esc(r.settings)}</h4><div class="mu">${esc(r.dest)} ${open(r.dest)}</div><table>${r.clips.map(c => `<tr><td>${esc(c.name)}<td>${c.secs}s<td>${c.srt ? c.srt.cues + " SRT cues" : ""}<td class="${STATE[c.state][1]}">${STATE[c.state][0]}<td>${open(c.file)}</tr>`).join("")}</table>`).join("") || `<span class="mu">Nothing exported yet.</span>`) +
     (H.xml.length ? `<h4>Premiere XML (from the last export)</h4>${H.xml.map(n => `<div>${esc(n.split("\\").pop())} ${open(n)}</div>`).join("")}` : "");
@@ -673,14 +688,14 @@ function drawStrip() {
   $("#strip").innerHTML = names().map(c => segs(c).filter(x => !x.rm && x.e > a && x.s < b).map(x => `<i class="${c == CUR ? "sel" : ""}" onclick="stripClick(event,'${q(c)}')" title="${esc(nm(c))}  ${mt(x.s)} – ${mt(x.e)}${c == CUR ? "  (drag the white edges to trim)" : "  (click to select this clip)"}" style="left:${f(Math.max(x.s, a))}%;width:${f(Math.min(x.e, b)) - f(Math.max(x.s, a))}%;background:${inc(c) ? color(c) : "#666"};--c:${inc(c) ? color(c) : "#666"}">${c == CUR ? (x.s >= a ? `<u class="l" title="Drag to move the start" data-i="${x.i}" data-w="ds"></u>` : "") + (x.e <= b ? `<u class="r" title="Drag to move the end" data-i="${x.i}" data-w="de"></u>` : "") : ""}</i>`).join("")).join("") + joins(a, b, f) + `<div id="ph"></div>`;
   const ts = $("#tstrip"); if (ts) ts.innerHTML = D.p.mode != "vertical" ? "" : names().filter(c => dec(c).card !== false && inc(c)).map(c => { let first = true; return segs(c).filter(x => !x.rm && x.e > a && x.s < b).map(x => { const lab = first ? esc(nm(c)) : ""; first = false;
     return `<i class="${c == CUR ? "sel" : ""}" onclick="stripClick(event,'${q(c)}')" title="${esc(nm(c))} (title card)" style="left:${f(Math.max(x.s, a))}%;width:${f(Math.min(x.e, b)) - f(Math.max(x.s, a))}%;background:${color(c)}">${lab}</i>`; }).join(""); }).join("");
-  drawBstrip();
+  drawBstrip(); drawMotionStrip(a,b);
   const th = $("#tlscroll i"); if (th) { th.style.left = (a / T * 100) + "%"; th.style.width = ((b - a) / T * 100) + "%"; $("#tlscroll").style.visibility = VIEW ? "visible" : "hidden"; }
   $("#ticks").innerHTML = [0, .25, .5, .75, 1].map(k => `<span>${mt(a + (b - a) * k)}</span>`).join("");
   drawWave(a, b, f);
 }
 let BRS = {key: "", v: []};  // the B-roll cards of the whole stream, asked from the server again when the cuts or the B-roll settings change
 function drawBstrip() {
-  const bs = $("#bstrip"); if (!bs || !D) return; const [a, b] = VIEW || [0, D.p.duration], f = t => ((t - a) / (b - a) * 100).toFixed(3), on = D.p.mode == "vertical" && D.p.broll !== false;
+  const bs = $("#bstrip"); if (!bs || !D) return; const [a, b] = VIEW || [0, D.p.duration], f = t => ((t - a) / (b - a) * 100).toFixed(3), on = D.p.mode == "vertical" && !!D.p.broll;
   const key = OUT + "|" + on + JSON.stringify([D.p.broll_add, D.p.broll_skip, plannedBrollKey()]) + names().map(c => inc(c) + JSON.stringify(kept(c))).join("");
   if (BRS.key != key) {
     BRS.key = key; BRS.v = [];
@@ -759,7 +774,7 @@ function brollClick(e, card, near) {
   e.stopPropagation();
   if (card.clip !== CUR) selectClip(card.clip);
   selectBroll(card, near);
-  if (DTAB !== "look") dTab("look");
+  if (DTAB !== "broll") dTab("broll");
 }
 function joins(a, b, f) {  // orange tick at every cut of the current clip: where one kept piece ends and the next begins
   const k = kept(CUR); return k.slice(1).map((y, i) => k[i].e >= a && k[i].e <= b ? `<b style="left:${f(k[i].e)}%" title="Cut: ${mt(k[i].e)} → ${mt(y.s)} (${(y.s - k[i].e).toFixed(1)} s removed)"></b>` : "").join("");
@@ -813,12 +828,7 @@ function zoomTo(m) {
   drawStrip();
 }
 function drawR() {
-  if (SUMMARY) {  // everything decided so far on this stream
-    const rows = names().map(c => { const d = dec(c), lg = d.log || [];
-      return `<div class="cut" style="color:var(--tx)"><b>${esc(nm(c))}</b> ${status(c) || '<span class="mu">no verdict</span>'} · ${len(c).toFixed(0)}s · ${inc(c) ? "will export" : "excluded"}</div>` +
-        (lg.map(l => `<div class="mu">${l.time.slice(11)} ${l.action}${l.length_before != null && l.length_after != l.length_before ? ` ${l.length_before}→${l.length_after}s` : ""}${l.reason ? " · " + esc(l.reason) : ""}${l.scope ? " · " + esc(l.scope) : ""}</div>`).join("") || `<div class="mu">no changes</div>`); }).join("");
-    $("#R").innerHTML = `<h4>Your review</h4><div class="ok">Every decision is already saved (project file and editorial/decisions.jsonl). Nothing else to submit.</div>${rows}<div class="row">${tip("Back to the transcript", "Close", "SUMMARY=false;drawR()")}</div>`; return;
-  }
+  if (CUR) { drawFeature(); if (DTAB==="txt" && transcriptTool) { drawTranscriptTool(); return; } }
   if (!CUR) return;
   if (D.words.length) { drawRW(); $("#R").insertAdjacentHTML("afterbegin",captionControls()); return; }
   const K = kept(CUR), P = 8, R = [];  // one continuous text: each kept part with 8 s around it, overlapping ranges merged so nothing repeats
@@ -888,11 +898,14 @@ function markNow(t) {  // highlight the segment under the playhead and keep it i
 function tick() {
   paintMotions();
   paintCaptions();
+  syncMusic();
+  const introAt=CUR ? editedAt(flow(CUR),V().currentTime) : -1;
+  if(introAt>=0 && introAt<.8 || lastIntroActive) layFrame();
   const v = V(), ph = $("#ph"), [a, b] = VIEW || [0, D.p.duration], t = v.currentTime; syncTC(t);
   if (ph) ph.style.left = ((t - a) / (b - a) * 100) + "%"; markNow(t); brollTick(); lutDraw();
   if (BLW.length && BLW.map(x => blurVis(x, t) ? 1 : 0).join("") != BKEY) layBlur();
   const wp = $("#wph"); if (wp) wp.style.left = ((t - a) / (b - a) * 100) + "%";
-  if (PLAY) { if (t >= PLAY.R[PLAY.k][1]) { if (++PLAY.k < PLAY.R.length) { if (Math.abs(PLAY.R[PLAY.k][0] - v.currentTime) > .15) v.currentTime = PLAY.R[PLAY.k][0]; } else { v.pause(); PLAY = null; } } return; }
+  if (PLAY) { if (t >= PLAY.R[PLAY.k][1]) { if (++PLAY.k < PLAY.R.length) { if (Math.abs(PLAY.R[PLAY.k][0] - v.currentTime) > .15) v.currentTime = PLAY.R[PLAY.k][0]; } else { const back=PLAY.returnAt; PLAY=null; v.pause(); if(Number.isFinite(back)) v.currentTime=back; } } return; }
   if (MODE != "sel" || v.paused) return;  // "play selected parts": any time the playhead is inside a cut, jump to the next kept part
   const k = kept(CUR); if (!k.length || k.some(x => t >= x.s - .03 && t < x.e)) return;
   const nx = k.filter(x => x.s > t).sort((u, w) => u.s - w.s)[0]; nx ? v.currentTime = nx.s : v.pause();
@@ -915,8 +928,109 @@ const applyVol = () => { const v = Math.round(((CUR && dec(CUR).vol) ?? 1) * 100
 V().addEventListener("play", () => AUD && AUD.c.state == "suspended" && AUD.c.resume());
 let BLW = [], SELB = {clip: null, i: 0};  // blur squares of the clip on screen (a working copy: sliders and drags change it live, the change is saved when you let go)
 let DTAB = "seg"; try { DTAB = localStorage.getItem("clipDTab") || "seg"; if (DTAB === "blur") DTAB = "look"; } catch (e) {}
-function dTab(t) { DTAB = t; try { localStorage.setItem("clipDTab", t); } catch (e) {} applyDTab(); if (t == "title" && D && CUR) drawCard(); if (t == "frame" && D && CUR) drawFrame(); if (t == "look" && D) drawLook(); layBlur(); }
-function applyDTab() { const d = $("#D"); if (!d) return; const t = DTAB == "title" && D?.p.mode !== "vertical" ? "seg" : DTAB; d.dataset.tab = t; for (const k of ["seg", "title", "frame", "look", "txt"]) $("#dt-" + k).classList.toggle("on", t == k); }
+let transcriptTool = "", motionLoading = false;
+const featureNames = {captions:"Captions",motions:"Text animations",broll:"B-roll",music:"Music"};
+const lookSections=["title","frame","look"];
+function dTab(t) {
+  if (t !== "motions") motionDraft=null;
+  if (t !== "txt") transcriptTool="";
+  DTAB=t;
+  try {localStorage.setItem("clipDTab",t);} catch {}
+  applyDTab();
+  if (!D || !CUR) return;
+  if (t==="title") drawCard();
+  if (t==="frame") drawFrame();
+  if (t==="look") drawLook();
+  drawR(); layBlur(); paintMotions(); paintCaptions();
+}
+function applyDTab() {
+  const d=$("#D"); if(!d) return;
+  if(D?.p.mode==="landscape" && ["motions","broll","title"].includes(DTAB)) DTAB="seg";
+  d.dataset.tab=DTAB;
+  const appearance=lookSections.includes(DTAB)||DTAB==="appearance";
+  $("#appearance").hidden=!appearance; $("#features").hidden=!featureNames[DTAB];
+  for(const tag of ["seg","txt","appearance"]) $("#dt-"+tag).classList.toggle("on",tag==="appearance"?appearance:DTAB===tag);
+  for(const el of $("#appearance").querySelectorAll("details")) {
+    const section=el.dataset.section;
+    el.open=DTAB===section; el.hidden=section==="title"&&D?.p.mode!=="vertical";
+    el.firstElementChild.onclick=e=>{e.preventDefault();dTab(DTAB===section?"appearance":section);};
+  }
+}
+function drawFeature() {
+  if (!D || !CUR) return;
+  const metadata=D.music?.[CUR], track=metadata?.[0]?.split(/[\\/]/).pop();
+  const shorts=D.p.mode==="vertical", applied=D.motions?.[CUR]||[];
+  const status={captions:captionStyle().enabled?"On":"Off",motions:String(applied.length),broll:D.p.broll?(currentBroll()?.broll.length ?? "On"):"Off",music:track||"No track"};
+  $("#featurebar").innerHTML=Object.entries(featureNames).map(([key,label])=>{
+    const disabled=!shorts&&["motions","broll"].includes(key);
+    return `<button ${disabled?"disabled":""} aria-pressed="${DTAB===key}" onclick="dTab(DTAB==='${key}'?'seg':'${key}')"><span>${label}</span><small title="${esc(status[key])}">${disabled?"Shorts only":esc(status[key])}</small></button>`;
+  }).join("");
+  const box=$("#features");
+  if(DTAB==="motions") {
+    box.innerHTML=motionCard();
+    if(motionChoices===null && !motionLoading){motionLoading=true;browseMotions().catch(()=>{}).finally(()=>motionLoading=false);}
+  }
+  else if(DTAB==="captions") box.innerHTML=clipCaptionControls();
+  else if(DTAB==="broll"){box.innerHTML=brollControls();const data=currentBroll();if(data) renderBrollBox(data);syncBroll();}
+  else if(DTAB==="music") box.innerHTML=musicControls(track);
+  else box.replaceChildren();
+}
+function transcriptNav() {
+  return '<div class="row"><button onclick="toggleTranscriptTool(\'find\')">Find</button><button onclick="toggleTranscriptTool(\'fill\')">Fillers</button><button onclick="dTab(\'captions\')">'+(captionStyle().enabled?'Edit captions':'Add caption')+'</button></div>';
+}
+function toggleTranscriptTool(name) {transcriptTool=transcriptTool===name?"":name;drawR();}
+function drawTranscriptTool(scan=true) {
+  const box=$("#R"); if(transcriptTool==="fill"){
+    if(scan)fillScan();box.innerHTML=transcriptNav()+fillHtml();return;
+  }
+  box.innerHTML=transcriptNav()+'<label>Find in transcript <input id="findphrase" placeholder="Enter a phrase"></label><div id="findhits"></div>';
+  const input=$("#findphrase");input.value=FIND;
+  input.oninput=()=>{FIND=input.value;$("#findhits").innerHTML=FIND.trim()?findHtml(FIND):"";};
+  input.oninput();input.focus();
+}
+function musicControls(track) {
+  const pool=D.p.music||{},level=Math.round((dec(CUR).music_level??.16)*100);
+  return `<h4>Background music</h4><button onclick="chooseMusic()">Choose music folder…</button>
+  ${pool.folder?`<p class="mu">${esc(pool.folder)} · ${pool.tracks.length} tracks</p>
+  <button onclick="api('/api/musicdefault',{}).then(()=>say('Music folder saved for new projects'))">Use folder for new projects</button>
+  <p><label><input type="checkbox" ${track?"checked":""} onchange="decide('musicon',{value:this.checked})"> Use music in this clip</label></p>`:""}
+  ${track?`<b>${esc(track)}</b> <button ${pool.tracks?.length>1?"":"disabled"} onclick="decide('musicshuffle',{})">Change track</button>
+  <label>Music volume <output>${level}%</output><input aria-label="Music volume" type="range" min="0" max="40" value="${level}" oninput="this.previousElementSibling.value=this.value+'%';previewMusicLevel(+this.value/100)" onchange="decide('musiclevel',{value:+this.value/100})"></label>
+  <p class="mu" id="musicstatus">${musicStatus}</p>`:""}`;
+}
+async function chooseMusic(){
+  const r=await api("/api/pick",{kind:"music"});
+  if(r.folder) await decide("musicfolder",{folder:r.folder});
+}
+const musicPlayer=new Audio();
+let musicStatus="", musicSource="", musicData=null, musicClip="", musicOver=null, musicVersion="";
+function previewMusicLevel(l){musicOver=l;syncMusic();}
+function musicMessage(s){musicStatus=s;const el=$("#musicstatus");if(el)el.textContent=s;}
+musicPlayer.oncanplay=()=>{musicMessage("Voice ducking on");syncMusic();};
+musicPlayer.onerror=()=>musicMessage("Music preview unavailable. Check the source folder.");
+function syncMusic(){
+  if(!D||!CUR||HIST||PLANV||PANEL){musicPlayer.pause();return;}
+  const v=V(), data=D.music?.[CUR];
+  if(!data){musicPlayer.pause();musicSource="";return;}
+  if(musicData!==D||musicClip!==CUR){
+    musicOver=null;musicData=D;musicClip=CUR;
+    const key=JSON.stringify([data.slice(0,2),flow(CUR).map(s=>[s.s,s.e])]);
+    let h=0;for(const ch of key) h=(Math.imul(31,h)+ch.charCodeAt(0))|0;
+    musicVersion=String(h);
+  }
+  const src="/api/music?out="+encodeURIComponent(OUT)+"&clip="+encodeURIComponent(CUR)+"&v="+musicVersion;
+  const t=editedAt(flow(CUR),v.currentTime);
+  if(src!==musicSource){musicSource=src;musicPlayer.src=src;musicMessage("Preparing music for this cut…");}
+  if(t<0||v.paused||v.muted){musicPlayer.pause();return;}
+  if(musicPlayer.readyState<2)return;
+  if(Math.abs(musicPlayer.currentTime-t)>.14) musicPlayer.currentTime=t;
+  musicPlayer.playbackRate=v.playbackRate;
+  musicPlayer.volume=Math.min(1,(musicOver??data[2])*(dec(CUR).vol??1));
+  if(musicPlayer.paused)musicPlayer.play().catch(()=>{});
+}
+V().addEventListener("pause",()=>musicPlayer.pause());
+V().addEventListener("ended",()=>{if(Number.isFinite(PLAY?.returnAt)){const back=PLAY.returnAt;PLAY=null;V().currentTime=back;}});
+V().addEventListener("volumechange",syncMusic);
 applyDTab(); for (const ev of ["play", "pause", "seeked"]) V().addEventListener(ev, () => syncTC(V().currentTime));
 function seekFrac(e) { if (DRAGGED) { DRAGGED = false; return; } const r = e.currentTarget.getBoundingClientRect(), [a, b] = VIEW || [0, D.p.duration]; PLAY = null; V().currentTime = a + (e.clientX - r.left) / r.width * (b - a); }
 function toggleFS() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }  // the whole page, with CSS hiding everything but the preview and a slim timeline
@@ -965,7 +1079,7 @@ async function enableCaptions() {
   }
   await setCaption({enabled:true});
 }
-function captionControls() { return motionCard() + clipCaptionControls(); }
+function captionControls() { return transcriptNav(); }
 function clipCaptionControls() {
   const s=captionStyle();
   if (!s.enabled) return '<div class="caption-options"><button class="go" onclick="enableCaptions()">Add caption</button></div>';
@@ -995,7 +1109,8 @@ function paintCaptions(override={}) {
   const el=$("#caption-overlay");
   if(!el || !D || !CUR) return;
   const s={...captionStyle(),...override}, t=V().currentTime;
-  const rows=D.caption_rows?.[CUR]||[];
+  const draft=motionDraft?.clip===CUR && DTAB==="motions" ? motionDraft : null;
+  const rows=draft?.caption_rows || D.caption_rows?.[CUR] || [];
   const row=s.enabled && rows.find(r=>r[0]<=t && t<r[1]);
   el.hidden=!row;
   if(!row) return;
@@ -1098,6 +1213,8 @@ const SET = (() => { try { return {wave: 26, vid: 34, ...JSON.parse(localStorage
 function applySettings() { document.documentElement.style.setProperty("--wave-h", SET.wave + "px"); document.documentElement.style.setProperty("--vid-h", SET.vid + "vh"); try { localStorage.setItem("clipSettings", JSON.stringify(SET)); } catch (e) {} WAVE = {}; if (CUR && !PANEL && !HIST && !PLANV) drawStrip(); }
 function drawSettings() {
   $("#setup").innerHTML = `<h2>Settings</h2><div class="mu">Saved in this browser.</div>
+    <div class="row"><button onclick="openView('learn')">Learn from edits</button><button onclick="openView('keys')">Keyboard shortcuts</button></div>
+    <details><summary>Filler preferences</summary><label>Flag pauses longer than <input type="number" min=".6" max="10" step=".1" value="${SET.pause??.9}" onchange="SET.pause=clamp(+this.value,.6,10);applySettings()"> seconds</label></details>
     <label>Waveform height: <b id="sv_w">${SET.wave}</b> px<br><input type="range" min="20" max="100" value="${SET.wave}" style="width:100%" oninput="SET.wave=+this.value;$('#sv_w').textContent=this.value;applySettings()"></label>
     <label>Video height (at most): <b id="sv_v">${SET.vid}</b> % of the window<br><input type="range" min="15" max="60" value="${SET.vid}" style="width:100%" oninput="SET.vid=+this.value;$('#sv_v').textContent=this.value;applySettings()"></label>
     <div class="row">${tip("Back to the default sizes", "Reset", "SET.wave=40;SET.vid=34;applySettings();drawSettings()")}</div>`;
@@ -1164,7 +1281,7 @@ function fillScan() {
     const a = w[1] - .02 - .5 * Math.max(0, gB - .2), b = w[2] + .02 + .5 * Math.max(0, gA - .2);
     if (FILL_RE.test(nz(w[0])) && inK(a, b)) out.push({kind: "filler", a, b, text: w[0], i, on: true});
     else if (pv && nz(pv[0]) == nz(w[0]) && nz(w[0]).length > 1 && gB < .6 && !FILL_RE.test(nz(w[0])) && inK(pv[1], w[2])) out.push({kind: "repeat", a: pv[1] - .02, b: pv[2] + .02 + .5 * Math.max(0, w[1] - pv[2] - .2), text: pv[0] + " " + w[0], i: i - 1, on: true});
-    if (pv && gB > .9 && inK(pv[2], w[1])) out.push({kind: "pause", a: pv[2] + .35, b: w[1] - .25, text: `${gB.toFixed(1)} s pause`, i, on: false});
+    if (pv && gB > (SET.pause??.9) && inK(pv[2], w[1])) out.push({kind: "pause", a: pv[2] + .35, b: w[1] - .25, text: `${gB.toFixed(1)} s pause`, i, on: false});
   });
   FILL = out.sort((u, v) => u.a - v.a);
   HINTS = D.cues.flatMap(c => { const w = c[2].split(/\s+/).filter(Boolean); return w.flatMap((t, k) => /^(um+|uh+|uhm|er|ah|hmm+|arr+)[,.?!]?$/i.test(t) ? [c[0] + (c[1] - c[0]) * (k + .5) / w.length] : []); })
@@ -1179,7 +1296,7 @@ function fillHtml() {
     <div class="row">${tip("Cut every ticked item in one step (Undo reverses it all)", `✂ Cut ${on} selected`, "fillCut()", on ? "go" : "")}${rebuild}</div>
     ${nF ? "" : `<div class="fl">No ums or uhs detected in this transcript.</div>`}
     ${HINTS.length ? `<h4>The subtitle file hears these, the audio transcript missed them</h4><div class="mu">Listen, then use ✂ Cut out a part (or your shortcut) at the right spot.</div>${HINTS.map(t => `<div class="row"><b>${mt(t)}</b>${tip("Listen around this spot", "▶", `playRanges([[${t - 1.5},${t + 1.5}]])`)}</div>`).join("")}` : ""}
-    <h4>Found in the audio transcript</h4><table>${FILL.map((x, k) => `<tr><td><input type="checkbox" ${x.on ? "checked" : ""} onchange="FILL[${k}].on=this.checked;drawPanel()"><td class="mu">${x.kind}<td><b>${esc(x.text)}</b><td class="mu">${mt(x.a)}<td>${tip("Hear the join with this cut applied", "▶", `playRanges([[${x.a - 2},${x.a}],[${x.b},${x.b + 2}]])`)}</tr>`).join("")}</table>`;
+    <h4>Found in the audio transcript</h4><table>${FILL.map((x, k) => `<tr><td><input type="checkbox" ${x.on ? "checked" : ""} onchange="FILL[${k}].on=this.checked;drawTranscriptTool(false)"><td class="mu">${x.kind}<td><b>${esc(x.text)}</b><td class="mu">${mt(x.a)}<td>${tip("Hear the join with this cut applied", "▶", `playRanges([[${x.a - 2},${x.a}],[${x.b},${x.b + 2}]])`)}</tr>`).join("")}</table>`;
 }
 async function fillCut() { const r = FILL.filter(x => x.on).map(x => [Math.round(x.a * 100) / 100, Math.round(x.b * 100) / 100]); if (!r.length) return; await decide("cutmany", {ranges: r}); PANEL = null; draw(); }
 // clip-level tools
@@ -1285,7 +1402,7 @@ function brollTick(event) {
 }
 for (const event of ["seeked", "pause", "play"]) V().addEventListener(event, brollTick);
 $("#brollv").addEventListener("loadedmetadata", brollTick);
-const brollControls = () => `<div class="tsec"><h4>B-roll</h4><label class="broll-toggle" title="Show planned or manually placed B-roll in Shorts. Older plans still use transcript name matching. Jon’s audio keeps playing."><input type="checkbox" id="brollon" ${D.p.broll !== false ? "checked" : ""} onchange="decide('broll',{value:this.checked})"> Show B-roll (all Shorts)</label>
+const brollControls = () => `<div class="tsec"><h4>B-roll</h4><label class="broll-toggle" title="Show planned or manually placed B-roll in Shorts. Older plans still use transcript name matching. Jon’s audio keeps playing."><input type="checkbox" id="brollon" ${!!D.p.broll ? "checked" : ""} onchange="decide('broll',{value:this.checked})"> Show B-roll (all Shorts)</label>
     <div id="brollbox" class="mu" style="margin-top:6px"></div>
     <div id="broll-framing-hint" class="mu" hidden>Select a B-roll shot to adjust its framing.</div>
     <div id="broll-framing" hidden><h4 id="broll-framing-name"></h4>
@@ -1298,7 +1415,7 @@ let LUTS = null;
 async function drawLook() {  // the Look tab: one colour look (.cube) for every clip of the stream, with how strongly
   const panel = $("#ltab");
   if (!panel || DTAB !== "look" || !D || !CUR) return;
-  panel.innerHTML = `<div id="look-color"></div>${D.p.mode === "vertical" ? brollControls() : ""}<div id="look-blur"></div>`;
+  panel.innerHTML = `<div id="look-color"></div><div id="look-blur"></div>`;
   drawBlurTab();
   syncBroll();
   const current = currentBroll();
@@ -1473,23 +1590,27 @@ $("#cardov").addEventListener("mousedown", e => {
 // ---- blur squares: hide private details. Shown live over the preview (same strength rule as the export), burned in when you export
 // ---- Frame tab: move and scale the picture around the center, matching clip.frame_graph.
 const fv = (c, k, t) => dec(c)[k] ?? (D.p.frame_default || {})[k] ?? t;
+let lastIntroActive=false;
 let FLIVE = null;  // values while a slider moves, before they are saved
 function layFrame() {
   const st = document.querySelector(".stage"), v = V(); if (!st || !v || !D) return;
   const f = CUR ? FLIVE || {x: fv(CUR, "fx", 0), y: fv(CUR, "fy", 0), s: fv(CUR, "fs", 1)} : {x: 0, y: 0, s: 1};
   const sw = st.clientWidth, sh = st.clientHeight, vw = v.videoWidth || D.p.width, vh = v.videoHeight || D.p.height, k = Math.min(sw / vw, sh / vh), w = vw * k, h = vh * k, tx = f.x * w, ty = f.y * h;
-  const still = f.x == 0 && f.y == 0 && f.s == 1;
-  v.style.transform = still ? "" : `translate(${tx}px, ${ty}px) scale(${f.s})`; $("#blurlay").style.transform = v.style.transform; $("#lutcv").style.transform = v.style.transform;
+  const at = CUR ? editedAt(flow(CUR), v.currentTime) : -1;
+  const z = CUR && dec(CUR).intro_zoom!==false && at>=0 ? 1+.1*Math.pow(Math.max(0,1-at/.8),3) : 1;
+  lastIntroActive=z>1;
+  const scale = f.s*z, still = f.x == 0 && f.y == 0 && scale == 1;
+  v.style.transform = still ? "" : `translate(${tx*z}px, ${ty*z}px) scale(${scale})`; $("#blurlay").style.transform = v.style.transform; $("#lutcv").style.transform = v.style.transform;
   // the frame edge cuts the picture off like the export does: clip in the video's own (moved, scaled) coordinates
   v.style.clipPath = "";
-  if (!still) { const l = sw / 2 + (-w / 2 - tx) / f.s, r = sw / 2 + (w / 2 - tx) / f.s, t = sh / 2 + (-h / 2 - ty) / f.s, b = sh / 2 + (h / 2 - ty) / f.s; v.style.clipPath = `inset(${t}px ${sw - r}px ${sh - b}px ${l}px)`; }
+  if (!still) { const l = sw / 2 + (-w / 2 - tx*z) / scale, r = sw / 2 + (w / 2 - tx*z) / scale, t = sh / 2 + (-h / 2 - ty*z) / scale, b = sh / 2 + (h / 2 - ty*z) / scale; v.style.clipPath = `inset(${t}px ${sw - r}px ${sh - b}px ${l}px)`; }
   $("#lutcv").style.clipPath = v.style.clipPath; lutDraw();
 }
 new ResizeObserver(() => layFrame()).observe(document.querySelector(".stage")); V().addEventListener("loadedmetadata", layFrame);
 function drawFrame() {
   const el = $("#ftab"); if (!el) return; if (!D || !CUR) { el.innerHTML = ""; return; }
   const sl = (lbl, k, min, max) => `<div class="sl"><label>${lbl}<span id="fv-${k}"></span></label><input type="range" id="fs-${k}" min="${min}" max="${max}" step="0.5" oninput="frameSlide()" onchange="saveFrame()"></div>`;
-  el.innerHTML = `<div class="tsec"><h4>Picture placement</h4>
+  el.innerHTML = `<div class="tsec"><h4>Picture placement</h4><label><input type="checkbox" ${dec(CUR).intro_zoom!==false?"checked":""} onchange="decide('introzoom',{value:this.checked})"> Centered zoom-out at start</label>
     <div class="mu" style="margin-bottom:8px">Move the whole picture or scale it around its center. Any empty space shows black. The placement applies to the exported video.</div>
     ${sl("Left / right", "x", -50, 50)}${sl("Up / down", "y", -50, 50)}${sl("Size", "s", 30, 200)}
     <div class="row" style="margin-top:10px">${tip("Center the picture at its current size", "Center picture", "resetFrame(true)")}${tip("Restore the original position and size", "Reset this clip", "resetFrame()")}${tip("Use this placement for all clips from this stream, including new clips. Ctrl+Z restores the previous placements.", "Make default for all clips", "makeFrameDefault()", "go")}</div></div>`;

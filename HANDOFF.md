@@ -1,25 +1,42 @@
-# PT Auto Edit motion handoff
+# PT Auto Edit handoff
 
 ## Install the update on Windows
 
 1. Close both PT tools and their server windows.
-2. Save **PT-Auto-Edit-Editor-Update.zip** in **Downloads**. Right-click it, choose **Extract All** and accept **Downloads\PT-Auto-Edit-Editor-Update** as the destination. Open that extracted folder to find this handoff, the Git bundle and **Update-files**.
+2. Save **PT-Auto-Edit-Creation-and-Clipping.zip** in **Downloads**. Right-click it, choose **Extract All** and accept **Downloads\PT-Auto-Edit-Creation-and-Clipping** as the destination. Open that extracted folder to find this handoff, the Git bundle and **Update-files**.
 3. Open your existing **PT-Auto-Edit** folder, the one containing **Edit Tool.bat**, **Livestream Clip Tool.bat**, **edit-tool** and **clip-tool**. If you cloned this folder from GitHub, open PowerShell here and run:
 
 ```powershell
-git fetch "$env:USERPROFILE\Downloads\PT-Auto-Edit-Editor-Update\PT-Auto-Edit-Motions.bundle" feat/transcript-motions
+git fetch "$env:USERPROFILE\Downloads\PT-Auto-Edit-Creation-and-Clipping\PT-Auto-Edit-Motions.bundle" feat/transcript-motions
 git merge --no-edit FETCH_HEAD
 ```
 
-If you extracted somewhere else, use the full path to your extracted bundle in the first command. Run the merge after the fetch succeeds. Git installs the update in your current branch. Keep using the launchers in your existing folder. If Git reports a conflict with local edits, give local Codex this handoff and the Git message so it can merge both sets of changes. The cumulative bundle includes the previous motion integration, word controls, template replacement and this Editor update.
+If you extracted somewhere else, use the full path to your extracted bundle in the first command. Run the merge after the fetch succeeds. Git installs the update in your current branch. Keep using the launchers in your existing folder. If Git reports a conflict with local edits, give local Codex this handoff and the Git message so it can merge both sets of changes. The cumulative bundle includes the previous motion integration, word controls, template replacement and the Creation and Clip Tool updates below.
 
 **If your existing installation came from an extracted ZIP and has no Git history**, copy the two folders **inside Update-files** (`clip-tool` and `edit-tool`) into your existing **PT-Auto-Edit** folder. In Windows Explorer, choose **Replace the files in the destination** for those program files. Copy this **HANDOFF.md** alongside the two launchers if you want local Codex to find it there. The update covers only changed program and test files. Your template JSON, media, projects and fonts are outside the update. If you have edited the program files locally, let local Codex compare your copy to **Update-files** before replacing those files.
 
 ## Use the update
 
-Open **Livestream Clip Tool.bat**. In a Short, open **Transcript → Motion graphics**, drag across the spoken words, choose a template and click **Preview** or **Add Motion**. Saved creations such as *Elegant Text*, text stacks and individual presets appear in the menu. **Refresh library** picks up templates saved in the Edit Tool. A placement follows the source words through clip edits. Editing the transcript updates the graphic text. Removed words disappear from the motion. Use **Remove** or Undo to take an applied motion off the clip.
+### Text animations at the playhead
 
-A template with multiple text slots distributes the selected words in the order the slots appear. A graphic with no text slot gets a narration layer. The exported MP4 uses the same layer positions and timing as the preview. The template's canvas background is for editing. Transparent areas show the Short underneath.
+In **Clip Tool**, choose a Short and pause on a kept part of the narration. Open **Details → Text animations**, choose a template, then click **Add at playhead**. The first word can already be in progress. The motion starts exactly at the playhead. The phrase ends at a sentence ending, a speech pause, the template’s duration or the end of this kept part. A playhead in a cut or a long silence gives a message. For a specific wording, select words in Transcript and choose **Use selected words instead**.
+
+**Preview** auditions the phrase and returns to the insertion point. Each saved animation has a blue timeline block. Click it to open its controls, drag it to rebind to another phrase or use **Move to playhead**. Undo reverses the placement or move. Caption corrections update the template text. The regular on-screen captions disappear for the words covered by the animation. The separate SRT includes the full narration. **Refresh library** reloads the Edit Tool's saved templates.
+
+### Clip Tool controls
+
+- **Details** has Segments, Transcript and Appearance. Appearance groups Title, Frame and Look. Captions, Text animations, B-roll and Music open in the same pane. B-roll starts unchecked. A previously saved on/off choice still applies.
+- **Transcript** holds Find and Fillers. **Settings** holds filler preferences, Learn from edits and keyboard shortcuts. **History → Review decisions** shows the previous Summary alongside export history.
+- **Appearance → Frame** has the per-clip intro zoom toggle. By default, each Short and long clip eases from 110% to 100% over the first 0.8 seconds of its assembled timeline. The zoom stays centered on the footage.
+- **Music → Choose music folder** assigns a local track to each clip. The folder accepts MP3, WAV, M4A, AAC, FLAC, OGG and Opus files at its top level. Each clip keeps its assigned track between preview and export. Use **Change track**, the per-clip volume or the on/off switch. Use **Use folder for new projects** to automate future streams. The initial level is 16% of the voice-controlled backing track. The first preview prepares the backing audio from the kept segments. A missing source file can be replaced by choosing the folder again.
+
+### Creation controls
+
+Under **Creation → Text animation → Entrance**, select **Smooth**, **Elastic** or **Bounce** below the Animation dropdown. Drag or type **Entrance strength** from 0% (linear) to 100% (full curve). **Preset** restores the template’s authored easing. These controls affect the entrance. Keyframes and exits have their own controls. Save a template to carry its entrance into the Editor and Clip Tool.
+
+Under **Layer order**, **↑** moves the selected piece one position toward the front and **↓** moves it one toward the back. **To front** and **To back** move directly to either end. The selected layer keeps its timing and parent link. Saved templates preserve the resulting order.
+
+A template with multiple text slots distributes the bound words in the order the slots appear. A graphic with no text slot gets a narration layer. The exported MP4 uses the same layer positions and timing as the preview. The template's canvas background is for editing. Transparent areas show the Short underneath.
 
 In **Edit Tool → Creation**, add a text animation or motion graphic. Position the playhead inside the layer, add a keyframe, move to another time and add another. Drag to set position or scale. For a morph, select the destination keyframe and change the shape, width, height or corners. Choose **Smooth**, **Bounce** or **Elastic** on that key and drag **Easing strength**. The transition runs from the previous key to the selected key.
 
@@ -44,6 +61,9 @@ Select the child layer, for example a text label. In **Stick to**, choose the sh
 New text animations and motion graphics start at the Creation playhead. Paused playback stays paused.
 
 ## Code paths
+
+- `clip-tool/music.py` chooses a stable per-clip track and prepares the FFmpeg backing audio used for preview and export. `clip-tool/clip.py` applies the centered intro before overlays. `clip-tool/captions.py` splits on-screen caption groups at covered words.
+- `edit-tool/vendor/motion-core.js` applies text entrance easing at tween creation in both the player and the PNG renderer. `edit-tool/editor.html` saves layer order in the piece array, where the last element is frontmost.
 
 - `clip-tool/motions.py` maps source-word intervals to the assembled timeline, fills template slots and builds FFmpeg overlays. `clip-tool/server.py` validates selections, persists placements in the clip's decisions and includes them in Undo. `clip-tool/pt-motions.js` uses the Edit Tool's preview player.
 - `edit-tool/clip_motion_bridge.py` runs in a separate Python process so each editor imports its own `clip.py`. Catalog queries read the Edit Tool's library. Export reuses its installed template definitions and `render_motion.js`. Each clipping export renders into its own temporary directory.

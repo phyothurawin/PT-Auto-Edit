@@ -18,6 +18,29 @@
       const a = Math.min(1, Math.max(0, L.ea ?? .5));
       return L.eo == "elastic" ? `elastic.out(1, ${(.65 - .4 * a).toFixed(2)})` : L.eo == "bounce" ? "bounce.out" : L.eo == "back" ? `back.out(${(1 + 2.5 * a).toFixed(2)})` : "power3.out";
     },
+    // Apply overrides as the preset builds its entrance. Staggers, offsets, holds and exits keep their own timing.
+    entrance(code, tl, targets, layer = {}) {
+      const build = new Function("gsap", "tl", "T", code);
+      if (!["smooth", "elastic", "bounce"].includes(layer.textEase)) {
+        return build(gsap, tl, targets);
+      }
+      const ease = MOCORE.keyEase({e: layer.textEase, strength: layer.textEaseStrength ?? .75});
+      const methods = ["from", "to", "fromTo"];
+      for (const name of methods) {
+        const original = tl[name];
+        tl[name] = function (...args) {
+          let idx = name === "fromTo" ? 2 : 1;
+          if (typeof args[1] === "number") idx++; // GSAP also accepts duration before the vars.
+          args[idx] = {...args[idx], ease};
+          return original.apply(this, args);
+        };
+      }
+      try {
+        return build(gsap, tl, {...targets, ease});
+      } finally {
+        for (const name of methods) delete tl[name];
+      }
+    },
     // Exit animations (L.out, length L.od seconds). They move a wrapper around the layer, so they never fight the entrance animation.
     OUTS: [["", "None"], ["fade", "Fade"], ["up", "Slide up"], ["down", "Slide down"], ["left", "Slide left"], ["right", "Slide right"], ["shrink", "Shrink"], ["grow", "Grow and fade"], ["blur", "Blur"], ["wipe", "Wipe"]],
     wrap(box) { const w = document.createElement("div"); w.appendChild(box); return w; },

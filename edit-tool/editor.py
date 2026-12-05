@@ -603,7 +603,7 @@ def gradient_image(size, box, c1, c2, ang, pos):
 # ---------------------------------------------------------------- moving text (rendered frame by frame in headless Chrome, cached)
 SHADOW_KEYS = ("shadowOn", "shadowColor", "shadowOpacity", "shadowX", "shadowY", "shadowBlur")
 TEXT_KEYS = SHADOW_KEYS + ("text", "font", "size", "color", "stroke", "scolor", "shadow", "bg", "pad", "upper", "maxw", "autoWidth", "templateRate", "align", "lh", "accent", "stack", "allWordStyle", "wordStyles",
-             "wght", "grad", "color2", "gang", "gpos", "shape", "sw", "sh", "fill", "bd", "bdc", "rad", "op", "eo", "ea", "out", "od", "kf", "kax", "kay", "rot", "tps", "tpe", "mb")  # kax / kay: keyframe pivot within the layer
+             "wght", "grad", "color2", "gang", "gpos", "shape", "sw", "sh", "fill", "bd", "bdc", "rad", "op", "eo", "ea", "textEase", "textEaseStrength", "out", "od", "kf", "kax", "kay", "rot", "tps", "tpe", "mb")  # kax / kay: keyframe pivot within the layer
 
 
 def motion_clips(p, report=None, *, cache=None, library=None):
