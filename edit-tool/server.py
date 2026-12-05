@@ -842,6 +842,10 @@ class H(BaseHTTPRequestHandler):
 
     def do_POST(self):
         try:
+            url = urlparse(self.path)
+            if url.path == "/api/ed/importmedia":
+                name = parse_qs(url.query).get("name", [""])[0]
+                return self.send(200, editor.creation_media.import_stream(name, self.rfile, int(self.headers.get("Content-Length", 0))))
             b = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
             if self.path.startswith("/api/ed/"): return editor.post(self, self.path, b)
             if self.path == "/api/learn": return self.send(200, learn.propose())

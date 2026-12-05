@@ -5,11 +5,11 @@
 This is one cumulative update for the combined PT-Auto-Edit repository. You can apply it directly to the original combined installation or over any earlier Creation and Clipping update. Only this ZIP is required.
 
 1. Close both PT tools and their server windows.
-2. Save **PT-Auto-Edit-Numeric-Controls.zip** in **Downloads**. Right-click it, choose **Extract All** and accept **Downloads\PT-Auto-Edit-Numeric-Controls** as the destination. Open that extracted folder to find this handoff, the Git bundle and **Update-files**.
+2. Save **PT-Auto-Edit-Creation-Media.zip** in **Downloads**. Right-click it, choose **Extract All** and accept **Downloads\PT-Auto-Edit-Creation-Media** as the destination. Open that extracted folder to find this handoff, the Git bundle and **Update-files**.
 3. Open your existing **PT-Auto-Edit** folder, the one containing **Edit Tool.bat**, **Livestream Clip Tool.bat**, **edit-tool** and **clip-tool**. If you cloned this folder from GitHub, open PowerShell here and run:
 
 ```powershell
-git fetch "$env:USERPROFILE\Downloads\PT-Auto-Edit-Numeric-Controls\PT-Auto-Edit-Motions.bundle" feat/transcript-motions
+git fetch "$env:USERPROFILE\Downloads\PT-Auto-Edit-Creation-Media\PT-Auto-Edit-Motions.bundle" feat/transcript-motions
 git merge --no-edit FETCH_HEAD
 ```
 
@@ -18,6 +18,15 @@ If you extracted somewhere else, use the full path to your extracted bundle in t
 **If your existing installation came from an extracted ZIP and has no Git history**, copy the two folders **inside Update-files** (`clip-tool` and `edit-tool`) into your existing **PT-Auto-Edit** folder. In Windows Explorer, choose **Replace the files in the destination** for those program files. Copy this **HANDOFF.md** alongside the two launchers if you want local Codex to find it there. The update covers only changed program and test files. Your template JSON, media, projects and fonts are outside the update. If you have edited the program files locally, let local Codex compare your copy to **Update-files** before replacing those files.
 
 ## Use the update
+
+### Put a picture or video inside an animated shape
+
+1. In **Edit Tool → Creation**, add a shape. Move the playhead to where the image or video should begin. Click **Add image / video** and choose a local file. PNG, JPEG and still WebP are supported for pictures. MP4, MOV, M4V, MKV, AVI and WebM are supported for videos.
+2. Select the media layer. In **Stick to**, choose the shape. The media now follows its movement. Check **Mask with parent shape** to crop it to the shape’s animated outline. Click **Fit media to shape** to center it and cover the shape. Drag the picture or use **Place → Scale** to adjust the framing.
+3. For a visible border, turn on **Transparent fill** on the shape, set its outline thickness and opacity, and put the shape one layer above the media. A transparent shape still provides the mask. A masked layer is visible only while the shape and media overlap in time.
+4. Scrub to check the crop. Set **Video start (s)** to choose the first frame of the source video. Videos play silently and hold their last frame if extended. Save to **My library** to use the template in the Editor or Clip Tool. In the Clip Tool, video playback follows the duration of the bound phrase.
+
+Creation stores reusable media files in `edit-tool/template-library/media/`. A saved template refers to its imported copy, so you can move the original. When transferring templates to another computer, copy the entire `template-library` folder, including `media`. A large video can take time to prepare on its first import.
 
 ### Text animations at the playhead
 
@@ -85,3 +94,4 @@ New text animations and motion graphics start at the Creation playhead. Paused p
 3. Apply *Elegant Text* to three transcript words. Trim an earlier segment, correct a word and export. Check the overlay against the spoken phrase and confirm the original narration is audible before, during and after it.
 4. Save a Creation with two text layers and a rectangle. Add it twice from My library. Check for two timeline bars, edit the words on one and reopen the project. Ctrl-click both bars, press **X**, then undo.
 5. Set a text layer's **Stick to** field to its rectangle. Keyframe the rectangle's width, position and rotation. Scrub, export and compare the midpoint. Set **Stick to → None** to detach at that pose.
+6. Import a video and mask it with a shape that morphs from a circle to a rectangle. Check the corners, scrub backward, and compare the exported frames in the Editor and Clip Tool.

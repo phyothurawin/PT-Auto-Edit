@@ -13,10 +13,12 @@ function drawTemplateMotion(L, e, t, H, cx, m, loadMotionFonts, toast) {
   if (m && m.kind == "scene") return drawScene(L, e, t, H, m, cx, loadMotionFonts, toast);
   const code = m ? m.code : "", fixed = !!(m && m.fixed), d = fixed ? 1 : L.d || 1, W = cx.W;
   const look = MOCORE.appearance(L, m?.stackPreset);
-  const key = JSON.stringify([L.wght, L.grad, L.color2, L.gang, L.gpos, L.text, L.upper, L.font, L.size, L.color, L.stroke, L.scolor, look.shadow, L.bg, L.pad, L.maxw, L.autoWidth, L.align, L.lh, L.accent, look.stack, L.allWordStyle, L.wordStyles, L.shape, L.sw, L.sh, L.fill, L.bd, L.bdc, L.rad, L.op, L.fillTransparent, L.fillOpacity, L.outlineOpacity, L.stretchX, L.stretchY, L.eo, L.ea, L.placeScale, L.textEase, L.textEaseStrength, L.out, L.od, L.kf, L.kax, L.kay, code, fixed, d, H, W]);
+  const key = JSON.stringify([L.media, L.tps, L.tpe, L.wght, L.grad, L.color2, L.gang, L.gpos, L.text, L.upper, L.font, L.size, L.color, L.stroke, L.scolor, look.shadow, L.bg, L.pad, L.maxw, L.autoWidth, L.align, L.lh, L.accent, look.stack, L.allWordStyle, L.wordStyles, L.shape, L.sw, L.sh, L.fill, L.bd, L.bdc, L.rad, L.op, L.fillTransparent, L.fillOpacity, L.outlineOpacity, L.stretchX, L.stretchY, L.eo, L.ea, L.placeScale, L.textEase, L.textEaseStrength, L.out, L.od, L.kf, L.kax, L.kay, code, fixed, d, H, W]);
   if (e._k != key) {
-    e._k = key; e.innerHTML = ""; loadMotionFonts(MOCORE.fonts(L)); const {box, chars, words} = MOCORE.build(look, W, H, fixed), wr = MOCORE.wraps(box, L);
-    e.appendChild(wr.top); e._motionBox = box; e._keyframeBox = wr.kf; e._motionDuration = d;
+    e._k = key; e.innerHTML = ""; loadMotionFonts(MOCORE.fonts(L)); const {box, chars, words} = MOCORE.build(look, W, H, fixed, cx.probe), wr = MOCORE.wraps(box, L);
+    e.appendChild(wr.top); e._content = wr.top; e._exitBox = wr.out; e._maskRig = null;
+    if (box._asset) box._asset.addEventListener("error", () => toast("Could not load " + L.media.name + ". Check template-library/media."), {once:true});
+    e._motionBox = box; e._keyframeBox = wr.kf; e._motionDuration = d;
     for (const k of ["_tl", "_out", "_kf"]) { if (e[k]) e[k].kill(); e[k] = null; } delete MOERR[L.anim];
     const out = gsap.timeline({paused: true}); if (MOCORE.outro(out, wr.out, L)) e._out = out;  // the exit and the keyframes move wrappers, never the pieces the entrance moves
     const kf = gsap.timeline({paused: true}); if (MOCORE.keyframes(kf, wr.kf, L, W, H, box)) e._kf = kf;
@@ -25,6 +27,27 @@ function drawTemplateMotion(L, e, t, H, cx, m, loadMotionFonts, toast) {
   e.style.left = L.x * 100 + "%"; e.style.top = L.y * 100 + "%";
   e._motionBox.style.rotate = L.rot ? L.rot + "deg" : "";
   seekMotion(e, L, cx.kt, cx.tot);
+  if (L.media?.kind === "video" && e._motionBox._asset) {
+    const video = e._motionBox._asset;
+    video._target = Math.min(Math.max(0, L.media.duration - .0001), Math.max(0, (L.mediaOffset || 0) + cx.kt * (L.templateRate || 1)));
+    const rate = L.templateRate || 1;
+    video._running = cx.playing && rate >= .0625 && rate <= 16 && video._target < L.media.duration-.001;
+    if (video._running) {
+      video.playbackRate = rate;
+      if (video.paused && !video._starting) {
+        video._starting = video.play().catch(()=>{}).finally(()=>{ video._starting=null; });
+      }
+    } else if (!video.paused) video.pause();
+    if (!video._sync) {
+      video._sync = () => {
+        if (Number.isFinite(video.duration)) video._target = Math.min(video._target,Math.max(0,video.duration-.0001));
+        if (video.readyState >= 1 && !video.seeking && Math.abs(video.currentTime - video._target) > (video._running ? .12 : .00001)) video.currentTime = video._target;
+      };
+      video.addEventListener("loadedmetadata", video._sync);
+      video.addEventListener("seeked", video._sync);
+    }
+    video._sync();
+  }
 }
 function seekMotion(e, L, time, total) {
   if (e._tl) { const du = e._tl.duration(); e._tl.time(du ? Math.min(du, e._fixed ? time * (L.templateRate || 1) : time * du / e._motionDuration) : 0); }
@@ -50,7 +73,7 @@ const STICK = {
     return chain;
   },
   array(m) { return [m.a,m.b,m.c,m.d,m.e,m.f]; },
-  frame(parent, t, duration, W, H, definition, fonts) {
+  frame(parent, t, duration, W, H, definition, fonts, mask) {
     let probe = this.probes.get(parent);
     if (!probe) {
       probe = document.createElement("div");
@@ -66,8 +89,21 @@ const STICK = {
     this.stage.appendChild(probe);
     try {
       const kt = Math.max(0,Math.min(duration,t));
-      drawTemplateMotion(parent,probe,kt,H,{W,kt,tot:duration,sel:false},definition,fonts,() => {});
+      drawTemplateMotion(parent,probe,kt,H,{W,kt,tot:duration,sel:false,probe:true},definition,fonts,() => {});
       const box = definition?.kind === "scene" ? probe : probe._motionBox;
+      if (mask) {
+        const shape = box._morphBody || box.querySelector(":scope > div") || box;
+        const body = getComputedStyle(shape), outer = getComputedStyle(box);
+        Object.assign(mask, {width:parseFloat(outer.width), height:parseFloat(outer.height),
+          radius:body.borderRadius, silhouette:shape === box ? "none" : body.clipPath, reveal:outer.clipPath,
+          exit:probe._exitBox === box ? "none" : getComputedStyle(probe._exitBox).clipPath});
+        // The stencil follows animated opacity, independently of the shape's fill and outline paints.
+        mask.opacity = (parent.fillOpacity != null || parent.outlineOpacity != null || parent.fillTransparent || (parent.op ?? 1) === 1)
+          ? Number(outer.opacity) : 1;
+        for (const node of new Set([probe._exitBox, probe._keyframeBox])) {
+          if (node !== box && (node === probe._exitBox && parent.out || node === probe._keyframeBox && parent.kf?.length)) mask.opacity *= Number(getComputedStyle(node).opacity);
+        }
+      }
       if (!box._stickAxes) {
         if (getComputedStyle(box).position === "static") box.style.position = "relative";
         box._stickAxes = [[0,0],[100,0],[0,100]].map(([x,y]) => {
@@ -83,14 +119,53 @@ const STICK = {
         (o.left-stage.left)/W,(o.top-stage.top)/H]);
     } finally { probe.remove(); }
   },
-  incoming(child, chain, t, W, H, definition, fonts) {
+  incoming(child, chain, t, W, H, definition, fonts, mask) {
     const root = chain.length ? chain[chain.length-1].parent : child;
     let m = new DOMMatrix(root.stickBase);
     for (let i=chain.length-1;i>=0;i--) {
       const {parent,offset,duration,bind} = chain[i];
-      m = m.multiply(this.frame(parent,t+offset,duration,W,H,definition(parent.anim),fonts)).multiply(new DOMMatrix(bind));
+      m = m.multiply(this.frame(parent,t+offset,duration,W,H,definition(parent.anim),fonts,i === 0 ? mask : null)).multiply(new DOMMatrix(bind));
     }
     return m;
+  },
+  place(child, el, chain, t, W, H, definitions, fonts) {
+    const link = chain[0];
+    const masked = child.media && child.maskParent && link?.parent.shape;
+    const mask = masked ? {} : null;
+    if (chain.length || child.stickBase) {
+      const m = this.incoming(child,chain,t,W,H,definitions,fonts,mask);
+      this.apply(child,el,m,W,H,definitions(child.anim)?.kind === "scene");
+    }
+    if (!masked) {
+      if (el._maskRig) { el.replaceChildren(el._content); el._maskRig = null; }
+      return;
+    }
+    let rig = el._maskRig;
+    if (!rig) {
+      const holder = document.createElement("div"), reveal = document.createElement("div"),
+        exit = document.createElement("div"), shape = document.createElement("div"), content = document.createElement("div");
+      holder.style.position = "relative";
+      reveal.style.cssText = content.style.cssText = "position:absolute;left:0;top:0;transform-origin:0 0";
+      exit.style.cssText = shape.style.cssText = "position:absolute;inset:0;overflow:hidden";
+      holder.append(reveal); reveal.append(exit); exit.append(shape); shape.append(content); content.append(el._content);
+      el.replaceChildren(holder); rig = el._maskRig = {holder,reveal,exit,shape,content};
+    }
+    const w = parseFloat(el._motionBox.style.width), h = parseFloat(el._motionBox.style.height);
+    Object.assign(rig.holder.style,{width:w+"px",height:h+"px"});
+    const inside = t+link.offset >= 0 && t+link.offset < link.duration && !link.parent.off && mask.width > 0 && mask.height > 0;
+    rig.reveal.style.display = inside ? "" : "none";
+    if (!inside) return;
+    // The attachment already supplies the parent's moving axes. Map its silhouette into the
+    // child's local box, then cancel that mapping for the artwork so it can pan or scale inside.
+    const shift = child.stickShift || [0,0];
+    const stencil = new DOMMatrix().translate(w/2,h/2).scale(W,H)
+      .translate(shift[0]-(child.x??.5),shift[1]-(child.y??.5))
+      .multiply(new DOMMatrix(link.bind).inverse()).scale(1/mask.width,1/mask.height);
+    Object.assign(rig.reveal.style,{width:mask.width+"px",height:mask.height+"px",
+      transform:stencil.toString(),clipPath:mask.reveal,opacity:mask.opacity});
+    rig.exit.style.clipPath = mask.exit;
+    Object.assign(rig.shape.style,{borderRadius:mask.radius,clipPath:mask.silhouette});
+    Object.assign(rig.content.style,{width:w+"px",height:h+"px",transform:stencil.inverse().toString()});
   },
   apply(child, el, m, W, H, isScene) {
     const dx=child.stickShift?.[0] || 0, dy=child.stickShift?.[1] || 0;

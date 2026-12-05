@@ -492,3 +492,34 @@ def test_stuck_child_moves_and_resizes_with_morphing_parent_on_export(tmp_path):
         result = (target["x"] * 200 + meta["dx"] + (x0+x1)/2,
                   target["y"] * 200 + meta["dy"] + (y0+y1)/2, x1-x0, y1-y0)
         assert result == pytest.approx(expected, abs=1)
+
+
+def test_creation_media_mask_morph_and_video_frames(tmp_path, monkeypatch):
+    from PIL import Image
+    require_motion_renderer()
+    monkeypatch.setattr(editor.creation_media, "FOLDER", tmp_path / "media")
+    source = tmp_path / "signal.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=red:s=80x80:r=4:d=0.5",
+                    "-f", "lavfi", "-i", "color=lime:s=80x80:r=4:d=0.5", "-filter_complex",
+                    "[0:v][1:v]concat=n=2:v=1:a=0", "-c:v", "libx264", str(source)], check=True)
+    with source.open("rb") as stream:
+        media = editor.creation_media.import_stream(source.name, stream, source.stat().st_size)
+    source.unlink()
+    parent = {"type":"motion", "pieceId":"matte", "anim":"", "shape":"circle", "x":.5, "y":.5,
+              "sw":.5, "sh":.5, "fillTransparent":True, "rt0":0, "rt1":1,
+              "kf":[{"t":0, "geom":{"rx":.25, "ry":.25}},
+                    {"t":.75, "dx":.18, "geom":{"rx":0, "ry":0}, "e":"linear"}]}
+    child = {"type":"motion", "anim":"", "media":media, "maskParent":True, "x":.5, "y":.5,
+             "rt0":0, "rt1":1, "stickTo":"matte", "stickBind":[2,0,0,2,-.5,-.5]}
+    group = {"type":"template", "pieces":[parent, child], "length":1, "t0":0, "t1":1}
+    project = {"width":160, "height":160, "fps":4, "segs":[[0,1]], "layers":[group]}
+    target = editor.render_layers(project)[-1]
+    project["layers"] = [target]
+    folder, meta = editor.motion_clips(project, cache=tmp_path/"cache", library=[])[id(target)]
+    for frame, center, corner_alpha, channel in [(1,80,0,0), (4,109,255,1)]:
+        with Image.open(folder / f"{frame:04}.png") as image:
+            x = round(center - (80 + meta["dx"]))
+            y = round(-meta["dy"])
+            assert image.getpixel((x,y))[channel] > 235
+            assert image.getpixel((x-36,y-36))[3] == corner_alpha
+            assert image.getpixel((x-43,y))[3] == 0

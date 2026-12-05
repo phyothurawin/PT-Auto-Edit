@@ -4,6 +4,7 @@ Times in layers and subtitles are SOURCE seconds; `segs` maps them to the export
 import base64, hashlib, io, json, math, os, re, subprocess, sys, tempfile, threading, time, urllib.parse
 from pathlib import Path
 import clip
+import creation_media
 from motion_links import parent_chain
 
 HERE = Path(__file__).parent
@@ -616,7 +617,7 @@ def motion_clips(p, report=None, *, cache=None, library=None):
         if L["type"] != "motion" or L.get("off"): continue
         m = lib.get(L.get("anim"))
         if m is None:
-            if not L.get("stickBase") and not L.get("stickChain") and not L.get("shape") and not L.get("kf") and not L.get("autoWidth") and all(L.get(k, 1) == 1 for k in ("placeScale", "stretchX", "stretchY", "op")) and not L.get("allWordStyle") and not L.get("wordStyles") and L.get("shadowOn") is None: continue
+            if not L.get("media") and not L.get("stickBase") and not L.get("stickChain") and not L.get("shape") and not L.get("kf") and not L.get("autoWidth") and all(L.get(k, 1) == 1 for k in ("placeScale", "stretchX", "stretchY", "op")) and not L.get("allWordStyle") and not L.get("wordStyles") and L.get("shadowOn") is None: continue
             m = {"code": ""}
         fixed = bool(m.get("fixed") or m.get("kind") == "scene")
         d = 1 if fixed else round(L.get("d") or 1, 3)
@@ -627,7 +628,10 @@ def motion_clips(p, report=None, *, cache=None, library=None):
             spec["templateRate"] = L.get("templateRate") or 1
             spec["rot"] = L.get("rot") or 0
             spec.update({key: L.get(key) for key in (*SHADOW_KEYS, "stretchX", "stretchY", "op", "sceneOutline", "scolor")})
-        attached = bool(L.get("stickChain") or L.get("stickBase"))
+        attached = bool(L.get("stickChain") or L.get("stickBase") or L.get("media"))
+        if L.get("media"):
+            creation_media.asset_path(L["media"]["asset"])
+            spec.update(media=L["media"], mediaOffset=L.get("mediaOffset", 0), maskParent=bool(L.get("maskParent")))
         if attached:
             # Resolve executable presets exclusively from the installed motion library.
             spec.update({k: L.get(k) for k in ("x", "y", "anim", "stickBase", "stickShift")})
@@ -638,6 +642,8 @@ def motion_clips(p, report=None, *, cache=None, library=None):
             spec["stackPreset"] = True
         # with an exit or keyframes, the frames cover the whole time the layer is on screen (cuts removed), so they end where the layer ends
         wins = windows(L["t0"], L["t1"], p["segs"]); total = round(wins[-1][1] - wins[0][0], 3) if wins and (attached or ((L.get("out") or L.get("kf")) and not scene)) else 0
+        if (L.get("media") or {}).get("kind") == "image" and not (L.get("stickChain") or L.get("kf") or L.get("out")):
+            total = 0
         key = hashlib.md5(json.dumps([spec, m["code"], fixed, d, W, H, fps, stamp, total], sort_keys=True).encode()).hexdigest()[:16]
         out = cache / f"m{key}"; mf = out / "meta.json"
         if not mf.exists() and not any(t["out"] == str(out) for t in todo): todo.append({"out": str(out), "layer": spec, "code": m["code"], "fixed": fixed, "d": d, "scene": scene, "total": total})
@@ -645,7 +651,7 @@ def motion_clips(p, report=None, *, cache=None, library=None):
     if todo:
         if report: report(f"Rendering {len(todo)} moving text layer" + ("s" if len(todo) > 1 else ""))
         cache.mkdir(parents=True, exist_ok=True); jf = cache / "motion-job.json"
-        jf.write_text(json.dumps({"W": W, "H": H, "fps": fps, "fontsDir": str(settings()["fonts_dir"]), "vendor": str(vend), "items": todo}), encoding="utf-8")
+        jf.write_text(json.dumps({"W": W, "H": H, "fps": fps, "fontsDir": str(settings()["fonts_dir"]), "vendor": str(vend), "mediaDir": str(creation_media.FOLDER), "items": todo}), encoding="utf-8")
         env = dict(os.environ); env.setdefault("NODE_PATH", str(Path(os.environ.get("APPDATA", "")) / "npm" / "node_modules"))
         r = subprocess.run(["node", str(HERE / "render_motion.js"), str(jf)], capture_output=True, env=env, creationflags=0x08000000 if os.name == "nt" else 0)
         if r.returncode:
@@ -1181,6 +1187,9 @@ def serve_file(h, f, ctype):
 
 def get(h, path, q):
     if path == "/editor": return h.send(200, (HERE / "editor.html").read_bytes(), "text/html; charset=utf-8")
+    if path == "/api/ed/media":
+        asset = creation_media.asset_path(q.get("id"))
+        return serve_file(h, asset, "image/png" if asset.suffix == ".png" else "video/webm")
     if path == "/api/ed/recent":
         out = []
         for x in settings()["recent"]:

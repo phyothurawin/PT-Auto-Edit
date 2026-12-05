@@ -29,6 +29,14 @@ class TranscriptMotionTest(unittest.TestCase):
         self.assertEqual(shape["shape"], "rect")
         self.assertEqual((text["text"], text["t0"], text["t1"]), ("Hello there", 2., 3.))
 
+    def test_media_keeps_its_source_while_only_text_receives_narration(self):
+        video = {"anim":"", "rt0":0, "rt1":4, "media":{"kind":"video", "asset":"clip.webm"}, "mediaOffset":1}
+        caption = {"anim":"", "rt0":0, "rt1":4, "text":"Edit me"}
+        layer, title = motions.bind({"len":4, "pieces":[video, caption]}, ["Hello"], 2, 4, {}, [7])
+        self.assertEqual((layer["templateRate"], layer["mediaOffset"]), (2, 1))
+        self.assertNotIn("captionIds", layer)
+        self.assertEqual((title["text"], title["captionIds"]), ("Hello", [7]))
+
     def test_parent_timing_scales_with_the_selected_phrase(self):
         parent = {"type": "motion", "pieceId": "box", "shape": "rect", "rt0": 0, "rt1": 4,
                   "anim": "shape", "kf": [{"t": 2, "dx": .2}]}

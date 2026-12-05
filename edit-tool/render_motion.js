@@ -30,16 +30,39 @@ async function renderLinked(browser, job, item, vendorURL) {
       #motion{position:absolute;transform:translate(-50%,-50%)}</style><div id="stage"><div id="motion"></div></div>
       ${scripts.map(f=>`<script src="${vendorURL(f)}"></script>`).join("")}`);
     await page.goto(pathToFileURL(html).href);
-    await page.evaluate(async (L,W,H,total) => {
+    const asset = layer.media?.asset;
+    const mediaFiles = asset ? {[asset]:pathToFileURL(path.join(job.mediaDir,asset)).href} : {};
+    await page.evaluate(async (L,W,H,total,files) => {
+      window.PT_MEDIA_FILES = files;
       await Promise.all([...document.fonts].map(font => font.load().catch(()=>{})));
       const el = document.querySelector("#motion"), def = id => L.stickDefinitions?.[id], own = def(L.anim);
       const fail = msg => { throw new Error(msg); };
       window.drawAt = t => {
         drawTemplateMotion(L,el,t,H,{W,kt:t,tot:total,sel:false},own,()=>{},fail);
-        const m = STICK.incoming(L,L.stickChain || [],t,W,H,def,()=>{});
-        STICK.apply(L,el,m,W,H,own?.kind==="scene");
+        STICK.place(L,el,L.stickChain || [],t,W,H,def,()=>{});
       };
-    },layer,W,H,item.total);
+      window.waitForAsset = async () => {
+        const node = el._motionBox?._asset;
+        if (!node) return;
+        if (node.tagName === "IMG") { await node.decode(); return; }
+        // Screenshots must wait for the requested decoded frame, even on backward seeks.
+        await new Promise((resolve,reject) => {
+          const finish = error => {
+            clearTimeout(timer);
+            for (const ev of ["loadeddata","seeked","error"]) node.removeEventListener(ev,check);
+            if (error) reject(error); else resolve();
+          };
+          const check = () => {
+            if (node.error) return finish(new Error("Cannot decode " + L.media.name));
+            node._sync();
+            if (!node.seeking && node.readyState >= 2 && Math.abs(node.currentTime-node._target)<.001) finish();
+          };
+          const timer = setTimeout(() => finish(new Error("Timed out seeking " + L.media.name)),15000);
+          for (const ev of ["loadeddata","seeked","error"]) node.addEventListener(ev,check);
+          check();
+        });
+      };
+    },layer,W,H,item.total,mediaFiles);
     const n = Math.max(1,Math.ceil(item.total*fps-1e-6)+1);
     const bounds = await page.evaluate((n,fps) => {
       let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
@@ -56,7 +79,7 @@ async function renderLinked(browser, job, item, vendorURL) {
     const shadow = Math.max(Math.abs(layer.shadowX ?? .35), Math.abs(layer.shadowY ?? .55)) + 3*(layer.shadowBlur ?? .45);
     const clip = cropBounds(bounds,W,H,Math.ceil(Math.max(.08*H,layer.shadowOn ? shadow*H*(layer.placeScale ?? 1)/100 : 0)));
     for (let i=0;i<n;i++) {
-      await page.evaluate(t=>drawAt(t),i/fps);
+      await page.evaluate(async t=>{ drawAt(t); await waitForAsset(); },i/fps);
       await page.screenshot({path:path.join(item.out,String(i+1).padStart(4,"0")+".png"),clip,omitBackground:true});
     }
     fs.writeFileSync(path.join(item.out,"meta.json"),JSON.stringify({dx:clip.x-(layer.x??.5)*W,dy:clip.y-(layer.y??.5)*H,w:clip.width,h:clip.height,frames:n,fps}));
@@ -73,7 +96,7 @@ async function renderLinked(browser, job, item, vendorURL) {
       const L = {...it.layer, x: .5, y: .5}, fixed = !!it.fixed, d = it.d || 1;
       const shadowPad = L.shadowOn ? (Math.max(Math.abs(L.shadowX ?? .35), Math.abs(L.shadowY ?? .55)) + 3 * (L.shadowBlur ?? .45)) * H * (L.placeScale ?? 1) / 100 : 0;
       fs.mkdirSync(it.out, {recursive: true}); for (const f of fs.readdirSync(it.out)) fs.unlinkSync(path.join(it.out, f));
-      if (it.layer.stickChain?.length || it.layer.stickBase) { await renderLinked(b,job,it,V); continue; }
+      if (it.layer.media || it.layer.stickChain?.length || it.layer.stickBase) { await renderLinked(b,job,it,V); continue; }
       if (it.scene) {
         const files = fs.existsSync(job.fontsDir) ? fs.readdirSync(job.fontsDir).filter(f => /\.(ttf|otf)$/i.test(f)) : [];
         const faces = fontFaces(job.fontsDir, files, true) + fontFaces(job.fontsDir, [L.allWordStyle?.font, ...(L.wordStyles || []).map(style => style?.font)]);

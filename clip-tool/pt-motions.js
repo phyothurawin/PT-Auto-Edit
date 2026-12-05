@@ -99,11 +99,8 @@ function paintMotions() {
       const definitions = item === draft?.item ? draft.defs : D.motion_defs;
       const def = definitions?.[L.anim];
       if (def?.sceneFonts && e._sceneFonts !== def.sceneFonts) { clipMotionFonts(def.sceneFonts); e._sceneFonts = def.sceneFonts; }
-      drawTemplateMotion(L,e,t,H,{W,kt:t-L.t0,tot:L.t1-L.t0,sel:false},def,clipMotionFonts,say);
-      if (L.stickChain?.length || L.stickBase) {
-        const matrix = STICK.incoming(L,L.stickChain || [],t-L.t0,W,H,id=>definitions?.[id],clipMotionFonts);
-        STICK.apply(L,e,matrix,W,H,def?.kind==="scene");
-      }
+      drawTemplateMotion(L,e,t,H,{W,kt:t-L.t0,tot:L.t1-L.t0,sel:false,playing:!v.paused},def,clipMotionFonts,say);
+      STICK.place(L,e,L.stickChain || [],t-L.t0,W,H,id=>definitions?.[id],clipMotionFonts);
       // DOM order must keep the template's stacking order even after scrubbing backwards.
       e.style.mixBlendMode = ({add:"plus-lighter",screen:"screen",lighten:"lighten",multiply:"multiply",darken:"darken"})[L.blend] || "normal";
       e.style.zIndex = String(items.indexOf(item)*100 + item.layers.indexOf(L));
@@ -111,6 +108,6 @@ function paintMotions() {
   }
   for (const [layer,e] of motionNodes) if (!active.has(layer)) {
     for (const key of ["_tl","_kf","_out"]) e[key]?.kill();
-    e.remove(); motionNodes.delete(layer);
+    e._motionBox?._asset?.pause?.(); e.remove(); motionNodes.delete(layer);
   }
 }

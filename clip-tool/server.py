@@ -1196,6 +1196,8 @@ class H(BaseHTTPRequestHandler):
                 return self.send(200, (HERE / "pt-motions.js").read_bytes(), "text/javascript")
             if u.path.startswith("/pt-vendor/") and u.path[11:] in motions.VENDOR:
                 return self.send(200, (motions.EDIT / "vendor" / u.path[11:]).read_bytes(), "text/javascript")
+            if u.path == "/api/ed/media":
+                return self.file(motions.creation_media.asset_path(q.get("id")))
             if u.path == "/api/motions":
                 catalog = motions.catalog(motions.catalog_stamp())
                 return self.send(200, [{"id": k, "name": t["name"]} for k,t in catalog["templates"].items()])

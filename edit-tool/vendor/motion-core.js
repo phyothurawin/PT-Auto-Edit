@@ -110,12 +110,13 @@
       for (let i = 1; i < ks.length; i++) tl.to(el, {...v(ks[i]), duration: Math.max(.001, ks[i].t - ks[i - 1].t), ease: MOCORE.keyEase(ks[i]), immediateRender: false}, ks[i - 1].t);
       if (box?._morphBody) {
         const base = MOCORE.shapeGeometry(L);
+        // Keep the two axes as separate values. CSS can collapse equal corner radii
+        // to one value, which otherwise makes the second radius jump during a morph.
+        box._morphBody.style.borderRadius = "var(--pt-rx) / var(--pt-ry)";
         ks.forEach((k, i) => {
           const g = {...base, ...k.geom};
           const size = {width: g.sw * W, height: g.sh * W};
-          const radius = `${g.rx * W}px ${g.ry * W}px`;
-          const look = {borderTopLeftRadius: radius, borderTopRightRadius: radius,
-            borderBottomLeftRadius: radius, borderBottomRightRadius: radius,
+          const look = {"--pt-rx": g.rx * W + "px", "--pt-ry": g.ry * W + "px",
             clipPath: `polygon(0% ${g.left}%, 100% ${g.right}%, 100% ${100-g.right}%, 0% ${100-g.left}%)`};
           for (const [node, vars] of [[box, size], [box._morphBody, look]]) {
             if (!i) tl.set(node, vars, 0);
@@ -219,7 +220,25 @@
     fonts(L) {
       return [...new Set([L.font, L.allWordStyle?.font, ...(L.accent || []).map(a => a.font), ...(L.wordStyles || []).map(a => a?.font)].filter(Boolean))];
     },
-    build(L, W, H, fixed) {
+    build(L, W, H, fixed, probe = false) {
+      if (L.media) {
+        const {asset, name, width, height, kind} = L.media;
+        const box = document.createElement("div");
+        box.className = "mt"; box._W = W; box._H = H;
+        const w = .6 * W;
+        Object.assign(box.style, {width:w+"px", height:w*height/width+"px"});
+        if (!probe) {
+          if (!/^[a-f0-9]{64}\.(png|webm)$/.test(asset)) throw new Error("Invalid Creation media reference");
+          const node = document.createElement(kind === "video" ? "video" : "img");
+          node.style.cssText = "display:block;width:100%;height:100%;pointer-events:none";
+          if (kind === "video") { node.muted = true; node.playsInline = true; node.preload = "auto"; }
+          else node.alt = name;
+          node.draggable = false;
+          node.src = window.PT_MEDIA_FILES?.[asset] || "/api/ed/media?id=" + asset;
+          box.appendChild(node); box._asset = node;
+        }
+        return {box, chars:[box], words:[box]};
+      }
       if (L.shape) return MOCORE.buildShape(L, W);
       const box = document.createElement("div"); box.className = "mt";
       const ol = (L.stroke || 0) * H, sh = L.shadowOn == null ? (L.shadow || 0) * H : 0, sd = [];

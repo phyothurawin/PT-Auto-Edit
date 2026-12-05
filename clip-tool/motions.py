@@ -11,6 +11,7 @@ import sys
 EDIT = Path(__file__).resolve().parents[1] / "edit-tool"
 sys.path.append(str(EDIT))
 from motion_links import parent_chain
+import creation_media
 
 VENDOR = ("gsap.min.js", "CustomEase.min.js", "ui-kit.js", "ffx-presets.js", "motion-core.js", "scene-core.js", "motion-player.js")
 
@@ -129,7 +130,7 @@ def bind(doc, words, start, end, definitions, ids=()):
         anim = layer.get("anim", "")
         if anim and anim not in definitions:
             raise ValueError("Missing component in PT template: " + anim)
-        if layer.get("shape") or layer.get("off") or layer["rt1"] <= layer["rt0"]:
+        if layer.get("shape") or layer.get("media") or layer.get("off") or layer["rt1"] <= layer["rt0"]:
             continue
         if definitions.get(anim, {}).get("kind") == "scene":
             slots.extend((layer, i) for i in range(len(layer.get("words", []))))
@@ -157,7 +158,7 @@ def bind(doc, words, start, end, definitions, ids=()):
         layer["t1"] = min(end, start + layer["rt1"] * scale)
         layer["d"] = max(.001, layer.get("d", 1) * scale)
         definition = definitions.get(layer.get("anim"), {})
-        if definition.get("fixed") or definition.get("kind") == "scene":
+        if layer.get("media") or definition.get("fixed") or definition.get("kind") == "scene":
             layer["templateRate"] = 1 / scale
         if layer.get("od") is not None:
             layer["od"] *= scale
@@ -176,6 +177,10 @@ def export_signature(items):
     library = catalog(catalog_stamp())
     ids = {layer["anim"] for item in items for layer in item["layers"] if layer.get("anim")}
     ids.update(link["parent"]["anim"] for item in items for layer in item["layers"] for link in layer.get("stickChain", []) if link["parent"].get("anim"))
+    for item in items:
+        for layer in item["layers"]:
+            if layer.get("media"):
+                creation_media.asset_path(layer["media"]["asset"])
     font_dir = Path(library["fonts_dir"])
     font_stamp = [(f.name, f.stat().st_mtime_ns) for f in sorted(font_dir.glob("*")) if f.is_file()]
     files = [EDIT / "render_motion.js", *(EDIT / "vendor" / f for f in VENDOR)]
