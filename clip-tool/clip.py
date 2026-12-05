@@ -1351,8 +1351,10 @@ def cmd_export(a):
                     video_label = "[v]"
                     if p["decisions"].get(c, {}).get("motions"):
                         print("Rendering PT motion graphics: " + name, flush=True)
-                        fc = motions.composite(clip_motions(p, c), long_size or (vw, vh), p.get("fps") or 30,
+                        placements = clip_motions(p, c)
+                        fc = motions.composite(placements, long_size or (vw, vh), p.get("fps") or 30,
                                                sum(e-s for s,e in segs), Path(work) / "motion", ins, fc)
+                        fc, am = motions.mix_sounds(placements, ins, fc, am)
                     if style["enabled"]:
                         fc += captions.render_filter(Path(work),caption_rows(p,c),style,long_size or (vw,vh),APPDATA/"caption-fonts")
                         video_label = "[captioned]"

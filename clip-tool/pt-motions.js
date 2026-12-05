@@ -1,4 +1,5 @@
 let motionChoices = null, motionChoice = "", motionDraft = null, motionFetch = 0, motionFocus = "";
+const clipSounds = new TemplateSoundPlayer();
 const motionNodes = new Map(), motionFonts = new Map();
 
 async function browseMotions() {
@@ -14,8 +15,9 @@ function motionCard() {
   const opts = (motionChoices || []).map(m => `<option value="${esc(m.id)}" ${m.id===motionChoice?"selected":""}>${esc(m.name)}</option>`).join("");
   const ready = motionChoice && D.words.length;
   const capacity = motionChoices?.find(x=>x.id===motionChoice)?.wordLimit;
-  return `<div class="pt-motions"><h4>Text animations at the playhead</h4><label>Template <select aria-label="Motion template" onchange="motionChoice=this.value;motionDraft=null;drawFeature();paintMotions()">${opts}</select></label>
-    <div class="row"><button onclick="browseMotions()">Refresh library</button></div>
+  return `<div class="pt-motions"><h4>Text animations at the playhead</h4><label>My Templates <select aria-label="Motion template" onchange="motionChoice=this.value;motionDraft=null;drawFeature();paintMotions()">${opts}</select></label>
+    <div class="row"><button onclick="browseMotions()">Refresh My Templates</button></div>
+    ${motionChoices && !motionChoices.length ? '<p class="mu">Save a text animation or motion graphic to My Templates in Creation.</p>' : ""}
     <p class="mu">${D.words.length ? `From the playhead, use up to ${capacity || 4} spoken word${capacity === 1 ? "" : "s"}.` : "Generate word timings in Transcript to place an animation."}</p>
     <div class="row"><button ${ready?"":"disabled"} onclick="useMotion(true)">Preview</button>
     <button class="go" ${ready?"":"disabled"} onclick="useMotion(false)">Add at playhead</button></div>
@@ -171,6 +173,9 @@ function paintMotions() {
   const draft = show && motionDraft?.clip === CUR && DTAB === "motions" ? motionDraft : null;
   const items = show ? [...(D.motions?.[CUR] || []), ...(draft ? [draft.item] : [])] : [];
   const active = new Set();
+  const video = V();
+  clipSounds.sync(items.flatMap(item => item.layers), items.length ? brollPreviewTime(flow(CUR),video.currentTime) : -1,
+    show && !HIST && !PLANV && !PANEL && !video.paused && !video.muted && !video.seeking, "t0", "t1", video.volume, video.playbackRate);
   if (items.length) {
     const v = V(), stage = overlay.parentElement;
     const scale = Math.min(stage.clientWidth/D.p.width, stage.clientHeight/D.p.height);
@@ -178,7 +183,7 @@ function paintMotions() {
     Object.assign(overlay.style,{width:W+"px",height:H+"px",left:(stage.clientWidth-W)/2+"px",top:(stage.clientHeight-H)/2+"px"});
     const t = brollPreviewTime(flow(CUR), v.currentTime);
     for (const item of items) for (const L of item.layers) {
-      if (t < L.t0 || t >= L.t1) continue;
+      if (L.type === "sound" || t < L.t0 || t >= L.t1) continue;
       active.add(L);
       let e = motionNodes.get(L);
       if (!e) { e = document.createElement("div"); e.className = "pt-layer"; motionNodes.set(L,e); overlay.appendChild(e); }

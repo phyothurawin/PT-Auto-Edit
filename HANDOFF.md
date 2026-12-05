@@ -5,11 +5,11 @@
 This is one cumulative update for the combined PT-Auto-Edit repository. You can apply it directly to the original combined installation or over any earlier Creation and Clipping update. Only this ZIP is required.
 
 1. Close both PT tools and their server windows.
-2. Save **PT-Auto-Edit-Clip-Animation-Timing.zip** in **Downloads**. Right-click it, choose **Extract All** and accept **Downloads\PT-Auto-Edit-Clip-Animation-Timing** as the destination. Open that extracted folder to find this handoff, the Git bundle and **Update-files**.
+2. Save **PT-Auto-Edit-Creation-SFX.zip** in **Downloads**. Right-click it, choose **Extract All** and accept **Downloads\PT-Auto-Edit-Creation-SFX** as the destination. Open that extracted folder to find this handoff, the Git bundle and **Update-files**.
 3. Open your existing **PT-Auto-Edit** folder, the one containing **Edit Tool.bat**, **Livestream Clip Tool.bat**, **edit-tool** and **clip-tool**. If you cloned this folder from GitHub, open PowerShell here and run:
 
 ```powershell
-git fetch "$env:USERPROFILE\Downloads\PT-Auto-Edit-Clip-Animation-Timing\PT-Auto-Edit-Motions.bundle" feat/transcript-motions
+git fetch "$env:USERPROFILE\Downloads\PT-Auto-Edit-Creation-SFX\PT-Auto-Edit-Motions.bundle" feat/transcript-motions
 git merge --no-edit FETCH_HEAD
 ```
 
@@ -19,12 +19,26 @@ If you extracted somewhere else, use the full path to your extracted bundle in t
 
 ## Use the update
 
+### Add and mix sound effects in Creation
+
+1. Open **Creation → SFX → Choose folder**. The path appears above the sounds. The list includes supported audio files in subfolders. Click **Refresh** after adding files on disk.
+2. Click a filename to audition it. Click again to stop, or click a different filename to switch sounds. Auditioning leaves the canvas and playhead untouched. Click **Add** beside the sound you want to place it at the playhead.
+3. Drag the waveform body to move it. Drag either edge to trim or restore audio. A four-second recording supplies four seconds of waveform. An effect at the end of the 60-second canvas uses the time available. Select its waveform to adjust **Volume**, **Fade in** and **Fade out**. Volume starts at 100% and both fades start at zero seconds. The fades use a smooth curve. If a trim leaves too little room for both fades, they shorten proportionally.
+4. Click **Save to My Templates**, or **Save Changes** when editing an existing template. In the Editor, add it from **My Templates**. In the Clip Tool, choose it under **Text animations**. Text and graphics stay linked to their sound offsets and source trims. A template with SFX uses its authored duration on insertion and stops at the end of the available footage. Explicitly resizing a Clip Tool placement retimes its visual cues. Sound starts follow those cues and play at the original pitch, within the trimmed audio range.
+5. Added sounds live in `edit-tool/template-library/sfx/`. Move the whole `template-library` folder when transferring templates to another computer. Auditioning a sound uses the editor preview cache. You can move the original SFX folder after saving a template.
+
+### My Templates and folder cleanup
+
+**Creation → My Templates** and **Editor → My Templates** read the same saved creations and categories. In Creation, click a card to add its pieces at the playhead, or click its edit icon to open the saved template. In the Editor, clicking a card inserts one compound layer. The Clip Tool picker lists saved creations containing visual elements. Built-in animation definitions remain available to render previously placed templates.
+
+Click **Delete folder** beside a named category to permanently delete it and its templates. **Creation → Library** also offers **Delete Stacks folder** and **Delete My saved folder** for older collections that contain entries. Each action shows the folder and count for confirmation. Deleting a saved template used by a Clip Tool placement removes the definition that placement needs. Deleting legacy styles can also affect templates that refer to those style IDs. Folder deletion leaves the original sound files on disk.
+
 ### Put a picture or video inside an animated shape
 
 1. In **Edit Tool → Creation**, add a shape. Move the playhead to where the image or video should begin. Click **Add image / video** and choose a local file. PNG, JPEG and still WebP are supported for pictures. MP4, MOV, M4V, MKV, AVI and WebM are supported for videos.
 2. Select the media layer. In **Stick to**, choose the shape. The media now follows its movement. Check **Mask with parent shape** to crop it to the shape’s animated outline. Click **Fit media to shape** to center it and cover the shape. Drag the picture or use **Place → Scale** to adjust the framing.
 3. For a visible border, turn on **Transparent fill** on the shape, set its outline thickness and opacity, and put the shape one layer above the media. A transparent shape still provides the mask. A masked layer is visible only while the shape and media overlap in time.
-4. Scrub to check the crop. Set **Video start (s)** to choose the first frame of the source video. Videos play silently and hold their last frame if extended. Save to **My library** to use the template in the Editor or Clip Tool. In the Clip Tool, video playback follows the duration of the bound phrase.
+4. Scrub to check the crop. Set **Video start (s)** to choose the first frame of the source video. Videos play silently and hold their last frame if extended. Save to **My Templates** to use the template in the Editor or Clip Tool. In the Clip Tool, video playback follows the duration of the bound phrase.
 
 Creation stores reusable media files in `edit-tool/template-library/media/`. A saved template refers to its imported copy, so you can move the original. When transferring templates to another computer, copy the entire `template-library` folder, including `media`. A large video can take time to prepare on its first import.
 
@@ -65,11 +79,11 @@ In **Edit Tool → Creation**, add a text animation or motion graphic. Position 
 
 **Word controls → All text** sets the font, X offset, Y offset or scale for every word in the selected animation or scene, including words added later. Choose a single word for an exception. Changing one property under **All text** also updates that property on words with individual settings. **Reset this word** restores the shared settings. **Reset all text** clears shared and individual word styling.
 
-**Save Changes** updates the library template open for editing. On a new canvas it saves a local checkpoint. Under **Save to My library**, **Save** creates a separate entry. **Replace existing template** lets you choose by category and name, then **Replace template** saves the current canvas into that entry. It keeps the template ID, name and category so existing Short placements still find it. **Discard** returns to the last saved state.
+**Save Changes** updates the library template open for editing. On a new canvas it saves a local checkpoint. Under **Save to My Templates**, **Save** creates a separate entry. **Replace existing template** lets you choose by category and name, then **Replace template** saves the current canvas into that entry. It keeps the template ID, name and category so existing Short placements still find it. **Discard** returns to the last saved state.
 
 ### Place a creation as one Editor layer
 
-Click any saved creation in **Editor → My library**. One template bar appears at the playhead. Its adjustment panel has **Text 1**, **Text 2** and one field for each additional text placement in Creation order. A text scene exposes its editable text slots. Graphics expose fill, gradient and outline colors when applicable. You can move, trim, duplicate, hide or delete the template as one item. Each placement stores its own copy of the design and its parent links. Editing its words changes only that placement. Previously saved library templates work on insertion. If you want a compound bar for a template already inserted by an older release, reinsert it from My library. Older separate layers remain editable.
+Click any saved creation in **Editor → My Templates**. One template bar appears at the playhead. Its adjustment panel has **Text 1**, **Text 2** and one field for each additional text placement in Creation order. A text scene exposes its editable text slots. Graphics expose fill, gradient and outline colors when applicable. You can move, trim, duplicate, hide or delete the template as one item. Each placement stores its own copy of the design and its parent links. Editing its words changes only that placement. Previously saved library templates work on insertion. If you want a compound bar for a template already inserted by an older release, reinsert it from My Templates. Older separate layers remain editable.
 
 ### End selected layers at the playhead
 
@@ -82,6 +96,9 @@ Select the child layer, for example a text label. In **Stick to**, choose the sh
 New text animations and motion graphics start at the Creation playhead. Paused playback stays paused.
 
 ## Code paths
+
+- `edit-tool/creation_sound.py` resolves files within the selected SFX folder, imports reusable WAV assets, generates waveform peaks and builds the export filters for source trim, volume, easing and timeline delay.
+- The same browser player in `edit-tool/vendor/motion-player.js` handles template audio in all three workspaces. The SFX list has a separate audition player. Saved sound layers use seconds for source trim, fade-in and fade-out. The Clip Tool excludes these layers from transcript text slots and visual frame rendering.
 
 - `clip-tool/music.py` chooses a stable per-clip track and prepares the FFmpeg backing audio used for preview and export. `clip-tool/clip.py` applies the centered intro to the final composited video stream. `clip-tool/captions.py` splits on-screen caption groups at covered words.
 - `edit-tool/vendor/motion-core.js` applies text entrance easing at tween creation in both the player and the PNG renderer. `edit-tool/editor.html` saves layer order in the piece array, where the last element is frontmost.
@@ -96,7 +113,11 @@ New text animations and motion graphics start at the Creation playhead. Paused p
 1. Import a font, apply a gradient to a two-word animation, double its size, then scrub two position keyframes. Check that the words stay on one line.
 2. Save a shape with two different geometries. Reopen the template, play each easing and export a short test. Check its first, middle and final frames.
 3. Apply *Elegant Text* to three transcript words. Trim an earlier segment, correct a word and export. Check the overlay against the spoken phrase and confirm the original narration is audible before, during and after it.
-4. Save a Creation with two text layers and a rectangle. Add it twice from My library. Check for two timeline bars, edit the words on one and reopen the project. Ctrl-click both bars, press **X**, then undo.
+4. Save a Creation with two text layers and a rectangle. Add it twice from My Templates. Check for two timeline bars, edit the words on one and reopen the project. Ctrl-click both bars, press **X**, then undo.
 5. Set a text layer's **Stick to** field to its rectangle. Keyframe the rectangle's width, position and rotation. Scrub, export and compare the midpoint. Set **Stick to → None** to detach at that pose.
 6. Import a video and mask it with a shape that morphs from a circle to a rectangle. Check the corners, scrub backward, and compare the exported frames in the Editor and Clip Tool.
 7. Add a four-slot text animation over a longer sentence. Change one field, resize both edges and drag it across a cut. Reopen the project and check the exported wording. Turn on the intro with a visible title, caption and animation, then compare the opening frame with the preview.
+8. Audition a sound and confirm the canvas stays unchanged. Add it, trim the left edge, set volume to 50%, and set a half-second fade in and a three-quarter-second fade out. Save it, move the original file, and test both exports. Check the sound across a retained cut and at the end of the clip.
+9. Use a disposable category to check both Cancel and Delete. Verify its entries disappear only after confirmation and other categories still contain their templates.
+
+The audio update was exercised with a four-second sound in desktop Chromium and with FFmpeg exports from both tools. The existing zoom-in and zoom-out reference-frame tests still differ from their saved images in this environment.

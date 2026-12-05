@@ -14,7 +14,7 @@ def catalog():
         templates["creation/" + item["id"]] = {"name": item["name"], "doc": item["doc"]}
     stacks = editor.read_template_file(editor.STACK_FILE if editor.STACK_FILE.exists() else editor.APPDATA / editor.STACK_FILE.name) or []
     for stack in stacks:
-        pieces = [{**layer, "type": "motion"} for layer in stack.get("layers", [])]
+        pieces = [{**layer, "type": "sound" if layer.get("type") == "sound" else "motion"} for layer in stack.get("layers", [])]
         if pieces:
             templates["stack/" + stack["id"]] = {"name": stack["name"], "doc": {
                 "len": max(.1, max(layer["rt1"] for layer in pieces)), "pieces": pieces}}

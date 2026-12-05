@@ -91,3 +91,18 @@ class TranscriptMotionTest(unittest.TestCase):
         self.assertEqual(motions.word_limit({"pieces":pieces}),4)
         self.assertEqual(motions.word_limit({"pieces":[{**base,"text":"Three words here"}]}),3)
         self.assertEqual(motions.word_limit({"pieces":[base]}),4)
+
+
+def test_saved_sound_keeps_its_clock_and_creates_no_text_slots():
+    sound = {"type":"sound", "sound":{"duration":4}, "in":1, "rt0":1, "rt1":3,
+             "vol":.5, "fadeIn":.25, "fadeOut":.75}
+    doc = {"len":3, "pieces":[{"type":"motion","anim":"","text":"one","rt0":0,"rt1":1},sound]}
+    lib = {"motions":{}, "templates":{"creation/test":{"name":"Test","doc":doc}}}
+    p = {"decisions":{"topic":{"motions":[{"name":"Test","template":"creation/test","source":[1,1.2]}]}}}
+    with patch.object(motions, "catalog", return_value=lib):
+        item, = motions.resolve(p, "topic", [[0,1.5],[4,7]], [["Hello",1,1.2]])
+    assert item["span"] == [1,4]
+    assert len(item["fields"]) == 1
+    layer = item["layers"][1]
+    assert (layer["t0"], layer["t1"], layer["in"]) == (2,4,1)
+    assert (layer["vol"],layer["fadeIn"],layer["fadeOut"]) == (.5,.25,.75)

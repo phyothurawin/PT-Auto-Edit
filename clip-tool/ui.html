@@ -1031,7 +1031,8 @@ function syncMusic(){
   musicPlayer.volume=Math.min(1,(musicOver??data[2])*(dec(CUR).vol??1));
   if(musicPlayer.paused)musicPlayer.play().catch(()=>{});
 }
-V().addEventListener("pause",()=>musicPlayer.pause());
+V().addEventListener("pause",()=>{musicPlayer.pause();clipSounds.sync([],0,false);});
+V().addEventListener("volumechange",paintMotions);
 V().addEventListener("ended",()=>{if(Number.isFinite(PLAY?.returnAt)){const back=PLAY.returnAt;PLAY=null;V().currentTime=back;}});
 V().addEventListener("volumechange",syncMusic);
 applyDTab(); for (const ev of ["play", "pause", "seeked"]) V().addEventListener(ev, () => syncTC(V().currentTime));
