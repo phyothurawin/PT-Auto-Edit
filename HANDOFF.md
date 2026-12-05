@@ -5,11 +5,11 @@
 This is one cumulative update for the combined PT-Auto-Edit repository. You can apply it directly to the original combined installation or over any earlier Creation and Clipping update. Only this ZIP is required.
 
 1. Close both PT tools and their server windows.
-2. Save **PT-Auto-Edit-Creation-Media.zip** in **Downloads**. Right-click it, choose **Extract All** and accept **Downloads\PT-Auto-Edit-Creation-Media** as the destination. Open that extracted folder to find this handoff, the Git bundle and **Update-files**.
+2. Save **PT-Auto-Edit-Clip-Animation-Timing.zip** in **Downloads**. Right-click it, choose **Extract All** and accept **Downloads\PT-Auto-Edit-Clip-Animation-Timing** as the destination. Open that extracted folder to find this handoff, the Git bundle and **Update-files**.
 3. Open your existing **PT-Auto-Edit** folder, the one containing **Edit Tool.bat**, **Livestream Clip Tool.bat**, **edit-tool** and **clip-tool**. If you cloned this folder from GitHub, open PowerShell here and run:
 
 ```powershell
-git fetch "$env:USERPROFILE\Downloads\PT-Auto-Edit-Creation-Media\PT-Auto-Edit-Motions.bundle" feat/transcript-motions
+git fetch "$env:USERPROFILE\Downloads\PT-Auto-Edit-Clip-Animation-Timing\PT-Auto-Edit-Motions.bundle" feat/transcript-motions
 git merge --no-edit FETCH_HEAD
 ```
 
@@ -30,15 +30,19 @@ Creation stores reusable media files in `edit-tool/template-library/media/`. A s
 
 ### Text animations at the playhead
 
-In **Clip Tool**, choose a Short and pause on a kept part of the narration. Open **Details → Text animations**, choose a template, then click **Add at playhead**. The first word can already be in progress. The motion starts exactly at the playhead. The phrase ends at a sentence ending, a speech pause, the template’s duration or the end of this kept part. A playhead in a cut or a long silence gives a message. For a specific wording, select words in Transcript and choose **Use selected words instead**.
+In **Clip Tool → Details → Text animations**, pause on a kept part of the narration and choose a template. The card shows its automatic word limit. A template with four text slots takes up to four spoken words, one per slot in reading order. For a single text layer with sample wording, the sample word count sets the limit. A plain preset without sample text or a graphic that needs a narration label defaults to four words. Pauses, sentence endings and cuts can shorten the selection.
 
-**Preview** auditions the phrase and returns to the insertion point. Each saved animation has a blue timeline block. Click it to open its controls, drag it to rebind to another phrase or use **Move to playhead**. Undo reverses the placement or move. Caption corrections update the template text. The regular on-screen captions disappear for the words covered by the animation. The separate SRT includes the full narration. **Refresh library** reloads the Edit Tool's saved templates.
+Click **Preview** to audition, then **Add at playhead**. Click **Use selected words instead** to start from a transcript selection. The same word limit applies. Previously saved placements use their template’s limit when reopened.
+
+Click a blue block or **Edit text & timing** to see its text fields. Type your wording and click **Save text**. Edits belong to that placement. Unedited fields follow transcript corrections. **Use transcript text** restores automatic wording. The separate SRT includes the full narration.
+
+Drag the **middle** of the blue block to move it while keeping its duration. Automatic fields pick up speech at the new position when available. Custom text travels with the block. Drag the **left or right edge** to set its start or end without changing its wording. The layer can extend across a cut or into silence. Click a tiny block or **Zoom to layer** to make the handles easier to grab. Undo and Redo include text and timing changes.
 
 ### Clip Tool controls
 
 - **Details** has Segments, Transcript and Appearance. Appearance groups Title, Frame and Look. Captions, Text animations, B-roll and Music open in the same pane. B-roll starts unchecked. A previously saved on/off choice still applies.
 - **Transcript** holds Find and Fillers. **Settings** holds filler preferences, Learn from edits and keyboard shortcuts. **History → Review decisions** shows the previous Summary alongside export history.
-- **Appearance → Frame** has the per-clip intro zoom toggle. By default, each Short and long clip eases from 110% to 100% over the first 0.8 seconds of its assembled timeline. The zoom stays centered on the footage.
+- **Appearance → Frame** has the per-clip intro zoom toggle. By default, each Short and long clip eases from 110% to 100% over the first 0.8 seconds of its assembled timeline. The zoom stays centered on the finished frame. The title and icon, footage, captions, B-roll and text animations all move together in preview and export.
 - **Music → Choose music folder** assigns a local track to each clip. The folder accepts MP3, WAV, M4A, AAC, FLAC, OGG and Opus files at its top level. Each clip keeps its assigned track between preview and export. Use **Change track**, the per-clip volume or the on/off switch. Use **Use folder for new projects** to automate future streams. The initial level is 16% of the voice-controlled backing track. The first preview prepares the backing audio from the kept segments. A missing source file can be replaced by choosing the folder again.
 
 ### Creation controls
@@ -79,7 +83,7 @@ New text animations and motion graphics start at the Creation playhead. Paused p
 
 ## Code paths
 
-- `clip-tool/music.py` chooses a stable per-clip track and prepares the FFmpeg backing audio used for preview and export. `clip-tool/clip.py` applies the centered intro before overlays. `clip-tool/captions.py` splits on-screen caption groups at covered words.
+- `clip-tool/music.py` chooses a stable per-clip track and prepares the FFmpeg backing audio used for preview and export. `clip-tool/clip.py` applies the centered intro to the final composited video stream. `clip-tool/captions.py` splits on-screen caption groups at covered words.
 - `edit-tool/vendor/motion-core.js` applies text entrance easing at tween creation in both the player and the PNG renderer. `edit-tool/editor.html` saves layer order in the piece array, where the last element is frontmost.
 
 - `clip-tool/motions.py` maps source-word intervals to the assembled timeline, fills template slots and builds FFmpeg overlays. `clip-tool/server.py` validates selections, persists placements in the clip's decisions and includes them in Undo. `clip-tool/pt-motions.js` uses the Edit Tool's preview player.
@@ -95,3 +99,4 @@ New text animations and motion graphics start at the Creation playhead. Paused p
 4. Save a Creation with two text layers and a rectangle. Add it twice from My library. Check for two timeline bars, edit the words on one and reopen the project. Ctrl-click both bars, press **X**, then undo.
 5. Set a text layer's **Stick to** field to its rectangle. Keyframe the rectangle's width, position and rotation. Scrub, export and compare the midpoint. Set **Stick to → None** to detach at that pose.
 6. Import a video and mask it with a shape that morphs from a circle to a rectangle. Check the corners, scrub backward, and compare the exported frames in the Editor and Clip Tool.
+7. Add a four-slot text animation over a longer sentence. Change one field, resize both edges and drag it across a cut. Reopen the project and check the exported wording. Turn on the intro with a visible title, caption and animation, then compare the opening frame with the preview.

@@ -1064,14 +1064,7 @@ BROLLS = {}  # the B-roll plan of the last project asked: {"k": what it was made
 
 def clip_time(p, c, src, *, near=None, snap=False):
     """Second of the Short at a second of the source video, or None when that moment is cut out."""
-    o, candidates = 0.0, []
-    for s, e in eff_segs(p, c):
-        at = min(e, max(s, src))
-        if snap or s <= src < e:
-            t = o + at - s
-            candidates.append((abs(src - at), abs(t - near) if near is not None else t, t, o + e - s))
-        o += e - s
-    if candidates: return min(candidates)[2:]
+    return motions.edited_at(eff_segs(p,c),src,near=near,snap=snap)
 
 
 def clip_source_at(segs, elapsed):
@@ -1197,7 +1190,7 @@ def clip_key(p, c, enc):  # same key = same cut from the same file made the same
             BROLL_SFX_GAIN, BROLL_SFX.exists() and os.path.getmtime(BROLL_SFX)]
     if any(x["position"] != framing for x in brs): bkey.append([x["position"] for x in brs])
     k = [eff_segs(p, c), p["source"], os.path.getsize(p["source"]), enc] + ([card] if card else []) + ([["vol", vol(p, c)]] if vol(p, c) != 1 else []) + ([["blur", blurs(p, c)]] if blurs(p, c) else []) + ([["frame", frame_of(p, c)]] if frame_of(p, c) != (0.0, 0.0, 1.0) else []) + ([bkey] if brs else []) + ([["lut", lut_of(p, c), os.path.getmtime(lut_of(p, c)[0])]] if lut_of(p, c) else [])  # unchanged clips keep their old key
-    if intro_zoom(p,c): k.append(["center-zoom", .8, .1, 1])
+    if intro_zoom(p,c): k.append(["composition-zoom", .8, .1, 1])
     track = music.signature(p,c)
     if track: k.append(track)
     style = captions.style(p,c)
@@ -1319,14 +1312,6 @@ def cmd_export(a):
                 lg, vin = lut_graph(p, c, "v0"); fc += lg  # the colour look goes on the picture only, before anything is drawn on it
                 bg, vin = blur_graph(p, c, vin); fc += bg  # blur boxes next, so the title card is drawn on top of them
                 fg, vin = frame_graph(p, c, vin); fc += fg  # then the picture is moved / resized on the black frame (the blur boxes move with it), and the title card goes on top
-                if intro_zoom(p,c):
-                    # Source-space perspective keeps the centre fixed without changing frame cadence.
-                    length = max(1, (p.get("fps") or 30)*.8)
-                    inset = f"(1-1/(1+0.1*pow(max(0,1-(on-1)/{length}),3)))/2"
-                    fc += (f";[{vin}]perspective=x0='W*{inset}':y0='H*{inset}':x1='W*(1-{inset})':y1='H*{inset}':"
-                           f"x2='W*{inset}':y2='H*(1-{inset})':x3='W*(1-{inset})':y3='H*(1-{inset})':"
-                           "eval=frame:enable='lt(t,0.8)'[intro]")
-                    vin = "intro"
                 fc += sg
                 if music.selected(p,c):
                     print("Preparing background music: " + name, flush=True)
@@ -1371,6 +1356,14 @@ def cmd_export(a):
                     if style["enabled"]:
                         fc += captions.render_filter(Path(work),caption_rows(p,c),style,long_size or (vw,vh),APPDATA/"caption-fonts")
                         video_label = "[captioned]"
+                    if intro_zoom(p,c):
+                        # Zoom the finished picture, including titles, motions, B-roll and captions.
+                        length = max(1, (p.get("fps") or 30)*.8)
+                        inset = f"(1-1/(1+0.1*pow(max(0,1-(on-1)/{length}),3)))/2"
+                        fc += (f";{video_label}perspective=x0='W*{inset}':y0='H*{inset}':x1='W*(1-{inset})':y1='H*{inset}':"
+                               f"x2='W*{inset}':y2='H*(1-{inset})':x3='W*(1-{inset})':y3='H*(1-{inset})':"
+                               "eval=frame:enable='lt(t,0.8)'[intro]")
+                        video_label = "[intro]"
                     for j,arg in enumerate(ins[:-1]):
                         if arg == "-i": ins[j+1] = str(Path(ins[j+1]).resolve())
                     subprocess.run(["ffmpeg", "-v", "error", "-nostats", "-progress", str(prog.resolve()), "-y", *thr, *ins, "-filter_complex", fc, "-map", video_label, "-map", f"[{am}]", *enc,

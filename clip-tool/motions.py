@@ -3,6 +3,7 @@ from bisect import bisect_left
 from copy import deepcopy
 from functools import lru_cache
 import json
+import math
 import os
 from pathlib import Path
 import subprocess
@@ -37,9 +38,36 @@ def catalog(stamp):
     return bridge("catalog")
 
 
-def playhead_phrase(words, segments, at, doc):
-    """Use the current utterance within this kept part, up to the template duration."""
-    import math
+def text_slots(doc, definitions):
+    """Return editable positions in reading order, with stable piece indexes for local overrides."""
+    slots = []
+    pieces = doc.get("pieces", [])
+    for index, layer in sorted(enumerate(pieces), key=lambda pair: pair[1]["rt0"]):
+        if layer.get("shape") or layer.get("media") or layer.get("off") or layer["rt1"] <= layer["rt0"]:
+            continue
+        if isinstance(layer.get("words"), list) or definitions.get(layer.get("anim"), {}).get("kind") == "scene":
+            slots.extend((index, j) for j in range(len(layer.get("words", []))))
+        else:
+            slots.append((index, None))
+    return slots
+
+
+def word_limit(doc, definitions=None):
+    slots = text_slots(doc, definitions or {})
+    if not slots:
+        return 4  # An unlabelled graphic gets the existing narration layer.
+    if len(slots) > 1 or slots[0][1] is not None:
+        return len(slots)
+    sample = doc["pieces"][slots[0][0]].get("text") or ""
+    return len(sample.split()) or 4
+
+
+class NoSpeechAtPlayhead(ValueError):
+    pass
+
+
+def playhead_phrase(words, segments, at, doc, definitions=None):
+    """Use at most the template's word capacity within the current utterance."""
     if not math.isfinite(at):
         raise ValueError("Choose a valid playhead position.")
     segment = next(((s, e) for s, e in segments if s <= at < e), None)
@@ -48,11 +76,11 @@ def playhead_phrase(words, segments, at, doc):
     s, e = segment
     keep = [(i, w) for i, w in enumerate(words) if s <= (w[1]+w[2])/2 < e and w[2] > at]
     if not keep or keep[0][1][1] > at + .65:
-        raise ValueError("No speech here. Move the playhead to the phrase you want.")
+        raise NoSpeechAtPlayhead("No speech here. Move the playhead to the phrase you want.")
     first, word = keep[0]
     last = first
     limit = at + max(.25, float(doc["len"]))
-    for i, nxt in keep[1:]:
+    for i, nxt in keep[1:word_limit(doc, definitions)]:
         if (word[0].rstrip('”"’').endswith((".", "!", "?")) or nxt[1]-word[2] > .5
                 or nxt[2] > limit):
             break
@@ -60,56 +88,125 @@ def playhead_phrase(words, segments, at, doc):
     return first, last
 
 
+def edited_at(segments, src, *, near=None, snap=False):
+    """Locate a source instant in the assembled Short, including repeated segments."""
+    o, candidates = 0.0, []
+    for s, e in segments:
+        at = min(e, max(s, src))
+        if snap or s <= src < e:
+            t = o + at - s
+            candidates.append((abs(src - at), abs(t - near) if near is not None else t, t, o + e - s))
+        o += e - s
+    if candidates: return min(candidates)[2:]
+
+
+def timeline_parts(segments, start, end):
+    """Project an assembled-time interval onto the source-time review strip."""
+    parts = []
+    offset = 0
+    for a, b in segments:
+        x, y = max(start,offset), min(end,offset+b-a)
+        if y > x:
+            parts.append([a+x-offset, a+y-offset])
+        offset += b-a
+    return parts
+
+
+def speech_runs(entry, segments, words):
+    lo, hi = entry["source"]
+    runs = []
+    offset = 0
+    covered_until = None
+    midpoint = lambda w: (w[1]+w[2])/2
+    first_selected = bisect_left(words, lo, key=midpoint)
+    for start, end in segments:
+        a, b = max(lo, start), min(hi, end)
+        first = bisect_left(words, a, key=midpoint)
+        last = bisect_left(words, b, key=midpoint)
+        if first < last:
+            x, y = max(a,words[first][1]), min(b,words[last-1][2])
+            if first == first_selected and "playhead" in entry:
+                x = max(start, min(y,entry["playhead"]))
+            if x < y:
+                # Each word carries its end in assembled time, including after reordered cuts.
+                timed = [(i, offset+min(y,words[i][2])-start) for i in range(first,last)]
+                if runs and abs(covered_until - (offset+a-start)) < .001:
+                    runs[-1][1].extend(timed)
+                else:
+                    runs.append((offset+x-start, timed))
+                covered_until = offset+b-start
+        offset += end-start
+    return runs
+
+
 def resolve(p, c, segments, words, assignments=None):
-    """Rebuild visible words and output times after every trim, split, reorder or caption edit."""
     assignments = p["decisions"].get(c, {}).get("motions", []) if assignments is None else assignments
     if not assignments:
         return []
     library = catalog(catalog_stamp())
+    definitions = library["motions"]
+    edits = p.get("caption_edits", {})
+    duration = sum(b-a for a,b in segments)
     result = []
     for entry in assignments:
         template = library["templates"].get(entry["template"])
-        item = {**entry, "layers": [], "ranges": [], "name": template["name"] if template else entry["name"]}
+        item = {**entry, "layers": [], "ranges": [], "caption_windows": [], "fields": [], "boundIds": [], "blocks": [],
+                "name": template["name"] if template else entry["name"]}
         result.append(item)
         if not template or not words:
             item["error"] = "Template is missing." if not template else "Word timings are missing."
             continue
-        lo, hi = entry["source"]
-        offset = 0
+        doc = template["doc"]
+        capacity = item["wordLimit"] = word_limit(doc, definitions)
         runs = []
-        item["caption_windows"] = []
-        covered_until = None
-        for start, end in segments:
-            a, b = max(lo, start), min(hi, end)
-            if b > a:
-                first = bisect_left(words, a, key=lambda w: (w[1] + w[2]) / 2)
-                last = bisect_left(words, b, key=lambda w: (w[1] + w[2]) / 2)
-                if first < last:
-                    x, y = max(a, words[first][1]), min(b, words[last-1][2])
-                    if first == bisect_left(words, lo, key=lambda w: (w[1]+w[2])/2) and "playhead" in entry:
-                        x = max(start, min(y, entry["playhead"]))
-                    if x >= y:
-                        offset += end-start
-                        continue
-                    t = offset + x - start
-                    text = [p.get("caption_edits", {}).get(str(i), words[i][0]) for i in range(first, last)]
-                    # Join only consecutive kept intervals. Unrelated speech between them stays clear.
-                    if runs and covered_until is not None and abs(covered_until - (offset + a - start)) < .001:
-                        runs[-1][1] = offset + y - start
-                        runs[-1][2].extend(text)
-                        runs[-1][3].extend(range(first, last))
-                    else:
-                        runs.append([t, offset + y - start, text, list(range(first, last))])
-                    item["ranges"].append([x, y])
-                    covered_until = offset + b - start
-            offset += end-start
+        if "timing" in entry:
+            t, end = entry["timing"]
+            if "atSource" in entry:
+                anchor = edited_at(segments,entry["atSource"],near=t)
+                if anchor is None:
+                    continue
+                t, end = anchor[0], anchor[0]+end-t
+            ids = [i for i in entry["wordIds"] if 0 <= i < len(words)]
+            if min(end,duration) > t:
+                runs.append((t,min(end,duration),ids))
+        else:
+            remaining = capacity
+            for t, timed in speech_runs(entry, segments, words):
+                if remaining <= 0:
+                    break
+                ids = []
+                for i, end in timed:
+                    ids.append(i)
+                    remaining -= len(edits.get(str(i), words[i][0]).split())
+                    if remaining <= 0:
+                        break
+                runs.append((t,end,ids))
         try:
-            for t, end, text, ids in runs:
-                layers = bind(template["doc"], text, t, end, library["motions"], ids)
+            for t, end, ids in runs:
+                if end <= t:
+                    continue
+                tokens, token_ids = [], []
+                for i in ids:
+                    for token in edits.get(str(i),words[i][0]).split():
+                        if len(tokens) < capacity:
+                            tokens.append(token)
+                            token_ids.append(i)
+                fields = []
+                layers = bind(doc,tokens,t,end,definitions,token_ids,entry.get("overrides", {}),fields)
                 item["layers"].extend(layers)
+                cursor = t
+                for a,b in timeline_parts(segments,t,end):
+                    item["ranges"].append([a,b])
+                    item["blocks"].append([a,b,cursor,cursor+(b-a)])
+                    cursor += b-a
+                item["boundIds"].extend(dict.fromkeys(token_ids))
+                if not item["fields"]:
+                    item["fields"] = fields
+                if "span" not in item:
+                    item["span"] = [t,end]
+                item["span"][1] = end
                 text_layers = [layer for layer in layers if layer.get("captionIds")]
                 spoken = sorted({i for layer in text_layers for i in layer["captionIds"]})
-                # Suppress the covered phrase while any of its template text is visible.
                 intervals = []
                 for a,b in sorted((layer["t0"],layer["t1"]) for layer in text_layers):
                     if intervals and a <= intervals[-1][1]:
@@ -123,30 +220,29 @@ def resolve(p, c, segments, words, assignments=None):
     return result
 
 
-def bind(doc, words, start, end, definitions, ids=()):
+def bind(doc, words, start, end, definitions, ids=(), overrides=None, fields=None):
     pieces = deepcopy(doc["pieces"])
-    slots = []
-    for layer in sorted(pieces, key=lambda p: p["rt0"]):
+    for layer in pieces:
         anim = layer.get("anim", "")
         if anim and anim not in definitions:
             raise ValueError("Missing component in PT template: " + anim)
-        if layer.get("shape") or layer.get("media") or layer.get("off") or layer["rt1"] <= layer["rt0"]:
-            continue
-        if definitions.get(anim, {}).get("kind") == "scene":
-            slots.extend((layer, i) for i in range(len(layer.get("words", []))))
-        else:
-            slots.append((layer, None))
+    slots = text_slots(doc, definitions)
     if not slots:
-        label = {"type": "motion", "anim": "", "autoWidth": True, "size": .05, "color": "#ffffff",
-                 "x": .5, "y": .5, "rt0": 0, "rt1": doc["len"]}
+        label = {"type":"motion", "anim":"", "autoWidth":True, "size":.05, "color":"#ffffff",
+                 "x":.5, "y":.5, "rt0":0, "rt1":doc["len"]}
+        slots = [(len(pieces),None)]
         pieces.append(label)
-        slots.append((label, None))
-    for i, (layer, slot) in enumerate(slots):
-        # Preserve reading order, giving the earliest slots the extra words.
-        count, extra = divmod(len(words), len(slots))
-        first = i * count + min(i, extra)
-        text = " ".join(words[first:first + count + (i < extra)])
-        layer.setdefault("captionIds", []).extend(ids[first:first + count + (i < extra)])
+    capacity = word_limit(doc, definitions)
+    for i, (index, slot) in enumerate(slots):
+        layer = pieces[index]
+        first, stop = (0,capacity) if len(slots) == 1 else (i,i+1)
+        key = str(index) if slot is None else f"{index}.{slot}"
+        automatic = " ".join(words[first:stop])
+        text = (overrides or {}).get(key,automatic)
+        if text.strip():
+            layer.setdefault("captionIds", []).extend(ids[first:stop])
+        if fields is not None:
+            fields.append({"key":key,"text":text,"auto":automatic})
         if slot is None:
             layer["text"] = text
         else:

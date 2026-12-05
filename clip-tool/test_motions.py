@@ -48,3 +48,46 @@ class TranscriptMotionTest(unittest.TestCase):
         self.assertEqual((title["t0"], link["offset"], link["duration"]), (10.5, .5, 2))
         self.assertEqual(link["parent"]["kf"][0]["t"], 1)
         self.assertEqual(parent["kf"][0]["t"], 2)
+
+    def test_capacity_overrides_and_timeline_trim_across_cuts(self):
+        pieces = [{"type":"motion","anim":"scene","rt0":0,"rt1":3,
+                   "words":["slot number one","two","three","four"]}]
+        doc = {"len":3, "pieces":pieces}
+        defs = {"scene":{"kind":"scene"}}
+        words = [(str(i),i*.25,(i+1)*.25) for i in range(12)]
+        sections = [(0,1.25),(2,3)]
+        self.assertEqual(motions.playhead_phrase(words,sections,0,doc,defs),(0,3))
+        old = {"id":"a","template":"t","name":"Test","source":[0,3]}
+        catalog = {"templates":{"t":{"doc":doc,"name":"Test"}},"motions":defs}
+        p = {"decisions":{}}
+        with patch.object(motions,"catalog",return_value=catalog):
+            def resolve(entry):
+                return motions.resolve(p,"clip",sections,words,[entry])[0]
+            item = resolve(old)
+            self.assertEqual(item["span"],[0,1])
+            self.assertEqual(item["layers"][0]["words"],["0","1","2","3"])
+            self.assertEqual(item["boundIds"],[0,1,2,3])
+            edited = {**old,"timing":[.75,1.75],"wordIds":[0,1,2,3],"overrides":{"0.1":"Custom title","0.3":""}}
+            moved = resolve(edited)
+            self.assertEqual(moved["ranges"],[[.75,1.25],[2,2.5]])
+            self.assertEqual(moved["layers"][0]["words"],["0","Custom title","2",""])
+            self.assertEqual(moved["caption_windows"],[[.75,1.75,[0,1,2]]])
+            self.assertEqual(moved["fields"][1],{"key":"0.1","text":"Custom title","auto":"1"})
+            # Trimming earlier footage moves the same source anchor earlier on the timeline.
+            anchored = {**edited, "atSource":.75}
+            trimmed, = motions.resolve(p,"clip",[(.25,1.25),(2,3)],words,[anchored])
+            self.assertEqual(trimmed["span"],[.5,1.5])
+            hidden, = motions.resolve(p,"clip",[(2,3)],words,[anchored])
+            self.assertEqual(hidden["layers"],[])
+            p["caption_edits"] = {"0":"One two three"}
+            self.assertEqual(resolve(old)["layers"][0]["words"],["One","two","three","1"])
+            self.assertEqual(resolve(old)["span"],[0,.5])
+        self.assertEqual(doc["pieces"][0]["words"][0],"slot number one")
+
+    def test_plain_authored_capacity_excludes_shapes_and_media(self):
+        base = {"rt0":0, "rt1":1}
+        pieces = [{**base,"text":"Change these four words"}, {**base,"shape":"rect"},
+                  {**base,"media":{"kind":"image"}}, {**base,"text":"hidden","off":True}]
+        self.assertEqual(motions.word_limit({"pieces":pieces}),4)
+        self.assertEqual(motions.word_limit({"pieces":[{**base,"text":"Three words here"}]}),3)
+        self.assertEqual(motions.word_limit({"pieces":[base]}),4)

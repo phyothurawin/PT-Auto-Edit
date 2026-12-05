@@ -11,7 +11,7 @@ import music
 
 def test_playhead_inside_word_assigns_exact_phrase_and_preserves_neighbouring_captions():
     words = [(w,i/4,(i+1)/4) for i,w in enumerate("Before. Companies were hiring us for. Next.".split())]
-    doc = {"len":3, "pieces":[{"rt0":0,"rt1":3,"type":"motion","anim":""}]}
+    doc = {"len":3, "pieces":[{"rt0":0,"rt1":3,"type":"motion","anim":"","text":"This design fits five words"}]}
     sections = [(0,1.75)]
     at = .37
     first,last = motions.playhead_phrase(words,sections,at,doc)

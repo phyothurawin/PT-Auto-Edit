@@ -13,13 +13,48 @@ function motionCard() {
   const applied = D.motions?.[CUR] || [];
   const opts = (motionChoices || []).map(m => `<option value="${esc(m.id)}" ${m.id===motionChoice?"selected":""}>${esc(m.name)}</option>`).join("");
   const ready = motionChoice && D.words.length;
-  return `<div class="pt-motions"><h4>Text animations at the playhead</h4><label>Template <select aria-label="Motion template" onchange="motionChoice=this.value;motionDraft=null;paintMotions()">${opts}</select></label>
+  const capacity = motionChoices?.find(x=>x.id===motionChoice)?.wordLimit;
+  return `<div class="pt-motions"><h4>Text animations at the playhead</h4><label>Template <select aria-label="Motion template" onchange="motionChoice=this.value;motionDraft=null;drawFeature();paintMotions()">${opts}</select></label>
     <div class="row"><button onclick="browseMotions()">Refresh library</button></div>
-    <p class="mu">${D.words.length ? "Pause on the phrase you want. The template picks up the spoken words from there." : "Generate word timings in Transcript to place an animation."}</p>
+    <p class="mu">${D.words.length ? `From the playhead, use up to ${capacity || 4} spoken word${capacity === 1 ? "" : "s"}.` : "Generate word timings in Transcript to place an animation."}</p>
     <div class="row"><button ${ready?"":"disabled"} onclick="useMotion(true)">Preview</button>
     <button class="go" ${ready?"":"disabled"} onclick="useMotion(false)">Add at playhead</button></div>
     ${SEL && ready ? '<button onclick="useMotion(false,true)">Use selected words instead</button>' : ""}
-    ${applied.map((m,i) => `<div class="placement ${m.id===motionFocus?"chosen":""}"><b>${esc(m.name)}</b> · ${esc(m.error || (m.layers.length ? mt(m.ranges[0][0]) : "Outside current cut"))}<div class="mu">${esc(m.layers.flatMap(l=>l.words||[l.text]).filter(Boolean).join(" "))}</div><div class="row"><button onclick="moveMotion(${i})">Move to playhead</button><button onclick="removeMotion(${i})">Remove</button></div></div>`).join("")}</div>`;
+    ${applied.map(placementCard).join("")}</div>`;
+}
+function placementCard(m,i) {
+  const selected = m.id === motionFocus;
+  const fields = selected && m.fields.length ? `<form onsubmit="event.preventDefault();saveMotionText(${i},this)">
+    ${m.fields.map((f,j)=>`<label>Text${m.fields.length>1 ? " "+(j+1) : ""}<textarea data-field="${esc(f.key)}" rows="2">${esc(f.text)}</textarea></label>`).join("")}
+    <div class="row"><button type="submit">Save text</button><button type="button" onclick="resetMotionText(${i})" ${Object.keys(m.overrides || {}).length?"":"disabled"}>Use transcript text</button></div></form>` : "";
+  const status = m.error || (m.span ? mt(m.ranges[0][0])+" · "+(m.span[1]-m.span[0]).toFixed(2)+" s" : "Outside current cut");
+  return `<div class="placement ${selected?"chosen":""}"><b>${esc(m.name)}</b> · ${esc(status)}
+    ${fields || `<div class="mu">${esc(m.fields.map(f=>f.text).filter(Boolean).join(" "))}</div>`}
+    <div class="row">${m.span ? `<button onclick="focusMotion(${i},true)">${selected?"Zoom to layer":"Edit text &amp; timing"}</button>` : ""}
+    <button onclick="moveMotion(${i})">Move to playhead</button><button onclick="removeMotion(${i})">Remove</button></div></div>`;
+}
+function focusMotion(i, zoom, source) {
+  const m = D.motions[CUR][i];
+  motionFocus = m.id;
+  if (zoom && m.ranges.length) {
+    const [a,b] = m.ranges.find(([s,e])=>s<=source && source<e) || m.ranges[0];
+    const pad = Math.max(.5,(b-a)*.5);
+    VIEW = [Math.max(0,a-pad),Math.min(D.p.duration,b+pad)];
+  }
+  dTab("motions"); drawStrip();
+  if (m.ranges.length) V().currentTime = source ?? m.ranges[0][0];
+}
+function saveMotionText(i,form) {
+  const m = D.motions[CUR][i], changes = {};
+  for (const el of form.querySelectorAll("[data-field]")) {
+    const f = m.fields.find(f=>f.key===el.dataset.field);
+    if (el.value !== f.text) changes[f.key] = el.value;
+  }
+  if (Object.keys(changes).length) return decide("motiontext",{id:m.id,changes});
+}
+function resetMotionText(i) {
+  const m = D.motions[CUR][i];
+  return decide("motiontext",{id:m.id,changes:Object.fromEntries(Object.keys(m.overrides || {}).map(k=>[k,null]))});
 }
 function removeMotion(i) { motionDraft=null; return decide("motionremove", {id:D.motions[CUR][i].id}); }
 function moveMotion(i, playhead=V().currentTime) {
@@ -37,7 +72,12 @@ async function useMotion(preview, selected=false) {
   }
   const serial=++motionFetch;
   motionDraft=null;
-  if (!preview) return decide("motionadd",request);
+  if (!preview) {
+    const updated = await decide("motionadd",request);
+    const added = updated.motions?.[clip]?.at(-1);
+    if (CUR===clip && added) { motionFocus=added.id; drawFeature(); drawStrip(); }
+    return;
+  }
   const result=await api("/api/motionpreview",request);
   if (serial!==motionFetch || D!==data || CUR!==clip || DTAB!=="motions" || motionChoice!==template) return;
   motionDraft={...result,clip};
@@ -45,28 +85,74 @@ async function useMotion(preview, selected=false) {
   PLAY.returnAt=request.playhead;
   paintMotions();
 }
+function motionFragments(segments, start, end) {
+  let offset = 0;
+  const ranges = [];
+  for (const seg of segments) {
+    const past = offset+seg.e-seg.s, x=Math.max(start,offset), y=Math.min(end,past);
+    if (y>x) ranges.push([seg.s+x-offset,seg.s+y-offset,x,y]);
+    offset=past;
+  }
+  return ranges;
+}
+let motionDrag = null, savingMotionTiming = false;
 function drawMotionStrip(a,b) {
-  const lane=$("#motionstrip"), items=D.motions?.[CUR]||[];
-  lane.innerHTML=items.flatMap((m,i)=>m.layers.length ? m.ranges.filter(([s,e])=>s<b&&e>a).map(([s,e])=>{
-    const left=(Math.max(a,s)-a)/(b-a)*100,width=(Math.min(b,e)-Math.max(a,s))/(b-a)*100;
-    return `<button data-i="${i}" style="left:${left}%;width:${width}%" title="${esc(m.name)} · click to edit or drag to move">${esc(m.name)}</button>`;
-  }):[]).join("");
+  const lane=$("#motionstrip"), items=D.motions?.[CUR] || [], segments=flow(CUR);
+  if (items.length) lane.hidden=false;
+  lane.innerHTML=items.flatMap((m,i)=>{
+    if (!m.layers.length || !m.span) return [];
+    const dragging=motionDrag?.id===m.id, [start,end]=dragging ? motionDrag.span : m.span;
+    const fragments = dragging ? motionFragments(segments,start,end) : m.blocks;
+    return fragments.filter(([s,e])=>s<b && e>a).map(([s,e,t,past])=>{
+      const left=(Math.max(a,s)-a)/(b-a)*100, width=(Math.min(b,e)-Math.max(a,s))/(b-a)*100;
+      const narrow=width*lane.clientWidth/100<20, active=m.id===motionFocus;
+      const grip=side=>`<u data-edge="${side}" title="Drag animation ${side}"></u>`;
+      return `<button data-i="${i}" data-time="${t}" data-source="${s}" data-narrow="${narrow}" aria-label="${esc(m.name)}" style="left:${left}%;width:${width}%;z-index:${active?1:0}" title="${esc(m.name)} · ${narrow?"Click to zoom and trim":"Drag to move. Drag either edge to trim."}">${esc(m.name)}${!narrow && s>=a && Math.abs(t-start)<.001 ? grip("start") : ""}${!narrow && e<=b && Math.abs(past-end)<.001 ? grip("end") : ""}</button>`;
+    });
+  }).join("");
   lane.hidden=lane.previousElementSibling.hidden=!lane.childElementCount;
-  lane.onpointerdown=ev=>{
-    const block=ev.target.closest("button"); if(!block) return;
-    const r=lane.getBoundingClientRect(),x=ev.clientX,i=+block.dataset.i,m=items[i],c=CUR;
-    const anchor=m.ranges[0][0];
-    block.setPointerCapture(ev.pointerId);
-    block.onpointermove=e=>block.style.transform=`translateX(${e.clientX-x}px)`;
-    block.onpointercancel=()=>{block.style.transform="";block.onpointermove=null;};
-    block.onpointerup=e=>{
-      block.onpointercancel();
-      if(c!==CUR) return;
-      motionFocus=m.id; dTab("motions");
-      if(Math.abs(e.clientX-x)<4) V().currentTime=anchor;
-      else moveMotion(i,anchor+(e.clientX-x)/r.width*(b-a)).catch(()=>drawStrip());
-    };
+  lane.onpointerdown=beginMotionDrag;
+  lane.onclick=ev=>{
+    if (ev.detail!==0) return;
+    const button=ev.target.closest("button"); if(button) focusMotion(+button.dataset.i,true);
   };
+}
+function beginMotionDrag(ev) {
+  const lane=ev.currentTarget, bar=ev.target.closest("button[data-i]");
+  if (!bar || ev.button!==0 || savingMotionTiming || motionDrag) return;
+  ev.preventDefault(); ev.stopPropagation();
+  const idx=+bar.dataset.i, m=D.motions[CUR][idx], c=CUR, segments=flow(c);
+  const [a,b]=VIEW || [0,D.p.duration], box=lane.getBoundingClientRect(), near=+bar.dataset.time;
+  const pos=e=>editedAt(segments,a+(e.clientX-box.left)*(b-a)/box.width,near,true);
+  const initial=pos(ev), x=ev.clientX, [start,end]=m.span, len=end-start, min=Math.min(.1,len);
+  const total=segments.reduce((s,v)=>s+v.e-v.s,0), edge=ev.target.dataset.edge || "move";
+  const drag=motionDrag={id:m.id,span:[start,end]}, pid=ev.pointerId;
+  let moved=false;
+  lane.setPointerCapture(pid);
+  lane.onpointermove=e=>{
+    if(e.pointerId!==pid || (!moved && Math.abs(e.clientX-x)<3)) return;
+    moved=true; const delta=pos(e)-initial;
+    if(edge==="start") drag.span=[clamp(start+delta,0,end-min),end];
+    else if(edge==="end") drag.span=[start,clamp(end+delta,start+min,total)];
+    else {const t=clamp(start+delta,0,Math.max(0,total-len));drag.span=[t,t+len];}
+    drawMotionStrip(a,b);
+    lane.title=(drag.span[1]-drag.span[0]).toFixed(2)+" s";
+  };
+  const finish=async e=>{
+    if(e.pointerId!==pid) return;
+    lane.onpointerup=lane.onpointermove=lane.onpointercancel=lane.onlostpointercapture=null;
+    if(lane.hasPointerCapture(pid)) lane.releasePointerCapture(pid);
+    motionDrag=null; lane.title="";
+    if(CUR!==c) return;
+    drawMotionStrip(a,b);
+    if(e.type!=="pointerup") return;
+    if(!moved) return focusMotion(idx,bar.dataset.narrow==="true",+bar.dataset.source);
+    motionFocus=m.id; savingMotionTiming=true;
+    try { await decide("motiontiming",{clip:c,id:m.id,t:drag.span[0],dur:drag.span[1]-drag.span[0],edge}); }
+    catch(err){say(err.message);}
+    finally{savingMotionTiming=false;}
+  };
+  lane.onpointerup=lane.onpointercancel=lane.onlostpointercapture=finish;
 }
 function clipMotionFonts(files) {
   for (const name of files.filter(Boolean)) {

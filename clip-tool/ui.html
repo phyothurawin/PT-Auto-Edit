@@ -138,13 +138,16 @@ body:has(#C.setup){grid-template-areas:"top top top" "L C C" "L C C"}body:has(#C
 #features,#appearance{overflow:auto;min-height:0;padding:4px 14px 14px;flex:1}#D [hidden],.lanes [hidden]{display:none!important}
 #appearance summary{padding:10px 2px;cursor:pointer;font-weight:600}#appearance details{border-top:1px solid var(--ln)}
 #D:not([data-tab=seg])>#tbl,#D:not([data-tab=txt])>#R{display:none}#features h4{margin:5px 0}.placement{padding:8px;border-top:1px solid var(--ln)}.placement.chosen{border-left:3px solid #4887f2}
+#composition-window,#composition{position:absolute;inset:0}#composition-window{overflow:hidden}
+.pt-motions .placement label{display:grid;gap:3px;margin:7px 0}.pt-motions textarea{width:100%;box-sizing:border-box;resize:vertical}
+#motionstrip u{position:absolute;top:0;bottom:0;width:22%;max-width:8px;cursor:ew-resize;background:rgba(255,255,255,.68)}#motionstrip u[data-edge=start]{left:0}#motionstrip u[data-edge=end]{right:0}
 #motionstrip{position:relative;height:18px;background:var(--well);overflow:hidden;border-radius:5px;touch-action:none}#motionstrip button{position:absolute;height:100%;min-width:4px;padding:0 5px;background:#285cc0;color:white;border:0;border-radius:4px;overflow:hidden;text-align:left;white-space:nowrap;font-size:10px;cursor:grab}
 .pt-switch{display:inline-flex;align-items:center;background:var(--well,#20242b);border-radius:8px;padding:2px;gap:2px;white-space:nowrap}.pt-switch>*{border:0;border-radius:6px;padding:5px 8px;font:600 12px system-ui}.pt-switch [aria-current]{background:#17674c;color:white}.pt-switch button{color:var(--tx);cursor:pointer}#tnav{overflow-x:auto;flex-shrink:0}#tmid{min-width:0;overflow:hidden}
 </style></head><body>
 <header id="top"><div class="pt-switch" aria-label="Tool"><span aria-current="page">Clip Tool</span><button type="button" hidden data-pt-open="edit">Edit Tool</button></div><nav id="tnav"></nav><div id="tmid"></div><div id="tright"></div></header>
 <section id="L"></section>
 <section id="C"><div id="back"><button title="Back to the review screen" onclick="goReview()">← Back to review</button></div><div id="setup"></div><div id="head"></div>
-  <div class="stage"><span id="caption-overlay" hidden></span><video preload="metadata" onclick="togglePlay()"></video><canvas id="lutcv"></canvas><button id="fsbtn" title="Full screen (Esc to leave). The title card shows too; Space plays and pauses." onclick="toggleFS()">⛶</button><div id="blurlay"></div><div id="blay"><video id="brollv" muted playsinline preload="auto"></video><img id="brollimg" alt="" style="display:none"></div><div id="cardlay"><img id="cardov" alt="" draggable="false" title="Drag the title to move it. It is burned into the video when you export."></div><div id="motion-overlay"></div></div>
+  <div class="stage"><div id="composition-window"><div id="composition"><span id="caption-overlay" hidden></span><video preload="metadata" onclick="togglePlay()"></video><canvas id="lutcv"></canvas><div id="blurlay"></div><div id="blay"><video id="brollv" muted playsinline preload="auto"></video><img id="brollimg" alt="" style="display:none"></div><div id="cardlay"><img id="cardov" alt="" draggable="false" title="Drag the title to move it. It is burned into the video when you export."></div><div id="motion-overlay"></div></div></div><button id="fsbtn" title="Full screen (Esc to leave). The title card shows too; Space plays and pauses." onclick="toggleFS()">⛶</button></div>
   <div class="xport"><div class="tcbox"><b id="tc">00:00:00:00</b> <span id="tcd">/ 00:00:00:00</span></div><span class="sp"></span>
     <button title="Go to the start of this clip" onclick="jumpClip(0)">⏮</button><button title="Back one frame (or hold the left arrow)" onclick="stepFrame(-1)">◁</button><button class="pp" id="pp" title="Play or pause (Space)" onclick="togglePlay()">▶</button><button title="Forward one frame" onclick="stepFrame(1)">▷</button><button title="Go to the end of this clip" onclick="jumpClip(1)">⏭</button>
     <span class="sp"></span><button id="mute" title="Sound on or off (only for listening here)" onclick="V().muted=!V().muted;this.textContent=V().muted?'🔇':'🔊'">🔊</button><input type="range" id="vol" min="0" max="500" value="100" style="width:90px" title="Volume of the export: you hear it here. It is set for ALL clips at once (and for clips you make later). 100% = as recorded." oninput="volLive(this.value)" onchange="decide('vol',{value:this.value/100})"><span id="volv" class="mu" style="width:40px;font-size:11px">100%</span></div>
@@ -899,7 +902,7 @@ function tick() {
   paintMotions();
   paintCaptions();
   syncMusic();
-  const introAt=CUR ? editedAt(flow(CUR),V().currentTime) : -1;
+  const introAt=CUR ? brollPreviewTime(flow(CUR),V().currentTime) : -1;
   if(introAt>=0 && introAt<.8 || lastIntroActive) layFrame();
   const v = V(), ph = $("#ph"), [a, b] = VIEW || [0, D.p.duration], t = v.currentTime; syncTC(t);
   if (ph) ph.style.left = ((t - a) / (b - a) * 100) + "%"; markNow(t); brollTick(); lutDraw();
@@ -1596,14 +1599,16 @@ function layFrame() {
   const st = document.querySelector(".stage"), v = V(); if (!st || !v || !D) return;
   const f = CUR ? FLIVE || {x: fv(CUR, "fx", 0), y: fv(CUR, "fy", 0), s: fv(CUR, "fs", 1)} : {x: 0, y: 0, s: 1};
   const sw = st.clientWidth, sh = st.clientHeight, vw = v.videoWidth || D.p.width, vh = v.videoHeight || D.p.height, k = Math.min(sw / vw, sh / vh), w = vw * k, h = vh * k, tx = f.x * w, ty = f.y * h;
-  const at = CUR ? editedAt(flow(CUR), v.currentTime) : -1;
+  const at = CUR ? brollPreviewTime(flow(CUR), v.currentTime) : -1;
   const z = CUR && dec(CUR).intro_zoom!==false && at>=0 ? 1+.1*Math.pow(Math.max(0,1-at/.8),3) : 1;
   lastIntroActive=z>1;
-  const scale = f.s*z, still = f.x == 0 && f.y == 0 && scale == 1;
-  v.style.transform = still ? "" : `translate(${tx*z}px, ${ty*z}px) scale(${scale})`; $("#blurlay").style.transform = v.style.transform; $("#lutcv").style.transform = v.style.transform;
+  $("#composition-window").style.clipPath = `inset(${(sh-h)/2}px ${(sw-w)/2}px)`;
+  $("#composition").style.transform = z === 1 ? "" : `scale(${z})`;
+  const scale = f.s, still = f.x == 0 && f.y == 0 && scale == 1;
+  v.style.transform = still ? "" : `translate(${tx}px, ${ty}px) scale(${scale})`; $("#blurlay").style.transform = v.style.transform; $("#lutcv").style.transform = v.style.transform;
   // the frame edge cuts the picture off like the export does: clip in the video's own (moved, scaled) coordinates
   v.style.clipPath = "";
-  if (!still) { const l = sw / 2 + (-w / 2 - tx*z) / scale, r = sw / 2 + (w / 2 - tx*z) / scale, t = sh / 2 + (-h / 2 - ty*z) / scale, b = sh / 2 + (h / 2 - ty*z) / scale; v.style.clipPath = `inset(${t}px ${sw - r}px ${sh - b}px ${l}px)`; }
+  if (!still) { const l = sw / 2 + (-w / 2 - tx) / scale, r = sw / 2 + (w / 2 - tx) / scale, t = sh / 2 + (-h / 2 - ty) / scale, b = sh / 2 + (h / 2 - ty) / scale; v.style.clipPath = `inset(${t}px ${sw - r}px ${sh - b}px ${l}px)`; }
   $("#lutcv").style.clipPath = v.style.clipPath; lutDraw();
 }
 new ResizeObserver(() => layFrame()).observe(document.querySelector(".stage")); V().addEventListener("loadedmetadata", layFrame);

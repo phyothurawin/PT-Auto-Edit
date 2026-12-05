@@ -893,7 +893,7 @@ def selected_motion(p, b):
         raise ValueError("Refresh the template library and choose a template.")
     words = clip.words_of(p) or []
     if "playhead" in b:
-        first, last = motions.playhead_phrase(words, clip.eff_segs(p, c), float(b["playhead"]), template["doc"])
+        first, last = motions.playhead_phrase(words, clip.eff_segs(p, c), float(b["playhead"]), template["doc"], library["motions"])
     else:
         first, last = sorted((int(b["first"]), int(b["last"])))
     if not 0 <= first <= last < len(words):
@@ -905,6 +905,60 @@ def selected_motion(p, b):
     if not preview["layers"]:
         raise ValueError(preview.get("error") or "Select words inside a retained segment.")
     return entry, preview
+
+
+def edit_motion(p, c, b):
+    old = next((m for m in p["decisions"].get(c,{}).get("motions",[]) if m["id"] == b["id"]), None)
+    if not old:
+        raise ValueError("This animation has been removed.")
+    if b["action"] == "motionmove":
+        new, resolved = selected_motion(p, {**b, "template":old["template"]})
+        entry = {**new, "id":old["id"], "overrides":old.get("overrides",{})}
+        if "timing" in old:
+            start = resolved["span"][0]
+            total = sum(e-s for s,e in clip.eff_segs(p,c))
+            entry.update(timing=[start,min(total,start+old["timing"][1]-old["timing"][0])],
+                         atSource=resolved["ranges"][0][0], wordIds=resolved["boundIds"])
+        return entry
+    segments = clip.eff_segs(p,c)
+    words = clip.words_of(p) or []
+    item, = motions.resolve(p,c,segments,words,[old])
+    if not item["layers"]:
+        raise ValueError(item.get("error") or "Move this animation onto a kept phrase first.")
+    if b["action"] == "motiontext":
+        overrides = dict(old.get("overrides",{}))
+        valid = {f["key"] for f in item["fields"]}
+        for key, value in b["changes"].items():
+            if (key not in valid and not (key in overrides and value is None)) or (value is not None and not isinstance(value,str)):
+                raise ValueError("The template fields changed. Refresh the animation and try again.")
+            if value is None:
+                overrides.pop(key,None)
+            else:
+                overrides[key] = value
+        return {**old, "overrides":overrides}
+    start, duration = float(b["t"]), float(b["dur"])
+    total = sum(e-s for s,e in segments)
+    end = start + duration
+    if not all(map(math.isfinite,(start,end))) or not 0 <= start < total or duration <= 0 or end > total + .001:
+        raise ValueError("Keep both animation edges inside the assembled Short.")
+    if b["edge"] not in ("move","start","end"):
+        raise ValueError("Choose a valid animation edge.")
+    entry = {**old,"timing":[start,min(total,end)],"wordIds":list(dict.fromkeys(item["boundIds"]))}
+    parts = motions.timeline_parts(segments,start,min(end,total))
+    source, first_end = parts[0]
+    entry["atSource"] = source
+    if b["edge"] == "move":
+        # Rebind automatic fields to speech at the new position. A move into silence
+        # keeps the existing wording. User overrides always travel with the block.
+        try:
+            new, resolved = selected_motion(p, {"clip":c,"template":old["template"],"playhead":source})
+        except motions.NoSpeechAtPlayhead:
+            pass
+        else:
+            ids = [i for i in resolved["boundIds"] if words[i][1] < first_end]
+            if ids:
+                entry.update(source=new["source"],playhead=source,wordIds=ids)
+    return entry
 
 
 def decide(a, b):
@@ -926,13 +980,10 @@ def decide(a, b):
         c = c if c in res else next(iter(res), None); clip.log_decision(a, p, c, act); clip.save(a, p); return c  # None when the project has no clips (e.g. undoing a sync into an empty project)
     if act == "musicfolder": pool = clip.music.collection(b["folder"])
     if act == "musiclevel" and not 0 <= float(b["value"]) <= .4: raise ValueError("Choose a level from 0 to 40%.")
-    if act in ("motionadd", "motionmove"):
-        if act == "motionmove":
-            old = next((m for m in p["decisions"].get(c, {}).get("motions", []) if m["id"] == b["id"]), None)
-            if not old: raise ValueError("This animation has been removed.")
-            b = {**b, "template": old["template"]}
-        entry, _ = selected_motion(p, b)
-        if act == "motionmove": entry["id"] = old["id"]
+    if act == "motionadd":
+        entry, _ = selected_motion(p,b)
+    elif act in ("motionmove", "motiontext", "motiontiming"):
+        entry = edit_motion(p,c,b)
     if act in ("brolladd", "brolltrim", "brollcut", "brollpos"):
         for i, item in enumerate(p.get("broll_add", {}).get(c, [])):
             item.setdefault("id", f"legacy-{i}")
@@ -969,7 +1020,7 @@ def decide(a, b):
     kw0, ret = {}, None
     if act == "motionadd":
         d.setdefault("motions", []).append(entry)
-    elif act == "motionmove":
+    elif act in ("motionmove", "motiontext", "motiontiming"):
         d["motions"] = [entry if m["id"] == entry["id"] else m for m in d["motions"]]
     elif act == "motionremove":
         d["motions"] = [x for x in d.get("motions", []) if x["id"] != b["id"]]
@@ -1200,7 +1251,7 @@ class H(BaseHTTPRequestHandler):
                 return self.file(motions.creation_media.asset_path(q.get("id")))
             if u.path == "/api/motions":
                 catalog = motions.catalog(motions.catalog_stamp())
-                return self.send(200, [{"id": k, "name": t["name"]} for k,t in catalog["templates"].items()])
+                return self.send(200, [{"id": k, "name": t["name"], "wordLimit":motions.word_limit(t["doc"],catalog["motions"])} for k,t in catalog["templates"].items()])
             if u.path == "/api/motionfont":
                 filename = q["font"]
                 folder = Path(motions.catalog(motions.catalog_stamp())["fonts_dir"]).resolve()
