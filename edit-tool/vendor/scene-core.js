@@ -34,6 +34,16 @@
       }
       const tl = new Function("gsap", "CustomEase", "host", "tagWord", src + "\nreturn initMotion(host);")(gsap, window.CustomEase, host, tagWord);
       tl.pause();
+      const layer = opt.layer;
+      if (layer && (layer.stretchX != null || layer.stretchY != null || layer.op != null || layer.sceneOutline > 0)) {
+        const picture = host.querySelector("svg"), frame = document.createElement("div");
+        picture.before(frame); frame.appendChild(picture);
+        frame.style.width = W + "px"; frame.style.height = H + "px";
+        frame.style.transform = `scale(${layer.stretchX ?? 1}, ${layer.stretchY ?? 1})`;
+        // Scene opacity covers all its artwork, including its outline.
+        frame.style.opacity = layer.op ?? 1;
+        if (layer.sceneOutline > 0) MOCORE.paintAlpha(frame, 1, layer.sceneOutline * H, layer.scolor, 1, true);
+      }
       if (!styles.some(Boolean) && !opt.allWordStyle) return tl;
       host.querySelectorAll("[data-motion-word], text").forEach(node => {
         if (node.parentElement.closest("[data-motion-word]")) return;

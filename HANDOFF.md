@@ -2,12 +2,14 @@
 
 ## Install the update on Windows
 
+This is one cumulative update for the combined PT-Auto-Edit repository. You can apply it directly to the original combined installation or over any earlier Creation and Clipping update. Only this ZIP is required.
+
 1. Close both PT tools and their server windows.
-2. Save **PT-Auto-Edit-Creation-Scale.zip** in **Downloads**. Right-click it, choose **Extract All** and accept **Downloads\PT-Auto-Edit-Creation-Scale** as the destination. Open that extracted folder to find this handoff, the Git bundle and **Update-files**.
+2. Save **PT-Auto-Edit-Numeric-Controls.zip** in **Downloads**. Right-click it, choose **Extract All** and accept **Downloads\PT-Auto-Edit-Numeric-Controls** as the destination. Open that extracted folder to find this handoff, the Git bundle and **Update-files**.
 3. Open your existing **PT-Auto-Edit** folder, the one containing **Edit Tool.bat**, **Livestream Clip Tool.bat**, **edit-tool** and **clip-tool**. If you cloned this folder from GitHub, open PowerShell here and run:
 
 ```powershell
-git fetch "$env:USERPROFILE\Downloads\PT-Auto-Edit-Creation-Scale\PT-Auto-Edit-Motions.bundle" feat/transcript-motions
+git fetch "$env:USERPROFILE\Downloads\PT-Auto-Edit-Numeric-Controls\PT-Auto-Edit-Motions.bundle" feat/transcript-motions
 git merge --no-edit FETCH_HEAD
 ```
 
@@ -31,6 +33,10 @@ In **Clip Tool**, choose a Short and pause on a kept part of the narration. Open
 - **Music → Choose music folder** assigns a local track to each clip. The folder accepts MP3, WAV, M4A, AAC, FLAC, OGG and Opus files at its top level. Each clip keeps its assigned track between preview and export. Use **Change track**, the per-clip volume or the on/off switch. Use **Use folder for new projects** to automate future streams. The initial level is 16% of the voice-controlled backing track. The first preview prepares the backing audio from the kept segments. A missing source file can be replaced by choosing the folder again.
 
 ### Creation controls
+
+Width, Height, Opacity and Outline each have a slider and a percentage field. Click the number to type it, or drag it to scrub. For word animations, Width and Height start at 100% of the authored text and change its horizontal or vertical size independently. The font size, line breaks and word styling stay saved. For shapes, Width, Height and Outline use percentages of the canvas width.
+
+Shapes have separate **Fill opacity** and **Outline opacity**. Set the outline thickness first, then check **Transparent fill** for a hollow shape. Uncheck it to restore the saved fill color or gradient and its previous opacity. A shape keyframe’s opacity still fades the whole animated layer.
 
 Select a motion graphic or word animation and open **Place → Scale**. Drag the percentage left or right, or click it and type a value between 5% and 500%. At 100% the layer uses its authored size. This scales the whole layer, including its outline and the relative styling of individual words. The Scale field applies throughout the layer. Keyframe scale still animates relative to it. Saved templates carry their scale into the Editor and Clip Tool.
 

@@ -44,6 +44,24 @@
     // Exit animations (L.out, length L.od seconds). They move a wrapper around the layer, so they never fight the entrance animation.
     OUTS: [["", "None"], ["fade", "Fade"], ["up", "Slide up"], ["down", "Slide down"], ["left", "Slide left"], ["right", "Slide right"], ["shrink", "Shrink"], ["grow", "Grow and fade"], ["blur", "Blur"], ["wipe", "Wipe"]],
     wrap(box) { const w = document.createElement("div"); w.appendChild(box); return w; },
+    // Composite the fill and the contour separately, including on tapered lines and animated silhouettes.
+    paintAlpha(host, fill, radius, color, opacity, outside = false) {
+      if (!(radius > 0)) { host.style.opacity = fill; return; }
+      const id = "paint-" + crypto.randomUUID();
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.style.cssText = "position:absolute;width:0;height:0;pointer-events:none";
+      const ink = /^#[0-9a-f]{3,8}$/i.test(color) ? color : "#000000";
+      const mask = outside ? 'in="edge" in2="SourceAlpha"' : 'in="SourceAlpha" in2="edge"';
+      svg.innerHTML = `<defs><filter id="${id}" x="-100%" y="-100%" width="300%" height="300%" color-interpolation-filters="sRGB">
+        <feMorphology in="SourceAlpha" operator="${outside ? "dilate" : "erode"}" radius="${radius}" result="edge"/>
+        <feComposite ${mask} operator="out" result="ring"/>
+        <feFlood flood-color="${ink}" flood-opacity="${opacity}"/><feComposite in2="ring" operator="in" result="ink"/>
+        ${outside ? "" : '<feComposite in="SourceGraphic" in2="ring" operator="out" result="interior"/>'}
+        <feComponentTransfer in="${outside ? "SourceGraphic" : "interior"}" result="fill"><feFuncA type="linear" slope="${fill}"/></feComponentTransfer>
+        <feMerge><feMergeNode in="fill"/><feMergeNode in="ink"/></feMerge></filter></defs>`;
+      host.appendChild(svg);
+      host.style.filter = `url(#${id})`;
+    },
     // Adds the exit to `tl` at `at` seconds. Returns false when the layer has none.
     outro(tl, el, L, at = 0) {
       const to = {fade: {opacity: 0}, up: {yPercent: -90, opacity: 0}, down: {yPercent: 90, opacity: 0}, left: {xPercent: -90, opacity: 0}, right: {xPercent: 90, opacity: 0},
@@ -112,9 +130,17 @@
     wraps(box, L) {
       // Keep the uniform placement scale independent of GSAP entrance, exit and keyframe transforms.
       let placed = box;
-      if ((L.placeScale ?? 1) !== 1) {
-        placed = MOCORE.wrap(box);
-        placed.style.transform = `scale(${L.placeScale})`;
+      if (box._independentPaint) {
+        placed = MOCORE.wrap(placed);
+        MOCORE.paintAlpha(placed, L.fillTransparent ? 0 : (L.fillOpacity ?? L.op ?? 1),
+          (L.bd || 0) * box._W, L.bdc || "#ffffff", L.outlineOpacity ?? L.op ?? 1);
+      } else if (!L.shape && (L.op ?? 1) !== 1) {
+        placed = MOCORE.wrap(placed); placed.style.opacity = L.op;
+      }
+      const sx = (L.placeScale ?? 1) * (L.stretchX ?? 1), sy = (L.placeScale ?? 1) * (L.stretchY ?? 1);
+      if (sx !== 1 || sy !== 1) {
+        placed = MOCORE.wrap(placed);
+        placed.style.transform = `scale(${sx}, ${sy})`;
         if (L.kf?.length) placed.style.transformOrigin = `${(L.kax ?? .5)*100}% ${(L.kay ?? .5)*100}%`;
       }
       const out = L.out ? MOCORE.wrap(placed) : placed;
@@ -146,9 +172,11 @@
     // The fill is a colour or, with L.grad, a gradient from L.fill to L.color2 (direction L.gang, meeting point L.gpos %).
     // A line (shape "line"): sw is its length, sh its thickness; tpe / tps narrow its end / start to a point (1 = sharp).
     buildShape(L, W) {
-      const box = document.createElement("div"), w = (L.sw ?? .5) * W, h = (L.sh ?? .28) * W, bd = (L.bd || 0) * W; box.className = "mt";
+      const box = document.createElement("div"), w = (L.sw ?? .5) * W, h = (L.sh ?? .28) * W, separate = L.fillOpacity != null || L.outlineOpacity != null || L.fillTransparent;
+      const bd = separate ? 0 : (L.bd || 0) * W;
+      box.className = "mt"; box._W = W; box._independentPaint = separate;
       const paint = L.grad ? `linear-gradient(${L.gang ?? 90}deg, ${L.fill || "#ff2d55"}, ${L.gpos ?? 50}%, ${L.color2 || "#ffd400"})` : L.fill || "#ff2d55";
-      Object.assign(box.style, {width: w + "px", height: h + "px", boxSizing: "border-box", opacity: L.op ?? 1, rotate: L.rot ? L.rot + "deg" : ""});
+      Object.assign(box.style, {width: w + "px", height: h + "px", boxSizing: "border-box", opacity: separate ? 1 : (L.op ?? 1), rotate: L.rot ? L.rot + "deg" : ""});
       if (L.kf?.some(k => k.geom)) {
         const body = document.createElement("div");
         Object.assign(body.style, {width: "100%", height: "100%", boxSizing: "border-box", background: paint,

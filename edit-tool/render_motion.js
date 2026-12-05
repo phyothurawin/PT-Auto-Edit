@@ -85,7 +85,7 @@ async function renderLinked(browser, job, item, vendorURL) {
           const host = document.getElementById("e");
           host.style.rotate = layer.rot ? layer.rot + "deg" : "";
           host.style.filter = MOCORE.shadow(layer, H);
-          window.TL = SCENE_CORE.build(code, layer.words, host, W, H, MOCORE.sceneWordStyles(layer), {colors: layer.colors, scale: layer.sc, allWordStyle: layer.allWordStyle}); await document.fonts.ready; return TL.duration();
+          window.TL = SCENE_CORE.build(code, layer.words, host, W, H, MOCORE.sceneWordStyles(layer), {colors: layer.colors, scale: layer.sc, allWordStyle: layer.allWordStyle, layer}); await document.fonts.ready; return TL.duration();
         }, it.code, L, W, H);
         const rate = L.templateRate || 1;
         const n = Math.max(1, Math.ceil(len / rate * fps - 1e-6) + 1);

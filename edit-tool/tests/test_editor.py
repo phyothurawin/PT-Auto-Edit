@@ -387,6 +387,28 @@ def test_shape_morph_export_has_four_round_corners(tmp_path):
     assert last.getpixel((40,40)) == 255
 
 
+def test_rendered_shape_has_independent_fill_and_outline_alpha(tmp_path):
+    from PIL import Image
+    require_motion_renderer()
+    base = {"type":"motion", "anim":"", "shape":"rect", "sw":.6, "sh":.4,
+            "fill":"#00ff00", "bdc":"#ff0000", "bd":.04, "t0":0, "t1":1}
+    hollow = {**base, "fillTransparent":True, "fillOpacity":.25, "outlineOpacity":.6}
+    filled = {**hollow, "fillTransparent":False, "outlineOpacity":0}
+    legacy = {**base, "op":.5}
+    layers = [hollow, filled, legacy]
+    job = {"width":200, "height":200, "fps":2, "segs":[[0,1]], "layers":layers}
+    rendered = editor.motion_clips(job, cache=tmp_path, library=[])
+    def pixel(layer, dx):
+        folder, meta = rendered[id(layer)]
+        with Image.open(folder / "0001.png") as img:
+            return img.getpixel((round(dx-meta["dx"]), round(-meta["dy"])))
+    assert pixel(hollow,0)[3] == 0
+    assert pixel(hollow,-56) == pytest.approx((255,0,0,153), abs=1)
+    assert pixel(filled,0) == pytest.approx((0,255,0,64), abs=1)
+    assert pixel(filled,-56)[3] == 0
+    assert pixel(legacy,0)[3] == pixel(legacy,-56)[3] == 128
+
+
 @pytest.mark.parametrize("kind", ["text", "scene"])
 def test_all_text_renders_like_matching_per_word_settings(tmp_path, kind):
     from PIL import Image
