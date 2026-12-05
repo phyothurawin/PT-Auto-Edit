@@ -5,6 +5,23 @@ import motions
 
 
 class TranscriptMotionTest(unittest.TestCase):
+    def test_placement_uses_template_anchor_and_overrides_project_default(self):
+        doc = {"pieces": [
+            {"x": .25, "y": .5, "rt0": 0, "rt1": 1},
+            {"x": .75, "y": .75, "rt0": 0, "rt1": 1},
+            {"x": 0, "y": 0, "rt0": 0, "rt1": 1, "off": True},
+        ]}
+        anchor, placement = motions.placement_for({}, {}, doc)
+        self.assertEqual(anchor, {"x": .5, "y": .625})
+        self.assertEqual(placement, {**anchor, "scale": 1})
+        default = {"x": .5, "y": .8, "scale": 1.5}
+        project = {"motion_placement_default": default}
+        own = {"x": .25, "y": .45, "scale": .8}
+        self.assertEqual(motions.placement_for(project, {}, doc)[1], default)
+        self.assertEqual(motions.placement_for(project, {"placement": own}, doc)[1], own)
+        with self.assertRaises(ValueError):
+            motions.validate_placement({**own, "scale": float("nan")})
+
     def test_kept_words_follow_edits_and_playback_order(self):
         doc = {"len": 2, "pieces": [
             {"rt0": 0, "rt1": 2, "type": "motion", "anim": "pop"},
@@ -36,6 +53,20 @@ class TranscriptMotionTest(unittest.TestCase):
         self.assertEqual((layer["templateRate"], layer["mediaOffset"]), (2, 1))
         self.assertNotIn("captionIds", layer)
         self.assertEqual((title["text"], title["captionIds"]), ("Hello", [7]))
+
+    def test_sound_uses_scaled_start_and_original_audio_until_phrase_end(self):
+        effect = {"asset":"test.wav", "duration":4}
+        sound = {"type":"sound", "sound":effect, "rt0":1, "rt1":4, "sourceOffset":.5}
+        title = {"type":"motion", "anim":"", "rt0":0, "rt1":5, "text":"Title"}
+        doc = {"len":5, "pieces":[sound, title]}
+        self.assertEqual(motions.text_slots(doc, {}), [(1, None)])
+        visual, = motions.bind(doc, ["Go"], 10, 12, {})
+        self.assertEqual(visual["text"], "Go")
+        cue, = motions.template_sounds(doc, 10, 12)
+        self.assertEqual((cue["t0"],cue["t1"],cue["sourceOffset"]), (10.4,12,.5))
+        cue, = motions.template_sounds(doc, 0, 10)
+        self.assertEqual((cue["t0"],cue["t1"]), (2,5))
+        self.assertEqual(motions.template_sounds({"len":5,"pieces":[{**sound,"mute":True}]}, 0, 5), [])
 
     def test_parent_timing_scales_with_the_selected_phrase(self):
         parent = {"type": "motion", "pieceId": "box", "shape": "rect", "rt0": 0, "rt1": 4,

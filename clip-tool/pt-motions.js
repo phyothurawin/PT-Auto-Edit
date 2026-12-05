@@ -1,5 +1,10 @@
 let motionChoices = null, motionChoice = "", motionDraft = null, motionFetch = 0, motionFocus = "";
 const motionNodes = new Map(), motionFonts = new Map();
+let motionPlacementLive = null, motionPlacementSaving = null;
+
+function currentMotionPlacement(item) {
+  return motionPlacementLive?.data === D && motionPlacementLive.item === item ? motionPlacementLive.placement : item.placement;
+}
 
 async function browseMotions() {
   const request = ++motionFetch;
@@ -14,8 +19,9 @@ function motionCard() {
   const opts = (motionChoices || []).map(m => `<option value="${esc(m.id)}" ${m.id===motionChoice?"selected":""}>${esc(m.name)}</option>`).join("");
   const ready = motionChoice && D.words.length;
   const capacity = motionChoices?.find(x=>x.id===motionChoice)?.wordLimit;
-  return `<div class="pt-motions"><h4>Text animations at the playhead</h4><label>Template <select aria-label="Motion template" onchange="motionChoice=this.value;motionDraft=null;drawFeature();paintMotions()">${opts}</select></label>
-    <div class="row"><button onclick="browseMotions()">Refresh library</button></div>
+  return `<div class="pt-motions"><h4>My Templates</h4><label>Template <select aria-label="Motion template" onchange="motionChoice=this.value;motionDraft=null;drawFeature();paintMotions()">${opts}</select></label>
+    <div class="row"><button onclick="browseMotions()">Refresh My Templates</button></div>
+    ${motionChoices && !motionChoices.length ? '<p class="mu">Save a template in Creation to see it here.</p>' : ""}
     <p class="mu">${D.words.length ? `From the playhead, use up to ${capacity || 4} spoken word${capacity === 1 ? "" : "s"}.` : "Generate word timings in Transcript to place an animation."}</p>
     <div class="row"><button ${ready?"":"disabled"} onclick="useMotion(true)">Preview</button>
     <button class="go" ${ready?"":"disabled"} onclick="useMotion(false)">Add at playhead</button></div>
@@ -30,11 +36,51 @@ function placementCard(m,i) {
   const status = m.error || (m.span ? mt(m.ranges[0][0])+" · "+(m.span[1]-m.span[0]).toFixed(2)+" s" : "Outside current cut");
   return `<div class="placement ${selected?"chosen":""}"><b>${esc(m.name)}</b> · ${esc(status)}
     ${fields || `<div class="mu">${esc(m.fields.map(f=>f.text).filter(Boolean).join(" "))}</div>`}
-    <div class="row">${m.span ? `<button onclick="focusMotion(${i},true)">${selected?"Zoom to layer":"Edit text &amp; timing"}</button>` : ""}
+    ${selected && m.anchor ? motionPlacementForm(m,i) : ""}
+    <div class="row">${m.anchor ? `<button onclick="focusMotion(${i},true)">${selected?"Zoom to layer":"Edit animation"}</button>` : ""}
     <button onclick="moveMotion(${i})">Move to playhead</button><button onclick="removeMotion(${i})">Remove</button></div></div>`;
+}
+function motionPlacementForm(item, i) {
+  const placement = currentMotionPlacement(item);
+  const field = (key, label, min, max) => `<label>${label} (%)<input name="${key}" type="number" step="0.01" min="${min}" max="${max}" value="${+(placement[key]*100).toFixed(2)}" required></label>`;
+  return `<form id="motion-placement" oninput="previewMotionPlacement(${i},this)" onsubmit="event.preventDefault();submitMotionPlacement(${i},this,event.submitter)">
+    <div class="motion-placement-fields">${field("x","X",0,100)}${field("y","Y",0,100)}${field("scale","Scale",10,300)}</div>
+    <div class="row"><button type="submit">Save placement</button>
+    <button type="submit" value="default" title="Use this position and scale for existing and future animations in this project">Make default for all clips</button></div></form>`;
+}
+function readMotionPlacement(form) {
+  return Object.fromEntries(["x","y","scale"].map(key=>[key, form.elements[key].valueAsNumber/100]));
+}
+function previewMotionPlacement(i, form) {
+  if (!form.checkValidity() || motionPlacementSaving) return;
+  motionPlacementLive = {data:D,item:D.motions[CUR][i],placement:readMotionPlacement(form)};
+  paintMotions();
+}
+function submitMotionPlacement(i, form, button) {
+  return saveMotionPlacement(D.motions[CUR][i],readMotionPlacement(form),button?.value === "default");
+}
+async function saveMotionPlacement(item, placement, makeDefault = false) {
+  if (motionPlacementSaving) return;
+  const action = makeDefault ? "motionplacementdefault" : "motionplacement";
+  const form = $("#motion-placement");
+  for (const input of form?.elements || []) input.disabled = true;
+  motionPlacementSaving = decide(action,{id:item.id,placement});
+  try {
+    await motionPlacementSaving;
+    say(makeDefault ? "Default saved for all clip animations" : "Animation placement saved");
+  } catch (error) {
+    say(error.message);
+  } finally {
+    motionPlacementSaving = null;
+    motionPlacementLive = null;
+    for (const input of form?.elements || []) input.disabled = false;
+    if (DTAB === "motions") drawFeature();
+    paintMotions();
+  }
 }
 function focusMotion(i, zoom, source) {
   const m = D.motions[CUR][i];
+  if (m.id !== motionFocus) motionPlacementLive = null;
   motionFocus = m.id;
   if (zoom && m.ranges.length) {
     const [a,b] = m.ranges.find(([s,e])=>s<=source && source<e) || m.ranges[0];
@@ -42,7 +88,11 @@ function focusMotion(i, zoom, source) {
     VIEW = [Math.max(0,a-pad),Math.min(D.p.duration,b+pad)];
   }
   dTab("motions"); drawStrip();
-  if (m.ranges.length) V().currentTime = source ?? m.ranges[0][0];
+  if (m.ranges.length) {
+    const video = V(); video.pause(); PLAY = null;
+    video.currentTime = source ?? m.ranges[0][0];
+    paintMotions();
+  }
 }
 function saveMotionText(i,form) {
   const m = D.motions[CUR][i], changes = {};
@@ -100,7 +150,7 @@ function drawMotionStrip(a,b) {
   const lane=$("#motionstrip"), items=D.motions?.[CUR] || [], segments=flow(CUR);
   if (items.length) lane.hidden=false;
   lane.innerHTML=items.flatMap((m,i)=>{
-    if (!m.layers.length || !m.span) return [];
+    if ((!m.layers.length && !m.sounds?.length) || !m.span) return [];
     const dragging=motionDrag?.id===m.id, [start,end]=dragging ? motionDrag.span : m.span;
     const fragments = dragging ? motionFragments(segments,start,end) : m.blocks;
     return fragments.filter(([s,e])=>s<b && e>a).map(([s,e,t,past])=>{
@@ -170,30 +220,78 @@ function paintMotions() {
   const show = D && CUR && D.p.mode === "vertical" && !$("#C").classList.contains("setup");
   const draft = show && motionDraft?.clip === CUR && DTAB === "motions" ? motionDraft : null;
   const items = show ? [...(D.motions?.[CUR] || []), ...(draft ? [draft.item] : [])] : [];
-  const active = new Set();
+  const cueTime = show ? brollPreviewTime(flow(CUR), V().currentTime) : -1;
+  syncTemplateSounds(items.flatMap(item=>item.sounds || []),cueTime,show && cueTime >= 0 && !V().paused,V().playbackRate);
+  const active = new Set(), grip = $("#motion-placement-grip");
+  grip.hidden = true;
   if (items.length) {
     const v = V(), stage = overlay.parentElement;
     const scale = Math.min(stage.clientWidth/D.p.width, stage.clientHeight/D.p.height);
     const W = D.p.width*scale, H = D.p.height*scale;
     Object.assign(overlay.style,{width:W+"px",height:H+"px",left:(stage.clientWidth-W)/2+"px",top:(stage.clientHeight-H)/2+"px"});
-    const t = brollPreviewTime(flow(CUR), v.currentTime);
+    const t = cueTime;
     for (const item of items) for (const L of item.layers) {
       if (t < L.t0 || t >= L.t1) continue;
       active.add(L);
       let e = motionNodes.get(L);
-      if (!e) { e = document.createElement("div"); e.className = "pt-layer"; motionNodes.set(L,e); overlay.appendChild(e); }
+      if (!e) {
+        const frame = document.createElement("div"); frame.className = "pt-frame";
+        e = document.createElement("div"); e.className = "pt-layer";
+        frame.appendChild(e); overlay.appendChild(frame); motionNodes.set(L,e);
+      }
+      const frame = e.parentElement, placement = currentMotionPlacement(item);
+      placeClipMotion(frame,item.anchor,placement,W,H);
+      if (item !== draft?.item && item.id === motionFocus && DTAB === "motions" && v.paused) {
+        grip.hidden = false;
+        grip.style.left = clamp(placement.x*W,13,Math.max(13,W-13))+"px";
+        grip.style.top = clamp(placement.y*H,13,Math.max(13,H-13))+"px";
+      }
       const definitions = item === draft?.item ? draft.defs : D.motion_defs;
       const def = definitions?.[L.anim];
       if (def?.sceneFonts && e._sceneFonts !== def.sceneFonts) { clipMotionFonts(def.sceneFonts); e._sceneFonts = def.sceneFonts; }
       drawTemplateMotion(L,e,t,H,{W,kt:t-L.t0,tot:L.t1-L.t0,sel:false,playing:!v.paused},def,clipMotionFonts,say);
       STICK.place(L,e,L.stickChain || [],t-L.t0,W,H,id=>definitions?.[id],clipMotionFonts);
       // DOM order must keep the template's stacking order even after scrubbing backwards.
-      e.style.mixBlendMode = ({add:"plus-lighter",screen:"screen",lighten:"lighten",multiply:"multiply",darken:"darken"})[L.blend] || "normal";
-      e.style.zIndex = String(items.indexOf(item)*100 + item.layers.indexOf(L));
+      frame.style.mixBlendMode = ({add:"plus-lighter",screen:"screen",lighten:"lighten",multiply:"multiply",darken:"darken"})[L.blend] || "normal";
+      frame.style.zIndex = String(items.indexOf(item)*100 + item.layers.indexOf(L));
     }
   }
   for (const [layer,e] of motionNodes) if (!active.has(layer)) {
     for (const key of ["_tl","_kf","_out"]) e[key]?.kill();
-    e._motionBox?._asset?.pause?.(); e.remove(); motionNodes.delete(layer);
+    e._motionBox?._asset?.pause?.(); e.parentElement.remove(); motionNodes.delete(layer);
   }
+}
+
+function beginMotionPlacementDrag(event) {
+  if (event.button !== 0 || motionPlacementSaving) return;
+  const grip = event.currentTarget, item = D.motions?.[CUR]?.find(m=>m.id===motionFocus);
+  if (!item) return;
+  event.preventDefault();
+  const data = D, clip = CUR, pid = event.pointerId, box = grip.parentElement.getBoundingClientRect();
+  const initial = currentMotionPlacement(item), x0 = event.clientX, y0 = event.clientY;
+  const form = $("#motion-placement");
+  let placement = initial;
+  grip.setPointerCapture(pid);
+  grip.onpointermove = e => {
+    if (e.pointerId !== pid || data !== D || clip !== CUR || item.id !== motionFocus) return;
+    const position = (start, delta, size) => Math.round(clamp(start + delta/size,0,1)*10000)/10000;
+    placement = {...initial,x:position(initial.x,e.clientX-x0,box.width),y:position(initial.y,e.clientY-y0,box.height)};
+    motionPlacementLive = {data,item,placement};
+    if (form) for (const key of ["x","y"]) form.elements[key].value = +(placement[key]*100).toFixed(2);
+    paintMotions();
+  };
+  const finish = e => {
+    if (e.pointerId !== pid) return;
+    grip.onpointermove = grip.onpointerup = grip.onpointercancel = grip.onlostpointercapture = null;
+    if (grip.hasPointerCapture(pid)) grip.releasePointerCapture(pid);
+    if (D !== data || CUR !== clip || motionFocus !== item.id) return;
+    if (e.type === "pointerup" && (placement.x !== initial.x || placement.y !== initial.y)) {
+      saveMotionPlacement(item,placement);
+    } else {
+      motionPlacementLive = {data,item,placement:initial};
+      if (DTAB === "motions") drawFeature();
+      paintMotions();
+    }
+  };
+  grip.onpointerup = grip.onpointercancel = grip.onlostpointercapture = finish;
 }

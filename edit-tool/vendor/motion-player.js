@@ -7,6 +7,13 @@ function drawScene(L, e, t, H, m, cx, loadMotionFonts, toast) {
   Object.assign(e.style, {left: "0", top: "0", width: W + "px", height: H + "px", transform: `translate(${((L.x ?? .5) - .5) * W}px,${((L.y ?? .5) - .5) * H}px) rotate(${L.rot || 0}deg)`, pointerEvents: cx.sel ? "auto" : "none", cursor: cx.sel ? "move" : "default"});
   if (e._tl) e._tl.time(Math.min(e._tl.duration(), cx.kt * (L.templateRate || 1)));
 }
+function placeClipMotion(frame, anchor, placement, W, H) {
+  const {x,y,scale} = placement;
+  const dx = (x - anchor.x * scale) * W, dy = (y - anchor.y * scale) * H;
+  frame.style.transformOrigin = "0 0";
+  frame.style.transform = scale === 1 && dx === 0 && dy === 0 ? "" : `translate(${dx}px, ${dy}px) scale(${scale})`;
+}
+
 // cx: {W, kt: seconds since the layer started, tot: its whole length, sel}. Left out on the main screen, where time skips the cut parts.
 function drawTemplateMotion(L, e, t, H, cx, m, loadMotionFonts, toast) {
   e.style.filter = MOCORE.shadow(L, H);
@@ -175,3 +182,37 @@ const STICK = {
     el._stuck = true;
   }
 };
+
+
+// Preload nearby cues so short effects are ready when the playhead reaches them.
+const templateAudio = new Map();
+function syncTemplateSounds(layers, time, playing, rate = 1) {
+  const nearby = new Set();
+  for (const layer of layers) {
+    if (!layer.sound || layer.mute || layer.off) continue;
+    const start = layer.t0Edited ?? layer.t0 ?? layer.rt0;
+    const end = layer.t1Edited ?? layer.t1 ?? layer.rt1;
+    if (time < start - 1 || time >= end) continue;
+    const position = (layer.sourceOffset || 0) + Math.max(0, time - start);
+    if (position >= layer.sound.duration) continue;
+    nearby.add(layer);
+    let audio = templateAudio.get(layer);
+    if (!audio) {
+      audio = new Audio("/api/ed/media?id=" + encodeURIComponent(layer.sound.asset));
+      audio.preload = "auto";
+      templateAudio.set(layer, audio);
+    }
+    if (!playing || time < start) {
+      if (!audio.paused) audio.pause();
+      if (audio.readyState && Math.abs(audio.currentTime - position) > .01) audio.currentTime = position;
+      continue;
+    }
+    audio.playbackRate = rate;
+    if (Math.abs(audio.currentTime - position) > (audio.paused ? .01 : .1)) audio.currentTime = position;
+    if (audio.paused && !audio._starting) audio._starting = audio.play().catch(() => {}).finally(() => audio._starting = null);
+  }
+  for (const [layer, audio] of templateAudio) if (!nearby.has(layer)) {
+    audio.pause();
+    templateAudio.delete(layer);
+  }
+}

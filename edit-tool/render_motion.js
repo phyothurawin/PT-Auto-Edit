@@ -15,9 +15,8 @@ function cropBounds(bounds, W, H, pad) {
   const height = Math.max(1, Math.min(H, Math.ceil(bounds[3] + pad)) - y);
   return {x, y, width, height};
 }
-// A linked layer needs the parent's changing pose on every frame, even after its own intro ends.
-// Render only the child. FFmpeg can still apply its original blend mode and stacking order.
-async function renderLinked(browser, job, item, vendorURL) {
+// Render a positioned layer in the full canvas, then crop its visible frames for FFmpeg.
+async function renderPositioned(browser, job, item, vendorURL) {
   const {W,H,fps} = job, layer = item.layer, page = await browser.newPage();
   try {
     await page.setViewport({width:W,height:H,deviceScaleFactor:1});
@@ -36,6 +35,7 @@ async function renderLinked(browser, job, item, vendorURL) {
       window.PT_MEDIA_FILES = files;
       await Promise.all([...document.fonts].map(font => font.load().catch(()=>{})));
       const el = document.querySelector("#motion"), def = id => L.stickDefinitions?.[id], own = def(L.anim);
+      if (L.clipTransform) placeClipMotion(el.parentElement,L.clipTransform.anchor,L.clipTransform.placement,W,H);
       const fail = msg => { throw new Error(msg); };
       window.drawAt = t => {
         drawTemplateMotion(L,el,t,H,{W,kt:t,tot:total,sel:false},own,()=>{},fail);
@@ -77,7 +77,8 @@ async function renderLinked(browser, job, item, vendorURL) {
       return right < left ? [0,0,1,1] : [left,top,right,bottom];
     },n,fps);
     const shadow = Math.max(Math.abs(layer.shadowX ?? .35), Math.abs(layer.shadowY ?? .55)) + 3*(layer.shadowBlur ?? .45);
-    const clip = cropBounds(bounds,W,H,Math.ceil(Math.max(.08*H,layer.shadowOn ? shadow*H*(layer.placeScale ?? 1)/100 : 0)));
+    const scale = layer.clipTransform?.placement.scale ?? 1;
+    const clip = cropBounds(bounds,W,H,Math.ceil(Math.max(.08*H,layer.shadowOn ? shadow*H*(layer.placeScale ?? 1)/100 : 0)*scale));
     for (let i=0;i<n;i++) {
       await page.evaluate(async t=>{ drawAt(t); await waitForAsset(); },i/fps);
       await page.screenshot({path:path.join(item.out,String(i+1).padStart(4,"0")+".png"),clip,omitBackground:true});
@@ -96,7 +97,7 @@ async function renderLinked(browser, job, item, vendorURL) {
       const L = {...it.layer, x: .5, y: .5}, fixed = !!it.fixed, d = it.d || 1;
       const shadowPad = L.shadowOn ? (Math.max(Math.abs(L.shadowX ?? .35), Math.abs(L.shadowY ?? .55)) + 3 * (L.shadowBlur ?? .45)) * H * (L.placeScale ?? 1) / 100 : 0;
       fs.mkdirSync(it.out, {recursive: true}); for (const f of fs.readdirSync(it.out)) fs.unlinkSync(path.join(it.out, f));
-      if (it.layer.media || it.layer.stickChain?.length || it.layer.stickBase) { await renderLinked(b,job,it,V); continue; }
+      if (it.layer.media || it.layer.stickChain?.length || it.layer.stickBase || it.layer.clipTransform) { await renderPositioned(b,job,it,V); continue; }
       if (it.scene) {
         const files = fs.existsSync(job.fontsDir) ? fs.readdirSync(job.fontsDir).filter(f => /\.(ttf|otf)$/i.test(f)) : [];
         const faces = fontFaces(job.fontsDir, files, true) + fontFaces(job.fontsDir, [L.allWordStyle?.font, ...(L.wordStyles || []).map(style => style?.font)]);

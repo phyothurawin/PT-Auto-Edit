@@ -1,5 +1,6 @@
 """Local image and silent video assets shared by Creation, the Editor and Clip Tool."""
 import hashlib
+import wave
 import json
 from pathlib import Path
 import re
@@ -14,7 +15,7 @@ VIDEOS = {".mp4", ".m4v", ".mov", ".mkv", ".avi", ".webm"}
 
 
 def asset_path(key):
-    if not isinstance(key, str) or not re.fullmatch(r"[a-f0-9]{64}\.(png|webm)", key):
+    if not isinstance(key, str) or not re.fullmatch(r"[a-f0-9]{64}\.(png|webm|wav)", key):
         raise ValueError("Invalid Creation media reference.")
     path = FOLDER / key
     if not path.is_file() or path.resolve().parent != FOLDER.resolve():
@@ -89,3 +90,46 @@ def import_stream(name, stream, length):
             info = media_info(normalized)
             normalized.replace(final)
     return {**info, "asset": key, "name": name}
+
+
+AUDIO = {".wav", ".mp3", ".ogg", ".aac", ".m4a", ".flac", ".aif", ".aiff", ".opus", ".wma", ".caf"}
+
+
+def sound_files(folder):
+    root = Path(folder)
+    if not folder or not root.is_dir():
+        return []
+    return sorted((p.relative_to(root).as_posix() for p in root.rglob("*")
+                   if p.suffix.lower() in AUDIO and p.is_file() and p.resolve().is_relative_to(root.resolve())), key=str.casefold)
+
+
+def import_sound(folder, name):
+    import numpy as np
+    if not folder:
+        raise ValueError("Choose an SFX folder first.")
+    root = Path(folder).resolve()
+    source = (root / name).resolve()
+    if not source.is_relative_to(root) or source.suffix.lower() not in AUDIO or not source.is_file():
+        raise ValueError("Choose an audio file from the SFX folder.")
+    FOLDER.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=FOLDER) as temp:
+        wav = Path(temp) / "effect.wav"
+        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file,pipe",
+                        "-i", str(source), "-map", "0:a:0", "-vn", "-ac", "2", "-ar", "48000",
+                        "-c:a", "pcm_s16le", str(wav)], check=True, capture_output=True)
+        with wav.open("rb") as stream:
+            key = hashlib.file_digest(stream, "sha256").hexdigest() + ".wav"
+        with wave.open(str(wav)) as audio:
+            frames = audio.getnframes()
+            if not frames:
+                raise ValueError("This sound contains no audio samples.")
+            duration = frames / audio.getframerate()
+            peaks = []
+            bins = min(frames, 256)
+            for i in range(bins):
+                samples = audio.readframes((i+1)*frames//bins - i*frames//bins)
+                peaks.append(round(np.abs(np.frombuffer(samples, dtype="<i2").astype(np.int32)).max().item()*100/32768))
+        final = FOLDER / key
+        if not final.exists():
+            wav.replace(final)
+    return {"asset":key, "name":source.name, "duration":duration, "peaks":peaks}

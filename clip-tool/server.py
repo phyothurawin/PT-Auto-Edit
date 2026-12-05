@@ -902,7 +902,7 @@ def selected_motion(p, b):
              "source": [words[first][1], words[last][2]]}
     if "playhead" in b: entry["playhead"] = float(b["playhead"])
     preview, = motions.resolve(p, c, clip.eff_segs(p,c), words, [entry])
-    if not preview["layers"]:
+    if not preview["layers"] and not preview.get("sounds"):
         raise ValueError(preview.get("error") or "Select words inside a retained segment.")
     return entry, preview
 
@@ -911,9 +911,13 @@ def edit_motion(p, c, b):
     old = next((m for m in p["decisions"].get(c,{}).get("motions",[]) if m["id"] == b["id"]), None)
     if not old:
         raise ValueError("This animation has been removed.")
+    if b["action"] in ("motionplacement", "motionplacementdefault"):
+        return {**old, "placement": motions.validate_placement(b["placement"])}
     if b["action"] == "motionmove":
         new, resolved = selected_motion(p, {**b, "template":old["template"]})
         entry = {**new, "id":old["id"], "overrides":old.get("overrides",{})}
+        if "placement" in old:
+            entry["placement"] = old["placement"]
         if "timing" in old:
             start = resolved["span"][0]
             total = sum(e-s for s,e in clip.eff_segs(p,c))
@@ -923,7 +927,7 @@ def edit_motion(p, c, b):
     segments = clip.eff_segs(p,c)
     words = clip.words_of(p) or []
     item, = motions.resolve(p,c,segments,words,[old])
-    if not item["layers"]:
+    if not item["layers"] and not item.get("sounds"):
         raise ValueError(item.get("error") or "Move this animation onto a kept phrase first.")
     if b["action"] == "motiontext":
         overrides = dict(old.get("overrides",{}))
@@ -982,7 +986,7 @@ def decide(a, b):
     if act == "musiclevel" and not 0 <= float(b["value"]) <= .4: raise ValueError("Choose a level from 0 to 40%.")
     if act == "motionadd":
         entry, _ = selected_motion(p,b)
-    elif act in ("motionmove", "motiontext", "motiontiming"):
+    elif act in ("motionmove", "motiontext", "motiontiming", "motionplacement", "motionplacementdefault"):
         entry = edit_motion(p,c,b)
     if act in ("brolladd", "brolltrim", "brollcut", "brollpos"):
         for i, item in enumerate(p.get("broll_add", {}).get(c, [])):
@@ -1010,6 +1014,8 @@ def decide(a, b):
         snapshot += ({key: copy.deepcopy(p.get(key, {} if key == "music" else False))},)
     elif act == "framedefault":
         snapshot += ({"frame_default": copy.deepcopy(p.get("frame_default"))},)
+    elif act == "motionplacementdefault":
+        snapshot += ({"motion_placement_default": copy.deepcopy(p.get("motion_placement_default"))},)
     st.append(snapshot)
     before = round(sum(e - s for s, e in clip.eff_segs(p, c)), 1) if c in p["resolved"] else 0
     if act == "set":  # absolute times from the playhead -> the same cumulative nudge
@@ -1020,8 +1026,13 @@ def decide(a, b):
     kw0, ret = {}, None
     if act == "motionadd":
         d.setdefault("motions", []).append(entry)
-    elif act in ("motionmove", "motiontext", "motiontiming"):
+    elif act in ("motionmove", "motiontext", "motiontiming", "motionplacement"):
         d["motions"] = [entry if m["id"] == entry["id"] else m for m in d["motions"]]
+    elif act == "motionplacementdefault":
+        p["motion_placement_default"] = entry["placement"]
+        for decision in p["decisions"].values():
+            for motion in decision.get("motions", []):
+                motion.pop("placement", None)
     elif act == "motionremove":
         d["motions"] = [x for x in d.get("motions", []) if x["id"] != b["id"]]
     elif act == "introzoom": d["intro_zoom"] = bool(b["value"])
@@ -1251,7 +1262,7 @@ class H(BaseHTTPRequestHandler):
                 return self.file(motions.creation_media.asset_path(q.get("id")))
             if u.path == "/api/motions":
                 catalog = motions.catalog(motions.catalog_stamp())
-                return self.send(200, [{"id": k, "name": t["name"], "wordLimit":motions.word_limit(t["doc"],catalog["motions"])} for k,t in catalog["templates"].items()])
+                return self.send(200, [{"id": k, "name": t["name"], "wordLimit":motions.word_limit(t["doc"],catalog["motions"])} for k,t in catalog["templates"].items() if k.startswith("creation/")])
             if u.path == "/api/motionfont":
                 filename = q["font"]
                 folder = Path(motions.catalog(motions.catalog_stamp())["fonts_dir"]).resolve()

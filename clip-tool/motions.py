@@ -43,7 +43,7 @@ def text_slots(doc, definitions):
     slots = []
     pieces = doc.get("pieces", [])
     for index, layer in sorted(enumerate(pieces), key=lambda pair: pair[1]["rt0"]):
-        if layer.get("shape") or layer.get("media") or layer.get("off") or layer["rt1"] <= layer["rt0"]:
+        if layer.get("sound") or layer.get("shape") or layer.get("media") or layer.get("off") or layer["rt1"] <= layer["rt0"]:
             continue
         if isinstance(layer.get("words"), list) or definitions.get(layer.get("anim"), {}).get("kind") == "scene":
             slots.extend((index, j) for j in range(len(layer.get("words", []))))
@@ -139,6 +139,27 @@ def speech_runs(entry, segments, words):
     return runs
 
 
+def placement_for(project, entry, doc):
+    pieces = [layer for layer in doc["pieces"] if not layer.get("sound") and not layer.get("off") and layer["rt1"] > layer["rt0"]]
+    anchor = {}
+    for axis in ("x", "y"):
+        positions = [layer.get(axis, .5) for layer in pieces] or [.5]
+        anchor[axis] = (min(positions) + max(positions)) / 2
+    placement = entry.get("placement") or project.get("motion_placement_default") or {**anchor, "scale": 1}
+    return anchor, placement
+
+
+def validate_placement(value):
+    limits = {"x": (0, 1), "y": (0, 1), "scale": (.1, 3)}
+    try:
+        placement = {key: float(value[key]) for key in limits}
+        if all(low <= placement[key] <= high for key, (low, high) in limits.items()):
+            return {key: round(number, 4) for key, number in placement.items()}
+    except (KeyError, TypeError, ValueError):
+        pass
+    raise ValueError("Set X and Y between 0% and 100%, and Scale between 10% and 300%.")
+
+
 def resolve(p, c, segments, words, assignments=None):
     assignments = p["decisions"].get(c, {}).get("motions", []) if assignments is None else assignments
     if not assignments:
@@ -150,9 +171,11 @@ def resolve(p, c, segments, words, assignments=None):
     result = []
     for entry in assignments:
         template = library["templates"].get(entry["template"])
-        item = {**entry, "layers": [], "ranges": [], "caption_windows": [], "fields": [], "boundIds": [], "blocks": [],
+        item = {**entry, "layers": [], "sounds": [], "ranges": [], "caption_windows": [], "fields": [], "boundIds": [], "blocks": [],
                 "name": template["name"] if template else entry["name"]}
         result.append(item)
+        if template:
+            item["anchor"], item["placement"] = placement_for(p, entry, template["doc"])
         if not template or not words:
             item["error"] = "Template is missing." if not template else "Word timings are missing."
             continue
@@ -194,6 +217,7 @@ def resolve(p, c, segments, words, assignments=None):
                 fields = []
                 layers = bind(doc,tokens,t,end,definitions,token_ids,entry.get("overrides", {}),fields)
                 item["layers"].extend(layers)
+                item["sounds"].extend(template_sounds(doc,t,end))
                 cursor = t
                 for a,b in timeline_parts(segments,t,end):
                     item["ranges"].append([a,b])
@@ -216,8 +240,23 @@ def resolve(p, c, segments, words, assignments=None):
                 item["caption_windows"].extend([a,b,spoken] for a,b in intervals)
         except ValueError as error:
             item["layers"].clear()
+            item["sounds"].clear()
             item["error"] = str(error)
     return result
+
+
+def template_sounds(doc, start, end):
+    cues = []
+    for piece in doc["pieces"]:
+        if not piece.get("sound") or piece.get("off") or piece.get("mute"):
+            continue
+        offset = piece.get("sourceOffset", 0)
+        length = min(piece["rt1"]-piece["rt0"],piece["sound"]["duration"]-offset)
+        at = start + piece["rt0"] * (end-start) / doc["len"]
+        stop = min(end, at + length)
+        if stop > at:
+            cues.append({"sound":piece["sound"], "sourceOffset":offset, "t0":at, "t1":stop})
+    return cues
 
 
 def bind(doc, words, start, end, definitions, ids=(), overrides=None, fields=None):
@@ -227,7 +266,7 @@ def bind(doc, words, start, end, definitions, ids=(), overrides=None, fields=Non
         if anim and anim not in definitions:
             raise ValueError("Missing component in PT template: " + anim)
     slots = text_slots(doc, definitions)
-    if not slots:
+    if not slots and any(not piece.get("sound") for piece in pieces):
         label = {"type":"motion", "anim":"", "autoWidth":True, "size":.05, "color":"#ffffff",
                  "x":.5, "y":.5, "rt0":0, "rt1":doc["len"]}
         slots = [(len(pieces),None)]
@@ -261,7 +300,7 @@ def bind(doc, words, start, end, definitions, ids=(), overrides=None, fields=Non
         for key in layer.get("kf", []):
             key["t"] *= scale
     for layer in pieces:
-        if layer["t1"] <= layer["t0"] or layer.get("off"):
+        if layer.get("sound") or layer["t1"] <= layer["t0"] or layer.get("off"):
             continue
         if layer.get("stickTo"):
             layer["stickChain"] = parent_chain(layer, pieces, "t0", "t1")
@@ -274,6 +313,8 @@ def export_signature(items):
     ids = {layer["anim"] for item in items for layer in item["layers"] if layer.get("anim")}
     ids.update(link["parent"]["anim"] for item in items for layer in item["layers"] for link in layer.get("stickChain", []) if link["parent"].get("anim"))
     for item in items:
+        for cue in item.get("sounds", []):
+            creation_media.asset_path(cue["sound"]["asset"])
         for layer in item["layers"]:
             if layer.get("media"):
                 creation_media.asset_path(layer["media"]["asset"])
@@ -288,7 +329,11 @@ def composite(items, size, fps, duration, work, inputs, graph):
     for item in items:
         if item.get("error"):
             raise ValueError(item["name"] + ": " + item["error"])
-        layers.extend(item["layers"])
+        anchor, placement = item.get("anchor"), item.get("placement")
+        if anchor and placement and placement != {**anchor, "scale": 1}:
+            layers.extend({**layer, "clipTransform": {"anchor": anchor, "placement": placement}} for layer in item["layers"])
+        else:
+            layers.extend(item["layers"])
     if not layers:
         return graph
     w, h = size

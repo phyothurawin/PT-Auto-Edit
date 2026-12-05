@@ -186,11 +186,11 @@ def clean_picks(items):
     for m in items[:300] if isinstance(items, list) else []:
         try:
             doc = m.get("doc") if isinstance(m, dict) and m.get("kind") == "creation" and isinstance(m.get("doc"), dict) else None
-            pieces = [dict(x) for x in (doc or {}).get("pieces") or [] if isinstance(x, dict) and x.get("type") == "motion"][:40]
+            pieces = [dict(x) for x in (doc or {}).get("pieces") or [] if isinstance(x, dict) and x.get("type") in ("motion", "sound")][:40]
             if not pieces or len(json.dumps(pieces)) > 500000: continue
             for x in pieces:
                 for k in ("t0", "t1", "path"): x.pop(k, None)
-                x["rt0"] = max(0.0, float(x.get("rt0") or 0)); x["rt1"] = max(x["rt0"] + .1, float(x.get("rt1") or x["rt0"] + 1))
+                x["rt0"] = max(0.0, float(x.get("rt0") or 0)); x["rt1"] = max(x["rt0"] + (0 if x.get("sound") else .1), float(x.get("rt1") or x["rt0"] + 1))
             out.append({"id": re.sub(r"[^a-z0-9_-]+", "-", str(m.get("id") or "pick").lower()).strip("-") or "pick", "kind": "creation", "name": str(m.get("name") or "Creation")[:80],
                         "category": str(m.get("category") or "").strip()[:60],
                         "doc": {"len": min(60.0, max(.5, float(doc.get("len") or 3))), "bg": doc.get("bg") if doc.get("bg") in ("black", "white", "gray") else "black", "pieces": pieces}})
@@ -198,8 +198,11 @@ def clean_picks(items):
     return out
 
 
-def save_pick_lib(items):
-    return save_template_file(PICK_FILE, clean_picks(items))
+def save_pick_lib(items, previous=None):
+    with TEMPLATE_LOCK:
+        if previous is not None and pick_lib() != previous:
+            raise ValueError("My Templates changed in another window. Reload before making this change.")
+        return save_template_file(PICK_FILE, clean_picks(items))
 
 
 def save_one_pick(item, previous):
@@ -212,7 +215,7 @@ def save_one_pick(item, previous):
         i = next((i for i, old in enumerate(items) if old["id"] == entry["id"]), None)
         if previous is None and i is None:
             if len(items) >= 300:
-                raise ValueError("My library is full.")
+                raise ValueError("My Templates is full.")
             items.append(entry)
         elif i is not None and items[i]["doc"] == previous:
             items[i] = {**items[i], "doc": entry["doc"]}
@@ -272,10 +275,10 @@ def save_stack_lib(items):
     out = []
     for st in items[:100] if isinstance(items, list) else []:
         if not isinstance(st, dict): continue
-        ls = [dict(l) for l in (st.get("layers") or []) if isinstance(l, dict) and l.get("type") in ("text", "motion")][:12]
+        ls = [dict(l) for l in (st.get("layers") or []) if isinstance(l, dict) and l.get("type") in ("text", "motion", "sound")][:12]
         for l in ls:
             for k in ("t0", "t1", "path"): l.pop(k, None)
-            l["rt0"] = max(0.0, float(l.get("rt0") or 0)); l["rt1"] = max(l["rt0"] + .2, float(l.get("rt1") or l["rt0"] + 1))
+            l["rt0"] = max(0.0, float(l.get("rt0") or 0)); l["rt1"] = max(l["rt0"] + (0 if l.get("sound") else .2), float(l.get("rt1") or l["rt0"] + 1))
         if ls: out.append({"id": re.sub(r"[^a-z0-9_-]+", "-", str(st.get("id") or "stack").lower()).strip("-") or "stack", "name": str(st.get("name") or "Stack")[:60], "layers": ls})
     return save_template_file(STACK_FILE, out)
 
@@ -628,20 +631,22 @@ def motion_clips(p, report=None, *, cache=None, library=None):
             spec["templateRate"] = L.get("templateRate") or 1
             spec["rot"] = L.get("rot") or 0
             spec.update({key: L.get(key) for key in (*SHADOW_KEYS, "stretchX", "stretchY", "op", "sceneOutline", "scolor")})
-        attached = bool(L.get("stickChain") or L.get("stickBase") or L.get("media"))
+        positioned = bool(L.get("stickChain") or L.get("stickBase") or L.get("media") or L.get("clipTransform"))
         if L.get("media"):
             creation_media.asset_path(L["media"]["asset"])
             spec.update(media=L["media"], mediaOffset=L.get("mediaOffset", 0), maskParent=bool(L.get("maskParent")))
-        if attached:
+        if positioned:
             # Resolve executable presets exclusively from the installed motion library.
             spec.update({k: L.get(k) for k in ("x", "y", "anim", "stickBase", "stickShift")})
             chain = L.get("stickChain", [])
             spec["stickChain"] = chain
             spec["stickDefinitions"] = {uid: lib[uid] for uid in {L.get("anim"), *(c["parent"].get("anim") for c in chain)} if uid in lib}
+        if L.get("clipTransform"):
+            spec["clipTransform"] = L["clipTransform"]
         if m.get("stackPreset"):
             spec["stackPreset"] = True
         # with an exit or keyframes, the frames cover the whole time the layer is on screen (cuts removed), so they end where the layer ends
-        wins = windows(L["t0"], L["t1"], p["segs"]); total = round(wins[-1][1] - wins[0][0], 3) if wins and (attached or ((L.get("out") or L.get("kf")) and not scene)) else 0
+        wins = windows(L["t0"], L["t1"], p["segs"]); total = round(wins[-1][1] - wins[0][0], 3) if wins and (positioned or ((L.get("out") or L.get("kf")) and not scene)) else 0
         if (L.get("media") or {}).get("kind") == "image" and not (L.get("stickChain") or L.get("kf") or L.get("out")):
             total = 0
         key = hashlib.md5(json.dumps([spec, m["code"], fixed, d, W, H, fps, stamp, total], sort_keys=True).encode()).hexdigest()[:16]
@@ -885,6 +890,12 @@ def render_layers(p):
             start, stop = piece["rt0"], end_for(piece)
             if piece.get("off") or start >= stop:
                 continue
+            if piece.get("sound"):
+                stop = min(stop, piece["rt1"], start + piece["sound"]["duration"] - piece.get("sourceOffset", 0))
+                if stop > start:
+                    layers.append({**piece, "type":"sound", "path":str(creation_media.asset_path(piece["sound"]["asset"])),
+                                   "t0":source_at(start), "t1":source_at(stop, end=True), "mute":layer.get("mute") or piece.get("mute")})
+                continue
             layers.append({**piece, "type": "motion", "t0": source_at(start), "t1": source_at(stop, end=True),
                            "row": layer.get("row"), "mute": layer.get("mute") or piece.get("mute"),
                            "stickChain": parent_chain(piece, layer["pieces"], end_for=end_for),
@@ -931,7 +942,7 @@ def build_cmd(d, p, audio=True):
         if not wins: continue
         if L["type"] == "sound":  # a sound effect: plays from its start, cut at its end, mixed with the main sound below
             if not audio or L.get("mute") or not Path(L["path"]).is_file(): continue
-            ins += ["-i", L["path"]]; n += 1; ln = wins[-1][1] - wins[0][0]
+            ins += ["-ss", str(L.get("sourceOffset", 0)), "-i", L["path"]]; n += 1; ln = wins[-1][1] - wins[0][0]
             fc.append(f"[{n}:a]atrim=0:{ln:.3f},asetpts=PTS-STARTPTS,volume={float(L.get('vol', 1)):.3f},adelay={round(wins[0][0] * 1000)}:all=1[a{n}]"); aud.append(f"a{n}")
             continue
         if L["type"] == "fx":
@@ -1189,7 +1200,10 @@ def get(h, path, q):
     if path == "/editor": return h.send(200, (HERE / "editor.html").read_bytes(), "text/html; charset=utf-8")
     if path == "/api/ed/media":
         asset = creation_media.asset_path(q.get("id"))
-        return serve_file(h, asset, "image/png" if asset.suffix == ".png" else "video/webm")
+        return serve_file(h, asset, "image/png" if asset.suffix == ".png" else "audio/wav" if asset.suffix == ".wav" else "video/webm")
+    if path == "/api/ed/sfxfolder":
+        folder = settings().get("sfx_dir", "")
+        return h.send(200, {"folder":folder, "files":creation_media.sound_files(folder)})
     if path == "/api/ed/recent":
         out = []
         for x in settings()["recent"]:
@@ -1268,12 +1282,25 @@ def post(h, path, b):
                 code = header.sub(lambda _: "// Name: " + name, code, count=1) if header.search(code) else "// Name: " + name + "\n" + code
             write_template_text(target, code)
             return h.send(200, {"items": motion_lib()})
+    if path == "/api/ed/sfxfolder":
+        s = settings()
+        folder = pick("folder", s.get("sfx_dir", ""))["path"]
+        if folder:
+            s["sfx_dir"] = folder
+            save_settings(s)
+        folder = s.get("sfx_dir", "")
+        return h.send(200, {"folder":folder, "files":creation_media.sound_files(folder)})
+    if path == "/api/ed/importsound":
+        folder = settings().get("sfx_dir", "")
+        if b["folder"] != folder:
+            raise ValueError("The SFX folder changed. Select the sound again.")
+        return h.send(200, creation_media.import_sound(folder, b["name"]))
     if path == "/api/ed/pick": return h.send(200, pick(b.get("kind", "video"), b.get("start", "")))
     if path == "/api/ed/open": return h.send(200, {"proj": open_video(b["video"])})
     if path == "/api/ed/motionlib": return h.send(200, {"items": save_motion_lib(b.get("items"))})
     if path == "/api/ed/translib": return h.send(200, {"items": save_trans_lib(b.get("items"))})
     if path == "/api/ed/stacks": return h.send(200, {"items": save_stack_lib(b.get("items"))})
-    if path == "/api/ed/mylib": return h.send(200, {"items": save_pick_lib(b.get("items"))})
+    if path == "/api/ed/mylib": return h.send(200, {"items": save_pick_lib(b.get("items"), b.get("previous"))})
     if path == "/api/ed/settings":
         s = settings(); s.update({k: b[k] for k in ("fonts_dir", "image_dir", "broll_dir") if b.get(k)})
         if "out_dir" in b: s["out_dir"] = b["out_dir"] or ""

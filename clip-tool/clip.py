@@ -1297,17 +1297,25 @@ def cmd_export(a):
                 if burn_it: ins += ["-i", str(card_png)]  # the title card follows the parts
                 import broll
                 brs = broll_of(p, c)
-                sounds = [(BROLL_SFX, x["t"], BROLL_SFX_GAIN) for x in brs] if BROLL_SFX.exists() else []
+                sounds = [(BROLL_SFX, x["t"], BROLL_SFX_GAIN, 0, None) for x in brs] if BROLL_SFX.exists() else []
+                placements = clip_motions(p, c)
+                for item in placements:
+                    for cue in item.get("sounds", []):
+                        asset = motions.creation_media.asset_path(cue["sound"]["asset"])
+                        sounds.append((asset, cue["t0"], 1, cue["sourceOffset"], cue["t1"]-cue["t0"]))
                 sound_base = len(segs) + burn_it
-                for sf, _, _ in sounds: ins += ["-i", str(sf)]
+                for sf, _, _, offset, length in sounds:
+                    if length is not None:
+                        ins += ["-ss", str(offset), "-t", str(length)]
+                    ins += ["-i", str(sf)]
                 bbase = sound_base + len(sounds)
                 for x in brs:
                     image_options = ["-loop", "1", "-framerate", "30", "-t", f"{x['dur']:.3f}"] if broll.is_image(x["file"]) else []
                     ins += image_options + ["-i", x["file"]]
                 am, sg = "a", ""
                 if sounds:  # each sound starts with its B-roll shot, under the voice (mixed after the volume setting, so it stays a fixed step below the voice)
-                    sg = "".join(f";[{sound_base + k}:a]aformat=channel_layouts=mono,volume={g},adelay={round(t * 1000)}:all=1[sx{k}]" for k, (_, t, g) in enumerate(sounds))
-                    sg += f";[a]{''.join(f'[sx{k}]' for k in range(len(sounds)))}amix=inputs={len(sounds) + 1}:normalize=0:duration=first,alimiter=limit=0.97:level=0[am]"; am = "am"
+                    sg = "".join(f";[{sound_base + k}:a]aformat=channel_layouts={'stereo' if length is not None else 'mono'},volume={g},adelay={round(t * 1000)}:all=1[sx{k}]" for k, (_, t, g, _, length) in enumerate(sounds))
+                    sg += f";[a]{''.join(f'[sx{k}]' for k in range(len(sounds)))}amix=inputs={len(sounds) + 1}:normalize=0:duration=first,alimiter=limit=0.97:level=0:latency=1[am]"; am = "am"
                 fc = ";".join(f) + ";" + "".join(f"[v{i}][a{i}]" for i in range(len(segs))) + f"concat=n={len(segs)}:v=1:a=1[v0][" + ("a0];[a0]volume=%.3f%s[a]" % (vol(p, c), ",alimiter=limit=0.97:level=0" if vol(p, c) > 1 else "") if vol(p, c) != 1 else "a]")  # boosted: a limiter catches the peaks instead of hard clipping
                 lg, vin = lut_graph(p, c, "v0"); fc += lg  # the colour look goes on the picture only, before anything is drawn on it
                 bg, vin = blur_graph(p, c, vin); fc += bg  # blur boxes next, so the title card is drawn on top of them
@@ -1351,7 +1359,7 @@ def cmd_export(a):
                     video_label = "[v]"
                     if p["decisions"].get(c, {}).get("motions"):
                         print("Rendering PT motion graphics: " + name, flush=True)
-                        fc = motions.composite(clip_motions(p, c), long_size or (vw, vh), p.get("fps") or 30,
+                        fc = motions.composite(placements, long_size or (vw, vh), p.get("fps") or 30,
                                                sum(e-s for s,e in segs), Path(work) / "motion", ins, fc)
                     if style["enabled"]:
                         fc += captions.render_filter(Path(work),caption_rows(p,c),style,long_size or (vw,vh),APPDATA/"caption-fonts")

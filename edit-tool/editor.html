@@ -23,7 +23,7 @@ input[type=range]{padding:0;width:100%}input[type=color]{padding:0;width:34px;he
 #create h3{margin:0 0 10px;font-size:15px}#create h4{margin:14px 0 4px}
 #crLeft{width:310px;flex:none;border-right:1px solid var(--ln);background:var(--p1);display:flex;flex-direction:column;min-height:0}
 #crLeft .crtop{padding:12px 12px 0}#crLeft .crback{width:100%;color:var(--mu)}
-.crtabs{display:flex;flex-wrap:wrap;gap:5px;padding:10px 12px;border-bottom:1px solid var(--ln)}.crtabs button{padding:4px 9px;font-size:12px}.crtabs button span{color:var(--mu);margin-left:5px}
+.crtabs{display:flex;flex-wrap:wrap;gap:5px;padding:10px 12px;border-bottom:1px solid var(--ln)}.crtabs button{padding:4px 9px;font-size:12px}.crfolders{flex-basis:100%;color:var(--mu);font-size:12px}.crfolders summary,.crfolders label{cursor:pointer}.crfolders label{display:block;margin:4px 0}.crfolders input{vertical-align:middle}.crtabs button span{color:var(--mu);margin-left:5px}
 #crList{flex:1;min-height:0;overflow:auto;padding:12px}
 .crbar{display:flex;gap:10px;align-items:center;margin-bottom:10px}.crbar input{flex:1}
 .crg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -43,6 +43,7 @@ input[type=range]{padding:0;width:100%}input[type=color]{padding:0;width:34px;he
 .crscrub{flex:1;position:relative}.crscrub input{width:100%;display:block}
 .crkf{display:flex;gap:4px;margin:4px 0}.crkf button{padding:4px 8px;font-size:12px}.crkf button:first-child{flex:1;text-align:left}.crkf.on button:first-child{border-color:var(--ac);color:#fff}.crkf select{width:92px}
 #crCanvas .it.sel:has(.mt){outline:none}#crCanvas .it.sel .mt{outline:2px dashed var(--ac);outline-offset:2px}
+.crly .bk.sfx{background:#245742;color:#a6e9c4}
 #crLayers{flex:none;max-height:92px;overflow:auto;position:relative;border:1px solid var(--ln);border-radius:6px;background:var(--p1)}
 .crly{display:flex;height:17px;align-items:center;border-bottom:1px solid rgba(255,255,255,.05)}.crly.on{background:rgba(79,140,255,.12)}
 .crly .lb{width:118px;flex:none;box-sizing:border-box;font-size:11px;padding:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;color:var(--mu);position:sticky;left:0;z-index:2;background:var(--p1);height:100%;line-height:17px}.crly.on .lb{color:#fff;background:#232c3d}
@@ -65,7 +66,7 @@ input[type=range]{padding:0;width:100%}input[type=color]{padding:0;width:34px;he
 .mlhead{display:flex;align-items:center;gap:8px;margin-bottom:6px}.mlhead h3{flex:1;margin:0}
 .mlg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.mlg .crc .mps{height:150px}.mlg .mpn{display:flex;align-items:center;gap:4px;padding:5px 6px 5px 8px}.mlg .mpn span{flex:1;min-width:0}
 .mlx{flex:none;padding:0 6px;font-size:13px;line-height:18px;background:transparent;border:0;color:var(--mu)}.mlx:hover{color:#ff5a5a}
-.mlgroup{margin-top:14px}.mlgroup-head{display:flex;align-items:center;justify-content:space-between;gap:6px}.mlgroup-head h4{margin:0}
+.mlgroup{margin-top:14px}.mlgroup-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}.mlgroup-head h4{margin:0}
 .mlactions{display:flex;flex-wrap:wrap;gap:3px;padding:0 6px 6px}.mlactions .mlx{padding:1px 5px}
 #crInsp .btns{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#crInsp .btns button{flex:1 1 auto;padding:5px 8px;font-size:12px}
 #crInsp .row{margin:7px 0}#crInsp .row>label{width:92px;font-size:12px}#crInsp input[type=color]{flex:none;width:44px;height:26px;padding:0}#crInsp input[type=number]{width:80px;flex:none}
@@ -364,13 +365,14 @@ function visibleTemplateLayers(group) {
   const layers = [];
   const endFor = piece => piece.rt1 >= group.length ? duration : Math.min(piece.rt1, duration);
   for (const piece of group.pieces) {
-    const end = endFor(piece);
+    const end = piece.sound ? Math.min(duration,piece.rt1) : endFor(piece);
     if (piece.off || end <= piece.rt0) continue;
     let view = templateViews.get(piece);
     if (!view) { view = {}; templateViews.set(piece, view); templateOwners.set(view, group); }
     Object.assign(view, piece, {t0: toSrc(base + piece.rt0), t1: toSrc(base + end, true),
       row: group.row, x: (piece.x ?? .5) + group.x - .5, y: (piece.y ?? .5) + group.y - .5,
       mute: group.mute || piece.mute});
+    if (piece.sound) { view.t0Edited = base + piece.rt0; view.t1Edited = base + end; }
     view.stickChain = STICK.chain(piece,group.pieces,endFor);
     view.stickShift = [group.x-.5,group.y-.5];
     layers.push(view);
@@ -382,7 +384,9 @@ function drawOv() {
   const layers = P.layers.flatMap(L => L.type === "template" ? visibleTemplateLayers(L) : [L]);
   for (const m of [SFXA, SFXB]) for (const [k, a] of m) if (!layers.includes(k)) { a.pause(); m.delete(k); }
   const t = (TV != null && !vid.paused ? TV : vid.currentTime) || 0, H = stage.clientHeight, ov = $("#ov"), seen = new Set(); applyColor(); SCENE = {s: 1, dx: 0, dy: 0, chroma: 0}; FXC = []; ORD = stackOrder(layers); vid.muted = !!P.mute_video; vid.volume = Math.min(1, 10 ** (((P.audio || {}).gain || 0) / 20));
+  if (!CROPEN) syncTemplateSounds(layers, keptOver(0,t), !vid.paused && toClip(t) != null, vid.playbackRate);
   layers.forEach(L => {
+    if (L.sound) return;
     if (L.type == "sound") return sfxSync(SFXA, L, L.path, L.t0, L.t1 - L.t0, (L.mute || L.off) ? 0 : L.vol ?? 1, t);
     if (L.type == "transition") sfxSync(SFXA, L, L.path, L.t0, L.t1 - L.t0, (L.mute || L.off) ? 0 : 1, t);
     if ((L.type === "motion" || L.type === "transition") && (L.sfx || SFXB.has(L))) {
@@ -882,7 +886,7 @@ function bind(root, obj, afterEvents) {
 function renderSide() {  // the Motion browser gives way to whatever is open (a layer, Subtitles, Color); "← Animations" brings it back
   renderSide0(); const sd = $("#sideDetail"), det = sd.style.display != "none";
   $("#side").classList.toggle("det", det); $("#side").classList.toggle("lib", MOLIBOPEN);
-  if (det && !sd.querySelector(".backb")) sd.insertAdjacentHTML("afterbegin", '<button class="backb" onclick="select(null)">← My library</button>');
+  if (det && !sd.querySelector(".backb")) sd.insertAdjacentHTML("afterbegin", '<button class="backb" onclick="select(null)">← My Templates</button>');
 }
 function renderSide0() {
   $("#endHere").disabled = !selectedLayers().length;
@@ -1153,7 +1157,7 @@ function renderMulti(s) {
 async function saveStacks(items = STACKS) { STACKS = (await api("/api/ed/stacks", {items})).items; }
 let MOSAMPLE = "Your words", MOKEY = "", MOFOCUS = null;
 // ---------------------------------------------------------------- Creation: a screen of its own with a canvas. Pieces (text animations, motion graphics, scenes) are put on it, moved, timed and played,
-// My library places a snapshot of the creation on the editor timeline as a single template layer.
+// My Templates places a snapshot of the creation on the editor timeline as a single template layer.
 let CROPEN = false, CRTAB = "text", CRPREV = [], PICKS = [], MLPREV = [], CRT = 0, CRRAF = 0, CRPICK = null, CRLOOP = true, CRRO = null;
 let CRDOC = crLoadDraft();  // the creation on the canvas: {len, bg, pieces: motion layers whose rt0 / rt1 are their start / end in seconds inside the creation}
 let CRBASE = JSON.stringify(crLoadDraft("creation-checkpoint")), CREDT = null, CRPENDING = false;
@@ -1233,6 +1237,7 @@ function crSplit() {  // C: the picked piece becomes two at the playhead; the se
     L.kf = [...L.kf.filter(k => k.t < cut), {t: cut, ...at}];
     B.kf = [{t: 0, ...at}, ...B.kf.filter(k => k.t > cut).map(k => ({...k, t: +(k.t - cut).toFixed(2)}))];
   }
+  if (B.sound) B.sourceOffset = (L.sourceOffset || 0) + cut;
   if (B.media?.kind === "video") B.mediaOffset = (L.mediaOffset || 0) + cut;
   L.rt1 = +CRT.toFixed(2); B.rt0 = L.rt1; delete L.out;
   CRDOC.pieces.splice(CRDOC.pieces.indexOf(L) + 1, 0, B); CRPICK = B; crSaveDraft(); crDraw(); renderCrInsp();
@@ -1244,10 +1249,10 @@ function crZoom(k) {
 }
 const CRRUN = {play: () => crRun(!CRRAF), frameBack: () => crStep(-1), frameFwd: () => crStep(1), prevCut: () => crJump(-1), nextCut: () => crJump(1),
   del: () => CRPICK ? crRemove(CRPICK) : toast("Pick a piece first."), undo: () => crHistory(CRUNDO, CRREDO), redo: () => crHistory(CRREDO, CRUNDO), cut: crSplit, zin: () => crZoom(1.25), zout: () => crZoom(.8)};
-function crName(p) { if (p.media) return p.media.name; return isParticle(p) ? (MOLIB.find(m => m.id == p.anim) || {}).name || "Particles" : isShape(p) ? shapeName(p.shape) : isScene(p) ? (MOLIB.find(m => m.id == p.anim) || {}).name || "Scene" : String(p.text || "Text").split("\n")[0].slice(0, 30); }
+function crName(p) { if (p.sound) return p.sound.name; if (p.media) return p.media.name; return isParticle(p) ? (MOLIB.find(m => m.id == p.anim) || {}).name || "Particles" : isShape(p) ? shapeName(p.shape) : isScene(p) ? (MOLIB.find(m => m.id == p.anim) || {}).name || "Scene" : String(p.text || "Text").split("\n")[0].slice(0, 30); }
 function openCreation(tab) {
-  if (!P) return toast("Open a video first."); if (tab) CRTAB = tab;
-  CROPEN = true; $("#main").style.display = "none"; $("#create").style.display = "flex"; $("#createBtn").classList.add("on"); MOKEY = ""; renderCreation();
+  if (!P) return toast("Open a video first."); if (tab) CRTAB = tab === "saved" ? "text" : tab;
+  vid.pause(); CROPEN = true; $("#main").style.display = "none"; $("#create").style.display = "flex"; $("#createBtn").classList.add("on"); MOKEY = ""; renderCreation();
 }
 function closeCreation() {
   if (CRPENDING) return;
@@ -1279,7 +1284,7 @@ function crPlay(st, kind, m, w, h) {
   tl._still = pfxId(m.id) ? .4 : 1;  // a burst is gone at its end, so its card shows it half way
   tl.pause(); tl.repeat(-1).repeatDelay(.9); tl.progress(tl._still); return tl;
 }
-function crKind() { return {text: "text", saved: "text", scenes: "scene", ui: "scene", graphics: "graphic", particles: "graphic"}[CRTAB]; }
+function crKind() { return {text: "text", scenes: "scene", ui: "scene", graphics: "graphic", particles: "graphic"}[CRTAB]; }
 const isUiTpl = m => String(m.id).startsWith("ui-"), UITPL = () => MOSCENES().filter(isUiTpl), AESCENES = () => MOSCENES().filter(m => !isUiTpl(m));  // UI templates: the clean UI motion scenes (templates/ui-*.js)
 function crFillCards() {
   CRPREV.forEach(t => t.kill()); CRPREV = []; const kind = crKind();
@@ -1289,25 +1294,71 @@ function crFillCards() {
     c.onmouseenter = () => tl.restart(); c.onmouseleave = () => { tl.pause(); tl.progress(tl._still); };
   });
 }
+let crSounds = {folder:"",files:[]};
+async function crSoundList(list, choose = false) {
+  try {
+    const result = await api("/api/ed/sfxfolder", choose ? {} : undefined);
+    if (!list.isConnected) return;
+    crSounds = result;
+    list.innerHTML = `<div class="crbar"><input readonly aria-label="SFX folder" placeholder="Choose an SFX folder" value="${esc(result.folder)}" title="${esc(result.folder)}"><button id="crSfxFolder">Choose folder</button></div>`;
+    list.querySelector("button").onclick = () => crSoundList(list,true);
+    const count = document.querySelector('[data-crt="sfx"] span');
+    if (count) count.textContent = result.files.length;
+    for (const name of result.files) {
+      const button = document.createElement("button");
+      button.textContent = name; button.style.cssText = "display:block;width:100%;text-align:left;margin:3px 0;overflow-wrap:anywhere";
+      list.appendChild(button);
+      button.onclick = async () => {
+        const doc = CRDOC, at = CRT; button.disabled = true;
+        try {
+          const sound = await api("/api/ed/importsound",{name,folder:result.folder});
+          if (CROPEN && doc === CRDOC && at < 60) crPut([{type:"sound", sound, sourceOffset:0, rt0:0, rt1:Math.min(sound.duration,60-at)}],at);
+        } catch (err) { toast(err.message); } finally { button.disabled = false; }
+      };
+    }
+    if (result.folder && !result.files.length) list.insertAdjacentHTML("beforeend",'<p class="note">No audio files in this folder.</p>');
+  } catch (err) { toast(err.message); }
+}
+function hiddenCreationFolders() {
+  try { return new Set(JSON.parse(localStorage.getItem("creation-hidden-folders") || "[]")); }
+  catch { return new Set(); }
+}
 function renderCreation() {
   if (!CROPEN) return; CRPREV.forEach(t => t.kill()); CRPREV = [];
   if (MOLIBOPEN) CRTAB = "library"; else if (CRTAB == "library") CRTAB = "text";
-  const saved = MOTEXT().filter(m => m.styleOf), plain = MOTEXT().filter(m => !m.styleOf);
-  const tabs = [["text", "Text animations", plain.length], ["graphics", "Motion graphics", GRAPHICS().length], ["particles", "Particles", PARTICLES().length], ["saved", "My saved", saved.length], ["stacks", "Stacks", STACKS.length], ["ui", "UI templates", UITPL().length], ["scenes", "Text scenes", AESCENES().length]];
+  const plain = MOTEXT();
+  const tabs = [["picks", "My Templates", PICKS.length], ["text", "Text animations", plain.length], ["graphics", "Motion graphics", GRAPHICS().length], ["particles", "Particles", PARTICLES().length], ["sfx", "SFX", crSounds.files.length], ["stacks", "Stacks", STACKS.length], ["ui", "UI templates", UITPL().length], ["scenes", "Text scenes", AESCENES().length]];
+  const hidden = hiddenCreationFolders();
+  const visibleTabs = tabs.filter(([key]) => key === "picks" || !hidden.has(key));
+  if (CRTAB !== "library" && !visibleTabs.some(([key]) => key === CRTAB)) CRTAB = "picks";
+  MLPREV.forEach(p => p.stop()); MLPREV = [];
   $("#create").innerHTML = `<div id="crLeft"><div class="crtop"><button class="crback" id="crBack">← Back to editor</button></div>
-    <div class="crtabs">${tabs.map(([k, n, c]) => `<button data-crt="${k}" class="${CRTAB == k ? "on" : ""}">${n}<span>${c}</span></button>`).join("")}
+    <div class="crtabs">${visibleTabs.map(([k, n, c]) => `<button data-crt="${k}" class="${CRTAB == k ? "on" : ""}">${n}<span>${c}</span></button>`).join("")}
+    <details class="crfolders"><summary>Manage folders</summary>${tabs.filter(([key]) => key !== "picks").map(([key,label]) => `<label><input type="checkbox" data-folder="${key}" ${hidden.has(key) ? "" : "checked"}> ${label}</label>`).join("")}</details>
     <div class="tpltools"><button data-crt="library" class="${MOLIBOPEN ? "on" : ""}">Library</button><button id="crAddMotion" aria-label="Add template" title="Add animation or motion graphic">+</button><button id="crReload" title="Rescan the templates folder">Reload</button></div></div><div id="crList"></div></div>
     <div id="crMid"></div><div id="crInsp"></div>`;
   $("#crBack").onclick = closeCreation;
   $("#crAddMotion").onclick = () => motionDialog(null, CRTAB === "graphics" ? "graphic" : "text");
   $("#crReload").onclick = reloadTemplates;
   $("#create").querySelectorAll("[data-crt]").forEach(b => b.onclick = () => { CRTAB = b.dataset.crt; MOLIBOPEN = CRTAB == "library"; MOKEY = ""; renderCreation(); });
+  const folderMenu = $("#create .crfolders");
+  folderMenu.onchange = event => {
+    const {folder} = event.target.dataset;
+    if (!folder) return;
+    if (event.target.checked) hidden.delete(folder); else hidden.add(folder);
+    localStorage.setItem("creation-hidden-folders", JSON.stringify([...hidden]));
+    renderCreation(); $("#create .crfolders").open = true;
+  };
   const list = $("#crList");
   if (CRTAB == "library") {
-    crRun(false); $("#crInsp").style.display = "none"; $("#crMid").classList.add("lib"); renderMoLib($("#crMid"));
+    crRun(false); syncTemplateSounds([],0,false); $("#crInsp").style.display = "none"; $("#crMid").classList.add("lib"); renderMoLib($("#crMid"));
     list.innerHTML = `<div class="note">Add a JavaScript template to this folder, then click Reload.</div>${templatePath(TPLPATH.folder)}<p class="note">Scene files use initMotion(host). For a shape animation, start the filename with gfx- or add <code>// Kind: graphic</code>. Other GSAP snippets appear in Text animations.</p>`; return;
   }
-  if (CRTAB == "stacks") {
+  if (CRTAB == "picks") {
+    renderMyLib(list);
+  } else if (CRTAB == "sfx") {
+    crSoundList(list);
+  } else if (CRTAB == "stacks") {
     list.innerHTML = STACKS.length ? `<div class="crg">${STACKS.map(st => `<div class="crc" data-st="${esc(st.id)}" title="Click to put it on the canvas"><div class="mps" style="padding:6px;font-size:11px;color:var(--mu)">${esc(st.layers.map(l => l.text).join(" · ").slice(0, 80))}</div><div class="mpn"><span>${esc(st.name)}</span></div>${cardActions(st.name)}</div>`).join("")}</div>`
       : `<div class="note">No stacks yet. In the editor, Ctrl-click several text layers on the timeline and press Save as stack.</div>`;
     list.querySelectorAll("[data-st]").forEach(c => {
@@ -1320,11 +1371,11 @@ function renderCreation() {
       };
     });
   } else {
-    const kind = crKind(), items = {text: plain, saved, scenes: AESCENES(), ui: UITPL(), graphics: GRAPHICS(), particles: PARTICLES()}[CRTAB];
+    const kind = crKind(), items = {text: plain, scenes: AESCENES(), ui: UITPL(), graphics: GRAPHICS(), particles: PARTICLES()}[CRTAB];
     list.innerHTML = (kind == "text" ? `<div class="crbar"><input id="crsample" value="${esc(MOSAMPLE || "Your words")}" title="Words for these small previews only"></div>` : "")
       + `<div class="note" style="margin:0 0 8px">Click one to put it on the canvas.</div>`
       + (items.length ? `<div class="crg">${items.map(m => `<div class="crc" data-id="${esc(m.id)}" title="Click to put it on the canvas"><div class="mps"></div><div class="mpn"><span>${esc(m.name)}</span></div>${cardActions(m.name)}</div>`).join("")}</div>`
-        : `<div class="note">${CRTAB == "saved" ? "Nothing saved yet. Select a text animation on the main screen and press Save to My saved." : CRTAB == "scenes" ? "None yet. Open Library, then Upload under Text scenes." : "None yet."}</div>`);
+        : `<div class="note">${CRTAB == "scenes" ? "None yet. Open Library, then Upload under Text scenes." : "None yet."}</div>`);
     const smp = $("#crsample"); if (smp) smp.onchange = () => { MOSAMPLE = smp.value.trim(); renderCreation(); };
     list.querySelectorAll(".crc[data-id]").forEach(c => {
       const m = items.find(x => x.id === c.dataset.id);
@@ -1337,15 +1388,15 @@ function renderCreation() {
   renderCrStage(); renderCrInsp();
 }
 // ---- the pieces
-function crPut(pieces, at = CRT) {
+function crPut(pieces, at = CRT, templateLength = null) {
   if (!pieces.length) return;
   const ids = new Map(pieces.filter(p=>p.pieceId).map(p=>[p.pieceId,crypto.randomUUID()]));
   for (const p of pieces) {
     if (p.pieceId) p.pieceId = ids.get(p.pieceId);
     if (p.stickTo) p.stickTo = ids.get(p.stickTo);
   }
-  const first = Math.min(...pieces.map(p => p.rt0));
-  const end = at + (Math.max(...pieces.map(p => p.rt1)) - first);
+  const first = templateLength == null ? Math.min(...pieces.map(p => p.rt0)) : 0;
+  const end = at + Math.max(templateLength || 0, Math.max(...pieces.map(p => p.rt1)) - first);
   if (end > 60 + 1e-6) return toast("Move the playhead earlier to fit this motion within 60 seconds.");
   for (const p of pieces) {
     p.rt0 = at + (p.rt0 - first);
@@ -1394,7 +1445,7 @@ function crAddStack(st) {  // its layers become pieces, each keeping its place a
   crPut(stackPieces(st));
 }
 function stackPieces(st) {
-  return st.layers.map(l => l.type === "motion" ? structuredClone(l) : {...structuredClone(l), type: "motion", anim: ""});
+  return st.layers.map(l => l.type === "motion" || l.sound ? structuredClone(l) : {...structuredClone(l), type: "motion", anim: ""});
 }
 function editStack(st) {
   if (CRPENDING || (CREDT && JSON.stringify(CRDOC) !== CREDT.saved && !confirm("Discard unsaved template changes and edit this stack?"))) return;
@@ -1411,7 +1462,7 @@ function renderCrStage() {
   const mid = $("#crMid"); if (!mid) return; mid.classList.remove("lib"); $("#crInsp").style.display = "";
   mid.innerHTML = `<div class="crtool"><span class="note" style="margin:0 4px 0 0">Background</span>${Object.keys(CRBG).map(b => `<button data-bg="${b}" class="${CRDOC.bg == b ? "on" : ""}">${b[0].toUpperCase() + b.slice(1)}</button>`).join("")}<span style="flex:1"></span>
       <input id="crMediaFile" type="file" hidden accept=".png,.jpg,.jpeg,.webp,.mp4,.mov,.m4v,.mkv,.avi,.webm"><button id="crMedia" ${crImporting ? "disabled" : ""}>${crImporting ? "Importing media…" : "Add image / video"}</button>
-      <button id="crClear" title="Take every piece off the canvas">Clear canvas</button><button id="crUpdate">Save Changes</button><button id="crSend" class="on">Save to My library</button><button id="crDiscard" title="Restore the last saved version">Discard</button></div>
+      <button id="crClear" title="Take every piece off the canvas">Clear canvas</button><button id="crUpdate">Save Changes</button><button id="crSend" class="on">Save to My Templates</button><button id="crDiscard" title="Restore the last saved version">Discard</button></div>
     <div id="crArea"><div id="crCanvas"><div id="crKfGuide" hidden><span></span></div><button type="button" id="crAnchor" hidden aria-label="Keyframe anchor" title="Drag to move the keyframe pivot">+</button><div id="crRzh" title="Drag to resize"></div></div></div>
     <div id="crBar"><button id="crPlayB"></button><div class="crscrub"><input type="range" id="crScrub" min="0" max="${CRDOC.len}" step=".01" value="${Math.min(CRT, CRDOC.len)}"></div><span id="crTime" class="note" style="margin:0;min-width:84px"></span>
       <label class="crchk"><input type="checkbox" id="crLoop" ${CRLOOP ? "checked" : ""}> Loop</label><label class="crchk">Length <input type="number" id="crLen" min=".5" max="60" step=".1" value="${CRDOC.len}"> s</label></div>
@@ -1431,7 +1482,10 @@ function renderCrStage() {
   $("#crLoop").onchange = e => { CRLOOP = e.target.checked; };
   $("#crLen").onchange = e => {
     const old = CRDOC.len, len = Math.min(60, Math.max(.5, +e.target.value || old)); CRDOC.len = len;
-    CRDOC.pieces.forEach(p => { if (p.rt1 >= old - .001 || p.rt1 > len) p.rt1 = len; p.rt0 = Math.min(p.rt0, len - .1); });  // pieces that lasted to the end still do
+    CRDOC.pieces.forEach(p => { if (p.sound) {
+      const length = Math.min(len,p.rt1-p.rt0);
+      p.rt0 = Math.min(p.rt0,len-length); p.rt1 = p.rt0+length; return;
+    } if (p.rt1 >= old - .001 || p.rt1 > len) p.rt1 = len; p.rt0 = Math.min(p.rt0, len - .1); });  // pieces that lasted to the end still do
     CRT = Math.min(CRT, len); crSaveDraft(); renderCrStage(); renderCrInsp();
   };
   const cv = $("#crCanvas");
@@ -1450,6 +1504,7 @@ function crFit() {
 function crDraw() {
   const cv = $("#crCanvas"); if (!cv || !cv.clientWidth) return; const W = cv.clientWidth, H = cv.clientHeight, seen = new Set();
   CRDOC.pieces.forEach((L, i) => {
+    if (L.sound) return;
     let e = CREL.get(L); if (!e || e.parentNode !== cv) { e = document.createElement("div"); e.className = "it mo"; cv.insertBefore(e, $("#crRzh")); CREL.set(L, e); }
     e.onpointerdown = ev => crDrag(ev, L, e); seen.add(e);
     const on = CRT >= L.rt0 && CRT <= L.rt1; e.style.display = on ? "" : "none"; e.style.zIndex = 10 + i; e.classList.toggle("sel", CRPICK === L);
@@ -1457,9 +1512,11 @@ function crDraw() {
     else e._motionBox?._asset?.pause?.();
   });
   cv.querySelectorAll(".it").forEach(e => { if (!seen.has(e)) e.remove(); });
+  syncTemplateSounds(CRDOC.pieces, CRT, !!CRRAF && CROPEN);
   crPlaceRzh(); crKeyframeGuides(); crSyncBar();
 }
 function crRun(on) {
+  if (!on && CROPEN) syncTemplateSounds([], 0, false);
   const was = CRRAF; cancelAnimationFrame(CRRAF); CRRAF = 0; if (!on && was && CRPICK && CRPICK.kf) renderCrInsp();
   if (on) {
     if (CRT >= CRDOC.len - .001) CRT = 0; let last = performance.now();
@@ -1580,6 +1637,11 @@ function renderCrInsp() {
   const el = $("#crInsp"); if (!el || CRTAB == "library") return; if (CRPICK && !CRDOC.pieces.includes(CRPICK)) CRPICK = null; const L = CRPICK;
   const pcs = L ? `<h3>${esc(crName(L))}</h3>` : "";  // the pieces themselves are listed in the layers under the canvas
   const keys = `<h4>Keys</h4><div class="note">${[["play", "play"], ["frameBack", "frame back"], ["frameFwd", "frame forward"], ["prevCut", "previous start / end / ◆"], ["nextCut", "next one"], ["cut", "split the picked piece"], ["del", "remove it"], ["undo", "undo"], ["redo", "redo"], ["zin", "zoom the layers in"], ["zout", "out"]].map(([k, n]) => `<b>${kn(k)}</b> ${n}`).join(" · ")} · <b>Esc</b> back to the editor. The same keys as the timeline (change them in Keys).</div>`;
+  if (L?.sound) {
+    el.innerHTML = pcs + `<p>Source duration ${L.sound.duration.toFixed(2)} s</p><p>Trimmed duration ${(L.rt1-L.rt0).toFixed(2)} s</p><button id="crDeleteSound">Remove sound</button>`;
+    $("#crDeleteSound").onclick = () => crRemove(L);
+    renderCrLayers(); return;
+  }
   if (!L) { el.innerHTML = (CRDOC.pieces.length ? `<h3>Nothing picked</h3><div class="note">Click a piece on the canvas or its layer under the canvas to change it. Drag it to move it, drag the blue corner to resize it, double-click text to retype it. The top layer is in front.</div>`
     : `<h3>Empty canvas</h3><div class="note">Click a text animation, a motion graphic or particles on the left to put it on the canvas.</div>`) + keys; return crBindInsp(el, null); }
   const m = MOLIB.find(x => x.id == L.anim), sc = isScene(L), sh = isShape(L), len = CRDOC.len, rng = (lab, k, obj, ex) => ctl(lab, k, obj, "r", ex);
@@ -1654,9 +1716,20 @@ function crKfPanel(L) {
 // ---- layers under the canvas: one thin row per piece (top row = in front), a bar from its start to its end with its ◆ on it.
 // Drag a bar to move it in time, drag its ends to trim it, click a row to pick it, click the empty track to move the playhead.
 const CRLBL = 118;  // width of the names column, px
+function crWave(piece) {
+  if (!piece.sound) return "";
+  const {peaks,duration} = piece.sound, start = piece.sourceOffset || 0;
+  const width = (piece.rt1-piece.rt0)*peaks.length/duration;
+  const max = Math.max(1,...peaks);
+  const bars = peaks.map((peak,i)=>{
+    const height = Math.max(1,90*peak/max);
+    return `M${i+.5} ${50-height/2}v${height}`;
+  }).join("");
+  return `<svg aria-hidden="true" preserveAspectRatio="none" viewBox="${start*peaks.length/duration} 0 ${width} 100" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"><path d="${bars}" fill="none" stroke="currentColor" stroke-width="1"/></svg>`;
+}
 function renderCrLayers() {
   const box = $("#crLayers"); if (!box) return; const len = CRDOC.len, ps = CRDOC.pieces;
-  const cls = p => isParticle(p) ? "pfx" : isShape(p) ? "shp" : isScene(p) ? "scn" : "";
+  const cls = p => p.sound ? "sfx" : isParticle(p) ? "pfx" : isShape(p) ? "shp" : isScene(p) ? "scn" : "";
   const rw = `width:calc(${CRLBL + 6}px + (100% - ${CRLBL + 6}px) * ${CRLZ})`;  // zoomed in, the rows grow wider and the strip scrolls sideways (names stay put)
   const width = Math.max(1, box.clientWidth - CRLBL - 6) * CRLZ;
   const step = [.1, .25, .5, 1, 2, 5, 10, 15, 30].find(t => t * width / len >= 60) || len;
@@ -1666,7 +1739,7 @@ function renderCrLayers() {
   const ruler = `<div class="crly crruler" style="${rw}"><div class="lb">Timeline</div><div class="tr" id="crRulerTrack" title="Click or drag to scrub">${ticks}<button type="button" id="crLyGrab" aria-label="Playhead" title="Drag the playhead"></button></div></div>`;
   box.onwheel = e => { if (e.ctrlKey) { e.preventDefault(); crZoom(e.deltaY < 0 ? 1.25 : .8); } };
   box.innerHTML = ruler + ps.map((p, i) => [p, i]).reverse().map(([p, i]) => `<div class="crly ${p === CRPICK ? "on" : ""}" data-ly="${i}" style="${rw}"><div class="lb" title="${esc(crName(p))}">${esc(crName(p))}</div><div class="tr">
-      <div class="bk ${cls(p)}" style="left:${p.rt0 / len * 100}%;width:${(p.rt1 - p.rt0) / len * 100}%"><i class="l"></i><i class="r"></i>${(p.kf || []).map((k, j) => `<b data-kf="${j}" style="left:${k.t / Math.max(.01, p.rt1 - p.rt0) * 100}%" title="${k.t.toFixed(2)} s">◆</b>`).join("")}</div></div></div>`).join("")
+      <div class="bk ${cls(p)}" style="left:${p.rt0 / len * 100}%;width:${(p.rt1 - p.rt0) / len * 100}%">${crWave(p)}<i class="l"></i><i class="r"></i>${(p.kf || []).map((k, j) => `<b data-kf="${j}" style="left:${k.t / Math.max(.01, p.rt1 - p.rt0) * 100}%" title="${k.t.toFixed(2)} s">◆</b>`).join("")}</div></div></div>`).join("")
     + `<div id="crLyPh"></div>`;
   $("#crLyPh").style.height = box.scrollHeight + "px";
   const seek = clientX => {
@@ -1700,13 +1773,25 @@ function renderCrLayers() {
       // Stop playback without rebuilding the timeline while this bar holds the pointer.
       cancelAnimationFrame(CRRAF); CRRAF = 0; crDraw();
       const mode = ev.target.classList.contains("l") ? "l" : ev.target.classList.contains("r") ? "r" : "m", tw = tr.clientWidth, a0 = p.rt0, b0 = p.rt1, x0 = ev.clientX, snap = v => Math.round(v * 20) / 20;
+      const offset = p.sourceOffset || 0;
       let moved = false;
       bk.setPointerCapture(ev.pointerId);
       bk.onpointermove = m => {
         if (!moved && Math.abs(m.clientX - x0) < 3) return;
         moved = true;
         const dt = (m.clientX - x0) / tw * len;
-        if (mode == "m") { const s = Math.min(len - b0, Math.max(-a0, snap(dt))); p.rt0 = +(a0 + s).toFixed(2); p.rt1 = +(b0 + s).toFixed(2); }
+        if (p.sound) {
+          const min = Math.min(.05,b0-a0);
+          if (mode === "l") {
+            p.rt0 = Math.min(b0-min, Math.max(0,a0-offset,snap(a0+dt)));
+            p.sourceOffset = offset + p.rt0-a0;
+          } else if (mode === "r") p.rt1 = Math.min(len,a0+p.sound.duration-offset,Math.max(a0+min,snap(b0+dt)));
+          else {
+            const shift = Math.min(len-b0,Math.max(-a0,snap(dt)));
+            p.rt0 = a0+shift; p.rt1 = b0+shift;
+          }
+          bk.querySelector("svg").setAttribute("viewBox",[(p.sourceOffset||0)*p.sound.peaks.length/p.sound.duration,0,(p.rt1-p.rt0)*p.sound.peaks.length/p.sound.duration,100].join(" "));
+        } else if (mode == "m") { const s = Math.min(len - b0, Math.max(-a0, snap(dt))); p.rt0 = +(a0 + s).toFixed(2); p.rt1 = +(b0 + s).toFixed(2); }
         else if (mode == "l") p.rt0 = +Math.min(b0 - .1, Math.max(0, snap(a0 + dt))).toFixed(2);
         else p.rt1 = +Math.min(len, Math.max(a0 + .1, snap(b0 + dt))).toFixed(2);
         bk.style.left = p.rt0 / len * 100 + "%"; bk.style.width = (p.rt1 - p.rt0) / len * 100 + "%"; crDraw();
@@ -1724,7 +1809,7 @@ function renderCrLayers() {
 function crKfGo(L, i) { crRun(false); CRT = Math.min(CRDOC.len, L.rt0 + L.kf[i].t); crDraw(); renderCrInsp(); }
 function parentSelector(L) {
   const options = CRDOC.pieces.map((p,i) => {
-    if (p === L || STICK.chain(p,CRDOC.pieces).some(link => link.parent === L)) return "";
+    if (p.sound || p === L || STICK.chain(p,CRDOC.pieces).some(link => link.parent === L)) return "";
     const selected = p.pieceId && p.pieceId === L.stickTo ? "selected" : "";
     return `<option value="${i}" ${selected}>Layer ${i+1} · ${esc(crName(p))}</option>`;
   }).join("");
@@ -1837,7 +1922,7 @@ function chooseTemplateCategory(title, category = "", name) {
       ${categories.map((group, i) => `<option value="${i}" ${group === category ? "selected" : ""}>${esc(group)}</option>`).join("")}
       <option value="new">New category…</option></select></div>
     <div class="row" id="templateNewRow" style="display:none"><label for="templateNew">New category</label><input id="templateNew" maxlength="60"></div>
-    ${full ? '<p class="note">My library is full. Choose a template to replace.</p>' : ""}
+    ${full ? '<p class="note">My Templates is full. Choose a template to replace.</p>' : ""}
     <div class="row"><button type="submit" class="on" ${full ? "disabled" : ""}>Save</button>
     ${saving ? `<button type="button" id="templateReplace" ${canReplace ? "" : "disabled"}>Replace existing template</button>` : ""}
     <button type="button" id="templateCancel">Cancel</button></div></form>
@@ -1907,10 +1992,10 @@ async function crSend(asCopy = false) {
   }
   if (CRDOC.pieces.length > 40) return toast("A template can include up to 40 layers.");
   const selected = !asCopy && CREDT && PICKS.find(item => item.id === CREDT.id);
-  if (!asCopy && CREDT && !selected) return toast("This template is no longer in My library.");
+  if (!asCopy && CREDT && !selected) return toast("This template is no longer in My Templates.");
   CRPENDING = true;
   try {
-    const details = selected ? {replace: selected} : await chooseTemplateCategory("Save template to My library", "", CRDOC.pieces.map(crName).join(" + ").slice(0, 80));
+    const details = selected ? {replace: selected} : await chooseTemplateCategory("Save template to My Templates", "", CRDOC.pieces.map(crName).join(" + ").slice(0, 80));
     if (!details) return;
     const target = details.replace;
     const doc = structuredClone(CRDOC);
@@ -1924,61 +2009,72 @@ async function crSend(asCopy = false) {
       CRBASE = saved;
       try { localStorage.setItem("creation-checkpoint", CRBASE); } catch (e) {}
     }
-    toast(target && asCopy ? "Replaced " + entry.name + " in My library." : "Saved in My library.");
+    if (CROPEN) renderCreation();
+    toast(target && asCopy ? "Replaced " + entry.name + " in My Templates." : "Saved in My Templates.");
   } catch (err) { toast(err.message); }
   finally { CRPENDING = false; }
 }
 function crEditTemplate(item) {
-  CREDT = {id: item.id, draft: JSON.stringify(CRDOC), saved: JSON.stringify(item.doc), previous: item.doc};
-  CRT = 0; crRestoreDoc(CREDT.saved); openCreation("graphics");
+  if (CRPENDING || (CREDT && JSON.stringify(CRDOC) !== CREDT.saved && !confirm("Discard unsaved changes and edit this template?"))) return;
+  crRun(false);
+  CREDT = {id: item.id, draft: CREDT ? CREDT.draft ?? CREDT.saved : JSON.stringify(CRDOC), saved: JSON.stringify(item.doc), previous: item.doc};
+  CRT = 0; crRestoreDoc(CREDT.saved); openCreation("picks");
 }
-// ---------------------------------------------------------------- main screen: My library (what Creation sent)
+// ---------------------------------------------------------------- main screen: My Templates (what Creation sent)
 function renderMotionPanel() {
   if (MOLIBOPEN && !CROPEN) return openCreation("library");
   const key = [CROPEN, CRTAB, MOLIBOPEN, MOSAMPLE, JSON.stringify(MOLIB), JSON.stringify(STACKS), JSON.stringify(PICKS)].join("|"); if (key === MOKEY) return; MOKEY = key;
   if (CROPEN) renderCreation(); else renderMyLib();
 }
 async function savePicks(items, requiredId) {
-  PICKS = (await api("/api/ed/mylib", {items})).items;
+  PICKS = (await api("/api/ed/mylib", {items, previous:PICKS})).items;
   if (requiredId && !PICKS.some(item => item.id === requiredId)) throw new Error("This template exceeded the library's size limit.");
 }
 // a small frame of a creation for its card: the moment everything is in; hovering plays it
 function crMini(host, doc, W, H) {
   host.innerHTML = ""; const fr = document.createElement("div"); fr.style.cssText = `position:relative;flex:none;width:${W}px;height:${H}px;overflow:hidden;background:${CRBG[doc.bg] || "#000"}`; host.appendChild(fr);
   const els = new Map(doc.pieces.map(p => { const e = document.createElement("div"); e.className = "it mo"; e.style.cssText = "position:absolute;transform:translate(-50%,-50%);pointer-events:none"; fr.appendChild(e); return [p, e]; }));
-  const draw = (t, playing = false) => doc.pieces.forEach((p, i) => { const e = els.get(p), on = t >= p.rt0 && t <= p.rt1; e.style.display = on ? "" : "none"; e.style.zIndex = i; if (on) drawMotion(p, e, t, H, {W, kt: t - p.rt0, tot: p.rt1 - p.rt0, sel: false, playing, pieces:doc.pieces}); else e._motionBox?._asset?.pause?.(); });
+  const draw = (t, playing = false) => doc.pieces.forEach((p, i) => { if (p.sound) return; const e = els.get(p), on = t >= p.rt0 && t <= p.rt1; e.style.display = on ? "" : "none"; e.style.zIndex = i; if (on) drawMotion(p, e, t, H, {W, kt: t - p.rt0, tot: p.rt1 - p.rt0, sel: false, playing, pieces:doc.pieces}); else e._motionBox?._asset?.pause?.(); });
   const hero = Math.max(0, Math.min(doc.len - .01, Math.max(...doc.pieces.map(p => p.rt0 + (p.d || 1) + .15)), ...doc.pieces.filter(p => p.out).map(p => p.rt1 - MOCORE.outLen(p) - .02)));
   let raf = 0; draw(hero);
   return {play() { cancelAnimationFrame(raf); const t0 = performance.now(); const step = now => { const t = (now - t0) / 1000 % (doc.len + .6); draw(Math.min(t, doc.len),t < doc.len); raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); },
     stop() { cancelAnimationFrame(raf); draw(hero); }};
 }
-function renderMyLib() {
-  const s = $("#sideMo"); MLPREV.forEach(p => p.stop()); MLPREV = [];
+function renderMyLib(s = $("#sideMo")) {
+  const creation = s.id === "crList"; MLPREV.forEach(p => p.stop()); MLPREV = [];
   const grouped = [...templateCategories(), ""].map(category => {
     const items = PICKS.filter(item => (item.category || "") === category);
     if (!items.length) return "";
     return `<section class="mlgroup"><div class="mlgroup-head"><h4>${esc(category || "Uncategorised")}</h4>
-      ${category ? `<button data-rename-category="${esc(category)}">Rename</button>` : ""}</div><div class="mlg">
+      ${category ? `<button data-rename-category="${esc(category)}">Rename</button><button data-remove-category="${esc(category)}">Remove folder</button>` : ""}</div><div class="mlg">
       ${items.map(pk => `<div class="crc" data-pk="${esc(pk.id)}" title="Click to add it at the red line"><div class="mps"></div><div class="mpn"><span>${esc(pk.name)}</span></div>
         <div class="mlactions"><button class="mlx" data-move>Move</button></div>${cardActions(pk.name)}</div>`).join("")}
       </div></section>`;
   }).join("");
-  s.innerHTML = `<div class="mlhead"><h3>My library</h3><button id="createBtn2" class="on">Open Creation</button></div>${templatePath(TPLPATH.picks)}` +
+  s.innerHTML = `<div class="mlhead"><h3>My Templates</h3>${creation ? "" : '<button id="createBtn2" class="on">Open Creation</button>'}</div>${templatePath(TPLPATH.picks)}` +
     (PICKS.length ? grouped : '<div class="note">Save a template from Creation to see it here.</div>');
-  $("#createBtn2").onclick = () => openCreation();
+  if (!creation) s.querySelector("#createBtn2").onclick = () => openCreation("picks");
   const H = 150, W = Math.round(H * P.width / P.height);
   s.querySelectorAll("[data-pk]").forEach(c => {
     const pk = PICKS.find(x => x.id == c.dataset.pk), mini = crMini(c.querySelector(".mps"), pk.doc, W, H); MLPREV.push(mini);
     c.onmouseenter = () => mini.play(); c.onmouseleave = () => mini.stop();
-    c.onclick = ev => { if (!ev.target.closest("button")) addPick(pk); };
+    c.onclick = ev => { if (ev.target.closest("button")) return;
+      if (creation) crPut(structuredClone(pk.doc.pieces), CRT, pk.doc.len);
+      else addPick(pk); };
     c.querySelector("[data-edit]").onclick = () => crEditTemplate(pk);
     c.querySelector("[data-move]").onclick = async () => {
       const chosen = await chooseTemplateCategory("Move " + pk.name, pk.category || "");
       if (chosen && chosen.category !== (pk.category || "")) await updateLibrary(items => items.map(item => item.id === pk.id ? {...item, category: chosen.category} : item));
     };
     c.querySelector("[data-remove]").onclick = async () => {
-      if (confirm("Remove '" + pk.name + "' from My library?")) await updateLibrary(items => items.filter(item => item.id !== pk.id));
+      if (CROPEN && CREDT?.id === pk.id) return toast("Finish editing this template before removing it.");
+      if (confirm("Remove '" + pk.name + "' from My Templates?")) await updateLibrary(items => items.filter(item => item.id !== pk.id));
     };
+  });
+  s.querySelectorAll("[data-remove-category]").forEach(button => button.onclick = async () => {
+    const category = button.dataset.removeCategory;
+    if (confirm("Remove the folder '" + category + "' and move its templates to Uncategorised?"))
+      await updateLibrary(items => items.map(item => item.category === category ? {...item, category: ""} : item));
   });
   s.querySelectorAll("[data-rename-category]").forEach(button => button.onclick = async () => {
     const old = button.dataset.renameCategory, next = prompt("Rename category", old)?.trim().slice(0, 60);
@@ -1998,7 +2094,7 @@ async function updateLibrary(update) {
 function addPick(pk) {
   const pieces = structuredClone(pk.doc.pieces);
   if (!pieces.length) return;
-  const first = Math.min(...pieces.map(p => p.rt0));
+  const first = pieces.some(p=>p.sound) ? 0 : Math.min(...pieces.map(p => p.rt0));
   for (const p of pieces) {
     p.rt0 -= first; p.rt1 -= first;
     if (isScene(p) && !p.words) p.words = SCENE_CORE.words(MOLIB.find(m => m.id === p.anim).code);
@@ -2015,6 +2111,7 @@ function templateControls(group) {
   const fields = group.pieces.map((p, i) => {
     const area = (text, slot) => `<label class="row">Text ${++nText}<textarea data-piece="${i}" ${slot == null ? "" : `data-slot="${slot}"`}>${esc(text ?? "")}</textarea></label>`;
     const color = (label, value, key) => `<label class="row">${label}<input type="color" data-piece="${i}" data-paint="${key}" value="${esc(value)}"></label>`;
+    if (p.sound) return `<div class="row"><label>SFX</label><span>${esc(p.sound.name)}</span></div>`;
     if (p.media) return `<div class="row"><label>${p.media.kind === "video" ? "Video" : "Image"}</label><span>${esc(p.media.name)}</span></div>`;
     if (p.shape) {
       const label = "Graphic " + ++nGraphic;
@@ -2073,7 +2170,7 @@ function motionStyles(L) {
   const m = MOLIB.find(item => item.id === L.anim);
   if (!m) return "";
   const styles = visibleMotions().filter(item => item.styleOf === (m.styleOf || m.id));
-  return `<div class="row"><button id="saveMotionStyle" title="Keeps this animation with its look, placement and word settings. It then shows under My saved in Creation.">Save to My saved…</button>
+  return `<div class="row"><button id="saveMotionStyle" title="Keeps this animation with its look, placement and word settings. It then shows under Text animations in Creation.">Save animation style…</button>
     ${styles.length ? `<select id="applyMotionStyle" aria-label="Apply saved motion style"><option value="">Apply saved style…</option>${styles.map(item => `<option value="${esc(item.id)}">${esc(item.styleName)}</option>`).join("")}</select>` : ""}</div>`;
 }
 function applyMotionStyle(L, item) {
@@ -2176,7 +2273,7 @@ function bindMotion(s, L) {
     try {
       MOLIB = (await api("/api/ed/motionlib", {items})).items;
       MOFOCUS = style.id; renderSide();
-      toast("Saved. It is under My saved in Creation.");
+      toast("Saved under Text animations in Creation.");
     } catch (err) {
       toast(err.message);
     } finally {
@@ -2225,7 +2322,7 @@ function renderMoLib(s) {
   };
   const hidden = MOLIB.filter(m => m.hidden);
   s.innerHTML = `<button id="molibx">Back to animations</button>` + group("text", "Text animations") + group("graphic", "Motion graphics") + group("scene", "Scenes")
-    + [ ["Stacks", STACKS, TPLPATH.stacks], ["My library", PICKS, TPLPATH.picks] ].map(([title, items, path]) => items.length ? `<h3>${title}</h3>${items.map(m => `<div class="mli"><div class="tplinfo"><b>${esc(m.name)}</b>${templatePath(path)}</div></div>`).join("")}` : "").join("")
+    + [ ["Stacks", STACKS, TPLPATH.stacks], ["My Templates", PICKS, TPLPATH.picks] ].map(([title, items, path]) => items.length ? `<h3>${title}</h3>${items.map(m => `<div class="mli"><div class="tplinfo"><b>${esc(m.name)}</b>${templatePath(path)}</div></div>`).join("")}` : "").join("")
     + (hidden.length ? `<details><summary>Removed templates (${hidden.length})</summary>${hidden.map(m => `<div class="mli" data-id="${esc(m.id)}"><div class="tplinfo"><b>${esc(m.name)}</b>${templatePath(m.sourcePath)}</div><button data-a="restore">Restore</button></div>`).join("")}</details>` : "")
     + '<div id="expstat"></div>';
   renderExp(); $("#molibx").onclick = () => { MOLIBOPEN = false; CRTAB = "text"; renderCreation(); };
@@ -2378,6 +2475,7 @@ async function saveTrans(L) {
   TRANS = (await api("/api/ed/translib", {items: [...TRANS.filter(x => x.path != L.path), {...item, name}]})).items; toast("Saved to the transition library");
 }
 // the preview plays a sound from its start point while the picture is playing, and keeps it in step
+vid.addEventListener("pause", () => { if (!CROPEN) syncTemplateSounds([],0,false); });
 function sfxSync(map, L, path, start, len, vol, t) {
   let a = map.get(L);
   if (!path) { if (a) a.pause(); return; }
