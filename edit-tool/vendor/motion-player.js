@@ -13,7 +13,7 @@ function drawTemplateMotion(L, e, t, H, cx, m, loadMotionFonts, toast) {
   if (m && m.kind == "scene") return drawScene(L, e, t, H, m, cx, loadMotionFonts, toast);
   const code = m ? m.code : "", fixed = !!(m && m.fixed), d = fixed ? 1 : L.d || 1, W = cx.W;
   const look = MOCORE.appearance(L, m?.stackPreset);
-  const key = JSON.stringify([L.wght, L.grad, L.color2, L.gang, L.gpos, L.text, L.upper, L.font, L.size, L.color, L.stroke, L.scolor, look.shadow, L.bg, L.pad, L.maxw, L.autoWidth, L.align, L.lh, L.accent, look.stack, L.allWordStyle, L.wordStyles, L.shape, L.sw, L.sh, L.fill, L.bd, L.bdc, L.rad, L.op, L.eo, L.ea, L.textEase, L.textEaseStrength, L.out, L.od, L.kf, L.kax, L.kay, code, fixed, d, H, W]);
+  const key = JSON.stringify([L.wght, L.grad, L.color2, L.gang, L.gpos, L.text, L.upper, L.font, L.size, L.color, L.stroke, L.scolor, look.shadow, L.bg, L.pad, L.maxw, L.autoWidth, L.align, L.lh, L.accent, look.stack, L.allWordStyle, L.wordStyles, L.shape, L.sw, L.sh, L.fill, L.bd, L.bdc, L.rad, L.op, L.eo, L.ea, L.placeScale, L.textEase, L.textEaseStrength, L.out, L.od, L.kf, L.kax, L.kay, code, fixed, d, H, W]);
   if (e._k != key) {
     e._k = key; e.innerHTML = ""; loadMotionFonts(MOCORE.fonts(L)); const {box, chars, words} = MOCORE.build(look, W, H, fixed), wr = MOCORE.wraps(box, L);
     e.appendChild(wr.top); e._motionBox = box; e._keyframeBox = wr.kf; e._motionDuration = d;

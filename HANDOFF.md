@@ -3,11 +3,11 @@
 ## Install the update on Windows
 
 1. Close both PT tools and their server windows.
-2. Save **PT-Auto-Edit-Creation-and-Clipping.zip** in **Downloads**. Right-click it, choose **Extract All** and accept **Downloads\PT-Auto-Edit-Creation-and-Clipping** as the destination. Open that extracted folder to find this handoff, the Git bundle and **Update-files**.
+2. Save **PT-Auto-Edit-Creation-Scale.zip** in **Downloads**. Right-click it, choose **Extract All** and accept **Downloads\PT-Auto-Edit-Creation-Scale** as the destination. Open that extracted folder to find this handoff, the Git bundle and **Update-files**.
 3. Open your existing **PT-Auto-Edit** folder, the one containing **Edit Tool.bat**, **Livestream Clip Tool.bat**, **edit-tool** and **clip-tool**. If you cloned this folder from GitHub, open PowerShell here and run:
 
 ```powershell
-git fetch "$env:USERPROFILE\Downloads\PT-Auto-Edit-Creation-and-Clipping\PT-Auto-Edit-Motions.bundle" feat/transcript-motions
+git fetch "$env:USERPROFILE\Downloads\PT-Auto-Edit-Creation-Scale\PT-Auto-Edit-Motions.bundle" feat/transcript-motions
 git merge --no-edit FETCH_HEAD
 ```
 
@@ -31,6 +31,8 @@ In **Clip Tool**, choose a Short and pause on a kept part of the narration. Open
 - **Music → Choose music folder** assigns a local track to each clip. The folder accepts MP3, WAV, M4A, AAC, FLAC, OGG and Opus files at its top level. Each clip keeps its assigned track between preview and export. Use **Change track**, the per-clip volume or the on/off switch. Use **Use folder for new projects** to automate future streams. The initial level is 16% of the voice-controlled backing track. The first preview prepares the backing audio from the kept segments. A missing source file can be replaced by choosing the folder again.
 
 ### Creation controls
+
+Select a motion graphic or word animation and open **Place → Scale**. Drag the percentage left or right, or click it and type a value between 5% and 500%. At 100% the layer uses its authored size. This scales the whole layer, including its outline and the relative styling of individual words. The Scale field applies throughout the layer. Keyframe scale still animates relative to it. Saved templates carry their scale into the Editor and Clip Tool.
 
 Under **Creation → Text animation → Entrance**, select **Smooth**, **Elastic** or **Bounce** below the Animation dropdown. Drag or type **Entrance strength** from 0% (linear) to 100% (full curve). **Preset** restores the template’s authored easing. These controls affect the entrance. Keyframes and exits have their own controls. Save a template to carry its entrance into the Editor and Clip Tool.
 

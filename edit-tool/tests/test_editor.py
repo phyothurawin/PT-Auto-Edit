@@ -296,6 +296,9 @@ def test_moving_text_is_rendered_frame_by_frame_and_cached(tmp_path, monkeypatch
         return np.asarray(Image.open(out).convert("L"), dtype=int).sum()
     early, late, end = grab(.1), grab(1.5), grab(2.8)
     assert early < late * .6 and late == end  # the text grows in, then the last frame stays
+    L["placeScale"] = 1.5
+    assert editor.motion_clips(p)[id(L)][0] != folder
+    assert grab(1.6) == pytest.approx(late * 1.5**2, rel=.08)
 
 
 def test_editor_page_has_no_garbled_characters():

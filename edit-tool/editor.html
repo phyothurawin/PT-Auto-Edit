@@ -1100,9 +1100,9 @@ const sceneLabels = (L, colors) => { const m = MOLIB.find(x => x.id == L.anim); 
 const sceneColors = L => { const m = MOLIB.find(x => x.id == L.anim); return L.colors || (m ? SCENE_CORE.colors(m.code) : []); };
 const hex6 = c => /^#[0-9a-f]{3}$/i.test(c) ? "#" + [...c.slice(1)].map(x => x + x).join("") : String(c).slice(0, 7);
 function sceneWordRows(L) { const lb = sceneLabels(L); return (L.words || []).map((w, i) => `<div class="row"><label>${esc(lb[i] || "Word " + (i + 1))}</label><input data-sw="${i}" value="${esc(w)}"></div>`).join(""); }
-function sceneLook(L) {
+function sceneLook(L, showSize = true) {
   const cs = sceneColors(L), lb = sceneLabels(L, true);
-  return ctl("Size", "sc", {sc: L.sc ?? 1}, "r", 'min=".2" max="2" step=".01"') + (cs.length ? `<h4>Colours</h4>` + cs.map((c, i) => `<div class="row"><label>${esc(lb[i] || "Colour " + (i + 1))}</label><input type="color" data-scc="${i}" value="${esc(hex6(c))}"></div>`).join("") : "");
+  return (showSize ? ctl("Size", "sc", {sc: L.sc ?? 1}, "r", 'min=".05" max="5" step=".01"') : "") + (cs.length ? `<h4>Colours</h4>` + cs.map((c, i) => `<div class="row"><label>${esc(lb[i] || "Colour " + (i + 1))}</label><input type="color" data-scc="${i}" value="${esc(hex6(c))}"></div>`).join("") : "");
 }
 function bindSceneColors(root, L, done) { root.querySelectorAll("[data-scc]").forEach(i => i.oninput = () => { L.colors = sceneColors(L).slice(); L.colors[+i.dataset.scc] = i.value; done(); }); }
 function sceneWords(L) { return `<h4>Words</h4><div class="note">Double-click the scene on the video to retype them.</div>` + sceneWordRows(L) + sceneLook(L) + '<div id="motionWordControls"></div>'; }
@@ -1155,8 +1155,8 @@ function setLayerField(L, key, value) {
   L[key] = value;
 }
 // "Make default" in Creation: the look a new piece starts with, per kind (text, shape, and each particle effect), kept in this browser
-const CRDEFKEYS = {text: ["textEase", "textEaseStrength", "font", "size", "color", "grad", "color2", "gang", "gpos", "stroke", "scolor", "shadow", "upper", "maxw", "autoWidth", "align", "lh", "allWordStyle", "d", "out", "od"],
-  shape: ["shape", "sw", "sh", "fill", "bd", "bdc", "rad", "op", "eo", "ea", "d", "out", "od"], pfx: ["fill", "sw", "sh", "op", "d", "out", "od"]};
+const CRDEFKEYS = {text: ["placeScale", "textEase", "textEaseStrength", "font", "size", "color", "grad", "color2", "gang", "gpos", "stroke", "scolor", "shadow", "upper", "maxw", "autoWidth", "align", "lh", "allWordStyle", "d", "out", "od"],
+  shape: ["placeScale", "shape", "sw", "sh", "fill", "bd", "bdc", "rad", "op", "eo", "ea", "d", "out", "od"], pfx: ["placeScale", "fill", "sw", "sh", "op", "d", "out", "od"]};
 let CRDEF = (() => { try { return JSON.parse(localStorage.getItem("creation-defaults")) || {}; } catch (e) { return {}; } })();
 const crDefKey = L => isParticle(L) ? L.anim : isShape(L) ? "shape" : "text", crDefKind = L => isParticle(L) ? "pfx" : isShape(L) ? "shape" : "text";
 function crSetDefault(L, on) {
@@ -1541,7 +1541,7 @@ function renderCrInsp() {
     : sh ? `<h4>Shape</h4><div class="btns">${SHAPES.map(([k, n]) => `<button data-shp="${k}" class="${geometry.shape == k ? "on" : ""}">${n}</button>`).join("")}</div>
       ${ctl("Color", "fill", L, "color")}${rng("Opacity", "op", {op: L.op ?? 1}, 'min="0" max="1" step=".01"')}${rng("Width", "sw", geometry, 'min=".03" max="1.2" step=".005"')}${rng("Height", "sh", geometry, 'min=".01" max="1.8" step=".005"')}
       ${geometry.shape == "rounded" ? rng("Corners", "rad", geometry, 'min="0" max=".5" step=".01"') : ""}${rng("Outline", "bd", {bd: L.bd || 0}, 'min="0" max=".03" step=".001"')}${ctl("Outline color", "bdc", L, "color")}`
-    : sc ? `<h4>Words</h4><div class="note">Double-click the scene on the canvas to retype them.</div>` + sceneWordRows(L) + sceneLook(L)
+    : sc ? `<h4>Words</h4><div class="note">Double-click the scene on the canvas to retype them.</div>` + sceneWordRows(L) + sceneLook(L, false)
     : `<h4>Text</h4>${ctl("Words", "text", L, "area")}${ctl("Font", "font", L, "font")}${wghtCtl(L)}${motionNumber("size", L)}
       ${ctl("Color", "color", L, "color")}${ctl("Gradient", "grad", L, "chk")}${L.grad ? ctl("Color 2", "color2", {color2: L.color2 || "#ffd400"}, "color") + motionNumber("gang", L) + motionNumber("gpos", L) + `<div class="note">Direction turns the blend (90 = left to right, 0 = bottom to top). Position moves where the two colours meet.</div>` : ""}
       ${ctl("Uppercase", "upper", L, "chk")}${motionNumber("stroke", L)}${ctl("Outline color", "scolor", L, "color")}
@@ -1554,7 +1554,8 @@ function renderCrInsp() {
       ${num("Starts at (s)", "rt0")}${num("Ends at (s)", "rt1")}
       ${!sc ? crKfPanel(L) : ""}
       ${sc ? "" : `<h4>Exit</h4>` + exitCtl(L)}
-      <h4>Place</h4>${positionControls(L)}`;
+      <h4>Place</h4>${positionControls(L)}
+      ${numberControl("Scale", "data-k", sc ? "sc" : "placeScale", (sc ? L.sc : L.placeScale) ?? 1, 5, 500, 1, "scrub", 100)}`;
   el.innerHTML = pcs + parentSelector(L) + look + shadowControls(L) + motion + (sh ? "" : "<div data-motion-words></div>") + `<h4>Layer order</h4>
     <div class="btns" role="group" aria-label="Layer order"><button id="crStepUp" aria-label="Move forward one layer" title="Move forward one layer">↑</button><button id="crStepDown" aria-label="Move back one layer" title="Move back one layer">↓</button><button id="crFront">To front</button><button id="crToBack">To back</button></div>
     <div class="btns" style="margin-top:12px"><button id="crDup">Duplicate</button><button id="crDel" style="border-color:#7a1f24">Remove</button></div>

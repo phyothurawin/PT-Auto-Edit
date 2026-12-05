@@ -602,7 +602,7 @@ def gradient_image(size, box, c1, c2, ang, pos):
 
 # ---------------------------------------------------------------- moving text (rendered frame by frame in headless Chrome, cached)
 SHADOW_KEYS = ("shadowOn", "shadowColor", "shadowOpacity", "shadowX", "shadowY", "shadowBlur")
-TEXT_KEYS = SHADOW_KEYS + ("text", "font", "size", "color", "stroke", "scolor", "shadow", "bg", "pad", "upper", "maxw", "autoWidth", "templateRate", "align", "lh", "accent", "stack", "allWordStyle", "wordStyles",
+TEXT_KEYS = SHADOW_KEYS + ("text", "font", "size", "color", "stroke", "scolor", "shadow", "bg", "pad", "upper", "maxw", "autoWidth", "templateRate", "placeScale", "align", "lh", "accent", "stack", "allWordStyle", "wordStyles",
              "wght", "grad", "color2", "gang", "gpos", "shape", "sw", "sh", "fill", "bd", "bdc", "rad", "op", "eo", "ea", "textEase", "textEaseStrength", "out", "od", "kf", "kax", "kay", "rot", "tps", "tpe", "mb")  # kax / kay: keyframe pivot within the layer
 
 
@@ -616,7 +616,7 @@ def motion_clips(p, report=None, *, cache=None, library=None):
         if L["type"] != "motion" or L.get("off"): continue
         m = lib.get(L.get("anim"))
         if m is None:
-            if not L.get("stickBase") and not L.get("stickChain") and not L.get("shape") and not L.get("kf") and not L.get("autoWidth") and not L.get("allWordStyle") and not L.get("wordStyles") and L.get("shadowOn") is None: continue
+            if not L.get("stickBase") and not L.get("stickChain") and not L.get("shape") and not L.get("kf") and not L.get("autoWidth") and L.get("placeScale", 1) == 1 and not L.get("allWordStyle") and not L.get("wordStyles") and L.get("shadowOn") is None: continue
             m = {"code": ""}
         fixed = bool(m.get("fixed") or m.get("kind") == "scene")
         d = 1 if fixed else round(L.get("d") or 1, 3)

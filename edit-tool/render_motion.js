@@ -54,7 +54,7 @@ async function renderLinked(browser, job, item, vendorURL) {
       return right < left ? [0,0,1,1] : [left,top,right,bottom];
     },n,fps);
     const shadow = Math.max(Math.abs(layer.shadowX ?? .35), Math.abs(layer.shadowY ?? .55)) + 3*(layer.shadowBlur ?? .45);
-    const clip = cropBounds(bounds,W,H,Math.ceil(Math.max(.08*H,layer.shadowOn ? shadow*H/100 : 0)));
+    const clip = cropBounds(bounds,W,H,Math.ceil(Math.max(.08*H,layer.shadowOn ? shadow*H*(layer.placeScale ?? 1)/100 : 0)));
     for (let i=0;i<n;i++) {
       await page.evaluate(t=>drawAt(t),i/fps);
       await page.screenshot({path:path.join(item.out,String(i+1).padStart(4,"0")+".png"),clip,omitBackground:true});
@@ -71,7 +71,7 @@ async function renderLinked(browser, job, item, vendorURL) {
   try {
     for (const it of job.items) {
       const L = {...it.layer, x: .5, y: .5}, fixed = !!it.fixed, d = it.d || 1;
-      const shadowPad = L.shadowOn ? (Math.max(Math.abs(L.shadowX ?? .35), Math.abs(L.shadowY ?? .55)) + 3 * (L.shadowBlur ?? .45)) * H / 100 : 0;
+      const shadowPad = L.shadowOn ? (Math.max(Math.abs(L.shadowX ?? .35), Math.abs(L.shadowY ?? .55)) + 3 * (L.shadowBlur ?? .45)) * H * (L.placeScale ?? 1) / 100 : 0;
       fs.mkdirSync(it.out, {recursive: true}); for (const f of fs.readdirSync(it.out)) fs.unlinkSync(path.join(it.out, f));
       if (it.layer.stickChain?.length || it.layer.stickBase) { await renderLinked(b,job,it,V); continue; }
       if (it.scene) {
@@ -112,7 +112,7 @@ async function renderLinked(browser, job, item, vendorURL) {
       // it.total (seconds on screen) is only set when the layer has an exit or keyframes: then the frames run to the layer's end (entrance, hold, exit), else they stop after the entrance and the last one is held.
       const len = await page.evaluate(async (L, W, H, code, fixed, d, total, fps) => {
         await Promise.all([...document.fonts].map(f => f.load().catch(() => {})));
-        const e = document.getElementById("e"), {box, chars, words} = MOCORE.build(MOCORE.appearance(L, L.stackPreset), W, H, fixed), wr = total || L.grad || L.mb > 0 ? MOCORE.wraps(box, L) : {out: box, kf: box, top: box, mb: null}; e.appendChild(wr.top);
+        const e = document.getElementById("e"), {box, chars, words} = MOCORE.build(MOCORE.appearance(L, L.stackPreset), W, H, fixed), wr = MOCORE.wraps(box, L); e.appendChild(wr.top);
         e.style.filter = MOCORE.shadow(L, H);
         box.style.rotate = L.rot ? L.rot + "deg" : "";
         const tl = gsap.timeline({paused: true}); MOCORE.entrance(code, tl, {el: box, chars, words, d: fixed ? 1 : d, ease: MOCORE.easeFor(L)}, L);

@@ -5,7 +5,7 @@
       if (!L.shadowOn) return "";
       const color = /^#[0-9a-f]{6}$/i.test(L.shadowColor) ? L.shadowColor : "#000000";
       const channels = [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16)).join(",");
-      const px = (v, fallback) => ((v ?? fallback) * H / 100).toFixed(2) + "px";
+      const px = (v, fallback) => ((v ?? fallback) * H * (L.placeScale ?? 1) / 100).toFixed(2) + "px";
       const opacity = Math.min(100, Math.max(0, L.shadowOpacity ?? 65)) / 100;
       return `drop-shadow(${px(L.shadowX, .35)} ${px(L.shadowY, .55)} ${px(L.shadowBlur, .45)} rgba(${channels},${opacity}))`;
     },
@@ -110,7 +110,15 @@
     // The wrappers a layer is drawn in, outermost first: motion blur rig > keyframes (with the text gradient's filter) > exit > the layer itself.
     // Returns {top: what goes on the page, kf: what the keyframes move, out: what the exit moves, mb: the blur rig or null}.
     wraps(box, L) {
-      const out = L.out ? MOCORE.wrap(box) : box; let top = L.kf && L.kf.length ? MOCORE.wrap(out) : out;
+      // Keep the uniform placement scale independent of GSAP entrance, exit and keyframe transforms.
+      let placed = box;
+      if ((L.placeScale ?? 1) !== 1) {
+        placed = MOCORE.wrap(box);
+        placed.style.transform = `scale(${L.placeScale})`;
+        if (L.kf?.length) placed.style.transformOrigin = `${(L.kax ?? .5)*100}% ${(L.kay ?? .5)*100}%`;
+      }
+      const out = L.out ? MOCORE.wrap(placed) : placed;
+      let top = L.kf?.length ? MOCORE.wrap(out) : out;
       if (L.grad && !L.shape) { top = MOCORE.wrap(top); MOCORE.gradient(top, L, box._W || 1080, box._H || 1920); }
       const kf = top; let mb = null;
       if (L.mb > 0) { const inner = MOCORE.wrap(top), outer = MOCORE.wrap(inner); mb = MOCORE.blurRig(outer, inner); top = outer; }
