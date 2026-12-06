@@ -20,15 +20,9 @@ function motionCard() {
   const opts = (motionChoices || []).map(m => `<option value="${esc(m.id)}" ${m.id===motionChoice?"selected":""}>${esc(m.name)}</option>`).join("");
   const ready = motionChoice && D.words.length;
   const capacity = motionChoices?.find(x=>x.id===motionChoice)?.wordLimit;
-<<<<<<< HEAD
   return `<div class="pt-motions"><h4>My Templates</h4><label>Template <select aria-label="Motion template" onchange="motionChoice=this.value;motionDraft=null;drawFeature();paintMotions()">${opts}</select></label>
     <div class="row"><button onclick="browseMotions()">Refresh My Templates</button></div>
     ${motionChoices && !motionChoices.length ? '<p class="mu">Save a template in Creation to see it here.</p>' : ""}
-=======
-  return `<div class="pt-motions"><h4>Text animations at the playhead</h4><label>My Templates <select aria-label="Motion template" onchange="motionChoice=this.value;motionDraft=null;drawFeature();paintMotions()">${opts}</select></label>
-    <div class="row"><button onclick="browseMotions()">Refresh My Templates</button></div>
-    ${motionChoices && !motionChoices.length ? '<p class="mu">Save a text animation or motion graphic to My Templates in Creation.</p>' : ""}
->>>>>>> 378e9d3
     <p class="mu">${D.words.length ? `From the playhead, use up to ${capacity || 4} spoken word${capacity === 1 ? "" : "s"}.` : "Generate word timings in Transcript to place an animation."}</p>
     <div class="row"><button ${ready?"":"disabled"} onclick="useMotion(true)">Preview</button>
     <button class="go" ${ready?"":"disabled"} onclick="useMotion(false)">Add at playhead</button></div>
@@ -227,17 +221,12 @@ function paintMotions() {
   const show = D && CUR && D.p.mode === "vertical" && !$("#C").classList.contains("setup");
   const draft = show && motionDraft?.clip === CUR && DTAB === "motions" ? motionDraft : null;
   const items = show ? [...(D.motions?.[CUR] || []), ...(draft ? [draft.item] : [])] : [];
-<<<<<<< HEAD
-  const cueTime = show ? brollPreviewTime(flow(CUR), V().currentTime) : -1;
-  syncTemplateSounds(items.flatMap(item=>item.sounds || []),cueTime,show && cueTime >= 0 && !V().paused,V().playbackRate);
   const active = new Set(), grip = $("#motion-placement-grip");
   grip.hidden = true;
-=======
-  const active = new Set();
   const video = V();
-  clipSounds.sync(items.flatMap(item => item.layers), items.length ? brollPreviewTime(flow(CUR),video.currentTime) : -1,
+  const cueTime = show ? brollPreviewTime(flow(CUR),video.currentTime) : -1;
+  clipSounds.sync(items.flatMap(item => item.layers), cueTime,
     show && !HIST && !PLANV && !PANEL && !video.paused && !video.muted && !video.seeking, "t0", "t1", video.volume, video.playbackRate);
->>>>>>> 378e9d3
   if (items.length) {
     const v = V(), stage = overlay.parentElement;
     const scale = Math.min(stage.clientWidth/D.p.width, stage.clientHeight/D.p.height);

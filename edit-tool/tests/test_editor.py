@@ -543,6 +543,7 @@ def test_template_sound_import_trim_and_folder_delete(tmp_path, monkeypatch):
     assert creation_sound.asset_path(sound["asset"]).is_file()
     piece = {"type":"sound", "sound":sound, "in":.25, "rt0":1, "rt1":1.75, "vol":.4, "fadeIn":.2, "fadeOut":.3}
     item = {"id":"hit", "name":"Hit", "category":"Hits", "kind":"creation", "doc":{"len":1.75,"pieces":[piece]}}
+    monkeypatch.setattr(editor, "APPDATA", tmp_path / "legacy")
     monkeypatch.setattr(editor, "PICK_FILE", tmp_path / "my-library.json")
     saved = editor.save_one_pick(item, None)[0]
     assert saved["doc"]["pieces"][0] == piece

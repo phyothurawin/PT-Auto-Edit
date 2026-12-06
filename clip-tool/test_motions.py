@@ -60,13 +60,11 @@ class TranscriptMotionTest(unittest.TestCase):
         title = {"type":"motion", "anim":"", "rt0":0, "rt1":5, "text":"Title"}
         doc = {"len":5, "pieces":[sound, title]}
         self.assertEqual(motions.text_slots(doc, {}), [(1, None)])
-        visual, = motions.bind(doc, ["Go"], 10, 12, {})
+        cue, visual = motions.bind(doc, ["Go"], 10, 12, {})
         self.assertEqual(visual["text"], "Go")
-        cue, = motions.template_sounds(doc, 10, 12)
-        self.assertEqual((cue["t0"],cue["t1"],cue["sourceOffset"]), (10.4,12,.5))
-        cue, = motions.template_sounds(doc, 0, 10)
+        self.assertEqual((cue["t0"],cue["t1"],cue["in"]), (10.4,12,.5))
+        cue, _ = motions.bind(doc, ["Go"], 0, 10, {})
         self.assertEqual((cue["t0"],cue["t1"]), (2,5))
-        self.assertEqual(motions.template_sounds({"len":5,"pieces":[{**sound,"mute":True}]}, 0, 5), [])
 
     def test_parent_timing_scales_with_the_selected_phrase(self):
         parent = {"type": "motion", "pieceId": "box", "shape": "rect", "rt0": 0, "rt1": 4,
@@ -124,7 +122,7 @@ class TranscriptMotionTest(unittest.TestCase):
         self.assertEqual(motions.word_limit({"pieces":[base]}),4)
 
 
-def test_saved_sound_keeps_its_clock_and_creates_no_text_slots():
+def test_saved_sound_fits_phrase_and_creates_no_text_slots():
     sound = {"type":"sound", "sound":{"duration":4}, "in":1, "rt0":1, "rt1":3,
              "vol":.5, "fadeIn":.25, "fadeOut":.75}
     doc = {"len":3, "pieces":[{"type":"motion","anim":"","text":"one","rt0":0,"rt1":1},sound]}
@@ -132,8 +130,9 @@ def test_saved_sound_keeps_its_clock_and_creates_no_text_slots():
     p = {"decisions":{"topic":{"motions":[{"name":"Test","template":"creation/test","source":[1,1.2]}]}}}
     with patch.object(motions, "catalog", return_value=lib):
         item, = motions.resolve(p, "topic", [[0,1.5],[4,7]], [["Hello",1,1.2]])
-    assert item["span"] == [1,4]
+    assert item["span"] == [1,1.2]
     assert len(item["fields"]) == 1
     layer = item["layers"][1]
-    assert (layer["t0"], layer["t1"], layer["in"]) == (2,4,1)
+    assert abs(layer["t0"] - (1 + .2/3)) < 1e-9
+    assert (layer["t1"], layer["in"]) == (1.2,1)
     assert (layer["vol"],layer["fadeIn"],layer["fadeOut"]) == (.5,.25,.75)

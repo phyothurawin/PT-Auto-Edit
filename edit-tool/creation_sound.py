@@ -31,6 +31,11 @@ def asset_path(key):
     if not isinstance(key, str) or not re.fullmatch(r"[0-9a-f]{64}\.wav", key):
         raise ValueError("Invalid template sound reference.")
     f = FOLDER / key
+    if not f.is_file():
+        legacy = FOLDER.parent / "media"
+        candidate = legacy / key
+        if candidate.is_file() and candidate.resolve().parent == legacy.resolve():
+            return candidate
     if not f.is_file() or f.resolve().parent != FOLDER.resolve():
         raise ValueError("Missing template sound. Restore template-library/sfx/" + key)
     return f

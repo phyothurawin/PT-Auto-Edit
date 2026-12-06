@@ -183,39 +183,6 @@ const STICK = {
   }
 };
 
-<<<<<<< HEAD
-
-// Preload nearby cues so short effects are ready when the playhead reaches them.
-const templateAudio = new Map();
-function syncTemplateSounds(layers, time, playing, rate = 1) {
-  const nearby = new Set();
-  for (const layer of layers) {
-    if (!layer.sound || layer.mute || layer.off) continue;
-    const start = layer.t0Edited ?? layer.t0 ?? layer.rt0;
-    const end = layer.t1Edited ?? layer.t1 ?? layer.rt1;
-    if (time < start - 1 || time >= end) continue;
-    const position = (layer.sourceOffset || 0) + Math.max(0, time - start);
-    if (position >= layer.sound.duration) continue;
-    nearby.add(layer);
-    let audio = templateAudio.get(layer);
-    if (!audio) {
-      audio = new Audio("/api/ed/media?id=" + encodeURIComponent(layer.sound.asset));
-      audio.preload = "auto";
-      templateAudio.set(layer, audio);
-    }
-    if (!playing || time < start) {
-      if (!audio.paused) audio.pause();
-      if (audio.readyState && Math.abs(audio.currentTime - position) > .01) audio.currentTime = position;
-      continue;
-    }
-    audio.playbackRate = rate;
-    if (Math.abs(audio.currentTime - position) > (audio.paused ? .01 : .1)) audio.currentTime = position;
-    if (audio.paused && !audio._starting) audio._starting = audio.play().catch(() => {}).finally(() => audio._starting = null);
-  }
-  for (const [layer, audio] of templateAudio) if (!nearby.has(layer)) {
-    audio.pause();
-    templateAudio.delete(layer);
-=======
 // Template audio follows the owning transport. Pool keys are individual layer instances,
 // so two placements of the same asset can overlap and seek independently.
 class TemplateSoundPlayer {
@@ -233,7 +200,7 @@ class TemplateSoundPlayer {
     const active = new Set();
     if (playing && time >= 0) for (const layer of layers) {
       if (!layer.sound || layer.mute || layer.off || time < layer[startKey] || time >= layer[stopKey]) continue;
-      const sourceTime = (layer.in || 0) + time - layer[startKey];
+      const sourceTime = (layer.in ?? layer.sourceOffset ?? 0) + time - layer[startKey];
       if (sourceTime >= layer.sound.duration) continue;
       active.add(layer);
       let voice = this.voices.get(layer);
@@ -250,6 +217,5 @@ class TemplateSoundPlayer {
       voice.pause();
       this.voices.delete(layer);
     }
->>>>>>> 378e9d3
   }
 }

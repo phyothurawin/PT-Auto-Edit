@@ -44,11 +44,7 @@ def text_slots(doc, definitions):
     slots = []
     pieces = doc.get("pieces", [])
     for index, layer in sorted(enumerate(pieces), key=lambda pair: pair[1]["rt0"]):
-<<<<<<< HEAD
-        if layer.get("sound") or layer.get("shape") or layer.get("media") or layer.get("off") or layer["rt1"] <= layer["rt0"]:
-=======
         if layer.get("type") == "sound" or layer.get("shape") or layer.get("media") or layer.get("off") or layer["rt1"] <= layer["rt0"]:
->>>>>>> 378e9d3
             continue
         if isinstance(layer.get("words"), list) or definitions.get(layer.get("anim"), {}).get("kind") == "scene":
             slots.extend((index, j) for j in range(len(layer.get("words", []))))
@@ -176,7 +172,7 @@ def resolve(p, c, segments, words, assignments=None):
     result = []
     for entry in assignments:
         template = library["templates"].get(entry["template"])
-        item = {**entry, "layers": [], "sounds": [], "ranges": [], "caption_windows": [], "fields": [], "boundIds": [], "blocks": [],
+        item = {**entry, "layers": [], "ranges": [], "caption_windows": [], "fields": [], "boundIds": [], "blocks": [],
                 "name": template["name"] if template else entry["name"]}
         result.append(item)
         if template:
@@ -209,12 +205,6 @@ def resolve(p, c, segments, words, assignments=None):
                     if remaining <= 0:
                         break
                 runs.append((t,end,ids))
-        # A saved sound cue uses the authored clock. Give the template its full
-        # duration on insertion, even when its transcript words are very short.
-        authored = "timing" not in entry and any(p.get("type") == "sound" for p in doc["pieces"])
-        if authored and runs:
-            t = runs[0][0]
-            runs = [(t, min(duration, t + doc["len"]), [i for _, _, ids in runs for i in ids])]
         try:
             for t, end, ids in runs:
                 if end <= t:
@@ -226,9 +216,8 @@ def resolve(p, c, segments, words, assignments=None):
                             tokens.append(token)
                             token_ids.append(i)
                 fields = []
-                layers = bind(doc,tokens,t,end,definitions,token_ids,entry.get("overrides", {}),fields,authored=authored)
+                layers = bind(doc,tokens,t,end,definitions,token_ids,entry.get("overrides", {}),fields)
                 item["layers"].extend(layers)
-                item["sounds"].extend(template_sounds(doc,t,end))
                 cursor = t
                 for a,b in timeline_parts(segments,t,end):
                     item["ranges"].append([a,b])
@@ -251,30 +240,11 @@ def resolve(p, c, segments, words, assignments=None):
                 item["caption_windows"].extend([a,b,spoken] for a,b in intervals)
         except ValueError as error:
             item["layers"].clear()
-            item["sounds"].clear()
             item["error"] = str(error)
     return result
 
 
-<<<<<<< HEAD
-def template_sounds(doc, start, end):
-    cues = []
-    for piece in doc["pieces"]:
-        if not piece.get("sound") or piece.get("off") or piece.get("mute"):
-            continue
-        offset = piece.get("sourceOffset", 0)
-        length = min(piece["rt1"]-piece["rt0"],piece["sound"]["duration"]-offset)
-        at = start + piece["rt0"] * (end-start) / doc["len"]
-        stop = min(end, at + length)
-        if stop > at:
-            cues.append({"sound":piece["sound"], "sourceOffset":offset, "t0":at, "t1":stop})
-    return cues
-
-
 def bind(doc, words, start, end, definitions, ids=(), overrides=None, fields=None):
-=======
-def bind(doc, words, start, end, definitions, ids=(), overrides=None, fields=None, *, authored=False):
->>>>>>> 378e9d3
     pieces = deepcopy(doc["pieces"])
     for layer in pieces:
         anim = layer.get("anim", "")
@@ -301,14 +271,15 @@ def bind(doc, words, start, end, definitions, ids=(), overrides=None, fields=Non
             layer["text"] = text
         else:
             layer["words"][slot] = text
-    scale = 1 if authored else (end - start) / doc["len"]
+    scale = (end - start) / doc["len"]
     layers = []
     for layer in pieces:
         layer["t0"] = start + max(0, layer["rt0"]) * scale
         layer["t1"] = min(end, start + layer["rt1"] * scale)
         if layer.get("type") == "sound":
-            layer["t1"] = min(layer["t1"], layer["t0"] + layer["rt1"] - layer["rt0"],
-                              layer["t0"] + layer["sound"]["duration"] - layer.get("in", 0))
+            layer["in"] = layer.get("in", layer.get("sourceOffset", 0))
+            layer["t1"] = min(end, layer["t0"] + layer["rt1"] - layer["rt0"],
+                              layer["t0"] + layer["sound"]["duration"] - layer["in"])
             continue
         layer["d"] = max(.001, layer.get("d", 1) * scale)
         definition = definitions.get(layer.get("anim"), {})
@@ -319,7 +290,7 @@ def bind(doc, words, start, end, definitions, ids=(), overrides=None, fields=Non
         for key in layer.get("kf", []):
             key["t"] *= scale
     for layer in pieces:
-        if layer.get("sound") or layer["t1"] <= layer["t0"] or layer.get("off"):
+        if layer["t1"] <= layer["t0"] or layer.get("off"):
             continue
         if layer.get("stickTo"):
             layer["stickChain"] = parent_chain(layer, pieces, "t0", "t1")
@@ -332,8 +303,6 @@ def export_signature(items):
     ids = {layer["anim"] for item in items for layer in item["layers"] if layer.get("anim")}
     ids.update(link["parent"]["anim"] for item in items for layer in item["layers"] for link in layer.get("stickChain", []) if link["parent"].get("anim"))
     for item in items:
-        for cue in item.get("sounds", []):
-            creation_media.asset_path(cue["sound"]["asset"])
         for layer in item["layers"]:
             if layer.get("type") == "sound":
                 creation_sound.asset_path(layer["sound"]["asset"])
@@ -360,7 +329,7 @@ def mix_sounds(items, inputs, graph, audio):
             labels.append(f"[{label}]")
     if not labels:
         return graph, audio
-    graph += f";[{audio}]{''.join(labels)}amix=inputs={len(labels)+1}:normalize=0:duration=first[ptaudio]"
+    graph += f";[{audio}]{''.join(labels)}amix=inputs={len(labels)+1}:normalize=0:duration=first,alimiter=limit=0.97:level=0:latency=1[ptaudio]"
     return graph, "ptaudio"
 
 
@@ -369,15 +338,11 @@ def composite(items, size, fps, duration, work, inputs, graph):
     for item in items:
         if item.get("error"):
             raise ValueError(item["name"] + ": " + item["error"])
-<<<<<<< HEAD
+        visuals = [layer for layer in item["layers"] if layer.get("type") != "sound"]
         anchor, placement = item.get("anchor"), item.get("placement")
         if anchor and placement and placement != {**anchor, "scale": 1}:
-            layers.extend({**layer, "clipTransform": {"anchor": anchor, "placement": placement}} for layer in item["layers"])
-        else:
-            layers.extend(item["layers"])
-=======
-        layers.extend(layer for layer in item["layers"] if layer.get("type") != "sound")
->>>>>>> 378e9d3
+            visuals = [{**layer, "clipTransform": {"anchor": anchor, "placement": placement}} for layer in visuals]
+        layers.extend(visuals)
     if not layers:
         return graph
     w, h = size

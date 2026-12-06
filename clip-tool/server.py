@@ -902,7 +902,7 @@ def selected_motion(p, b):
              "source": [words[first][1], words[last][2]]}
     if "playhead" in b: entry["playhead"] = float(b["playhead"])
     preview, = motions.resolve(p, c, clip.eff_segs(p,c), words, [entry])
-    if not preview["layers"] and not preview.get("sounds"):
+    if not preview["layers"]:
         raise ValueError(preview.get("error") or "Select words inside a retained segment.")
     return entry, preview
 
@@ -927,7 +927,7 @@ def edit_motion(p, c, b):
     segments = clip.eff_segs(p,c)
     words = clip.words_of(p) or []
     item, = motions.resolve(p,c,segments,words,[old])
-    if not item["layers"] and not item.get("sounds"):
+    if not item["layers"]:
         raise ValueError(item.get("error") or "Move this animation onto a kept phrase first.")
     if b["action"] == "motiontext":
         overrides = dict(old.get("overrides",{}))
@@ -1264,12 +1264,7 @@ class H(BaseHTTPRequestHandler):
                 return self.file(motions.creation_media.asset_path(q.get("id")))
             if u.path == "/api/motions":
                 catalog = motions.catalog(motions.catalog_stamp())
-<<<<<<< HEAD
                 return self.send(200, [{"id": k, "name": t["name"], "wordLimit":motions.word_limit(t["doc"],catalog["motions"])} for k,t in catalog["templates"].items() if k.startswith("creation/")])
-=======
-                return self.send(200, [{"id": k, "name": t["name"], "wordLimit":motions.word_limit(t["doc"],catalog["motions"])} for k,t in catalog["templates"].items()
-                                       if k.startswith("creation/") and any(piece.get("type") != "sound" for piece in t["doc"]["pieces"])])
->>>>>>> 378e9d3
             if u.path == "/api/motionfont":
                 filename = q["font"]
                 folder = Path(motions.catalog(motions.catalog_stamp())["fonts_dir"]).resolve()

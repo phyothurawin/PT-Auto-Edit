@@ -191,13 +191,10 @@ def clean_picks(items):
             if not pieces or len(json.dumps(pieces)) > 500000: continue
             for x in pieces:
                 for k in ("t0", "t1", "path"): x.pop(k, None)
-<<<<<<< HEAD
-                x["rt0"] = max(0.0, float(x.get("rt0") or 0)); x["rt1"] = max(x["rt0"] + (0 if x.get("sound") else .1), float(x.get("rt1") or x["rt0"] + 1))
-=======
                 if x["type"] == "sound":
                     sound = x["sound"]
                     duration = float(sound["duration"])
-                    offset = float(x.get("in", 0))
+                    offset = float(x.get("in", x.get("sourceOffset", 0)))
                     if not (math.isfinite(duration) and 0 <= offset < duration and
                             re.fullmatch(r"[0-9a-f]{64}\.wav", sound["asset"])):
                         raise ValueError("Invalid template sound.")
@@ -207,7 +204,6 @@ def clean_picks(items):
                         raise ValueError("Empty sound.")
                     continue
                 x["rt0"] = max(0.0, float(x.get("rt0") or 0)); x["rt1"] = max(x["rt0"] + .1, float(x.get("rt1") or x["rt0"] + 1))
->>>>>>> 378e9d3
             out.append({"id": re.sub(r"[^a-z0-9_-]+", "-", str(m.get("id") or "pick").lower()).strip("-") or "pick", "kind": "creation", "name": str(m.get("name") or "Creation")[:80],
                         "category": str(m.get("category") or "").strip()[:60],
                         "doc": {"len": min(60.0, max(.5, float(doc.get("len") or 3))), "bg": doc.get("bg") if doc.get("bg") in ("black", "white", "gray") else "black", "pieces": pieces}})
@@ -318,12 +314,8 @@ def save_stack_lib(items):
         ls = [dict(l) for l in (st.get("layers") or []) if isinstance(l, dict) and l.get("type") in ("text", "motion", "sound")][:12]
         for l in ls:
             for k in ("t0", "t1", "path"): l.pop(k, None)
-<<<<<<< HEAD
-            l["rt0"] = max(0.0, float(l.get("rt0") or 0)); l["rt1"] = max(l["rt0"] + (0 if l.get("sound") else .2), float(l.get("rt1") or l["rt0"] + 1))
-=======
             if l["type"] == "sound": continue
             l["rt0"] = max(0.0, float(l.get("rt0") or 0)); l["rt1"] = max(l["rt0"] + .2, float(l.get("rt1") or l["rt0"] + 1))
->>>>>>> 378e9d3
         if ls: out.append({"id": re.sub(r"[^a-z0-9_-]+", "-", str(st.get("id") or "stack").lower()).strip("-") or "stack", "name": str(st.get("name") or "Stack")[:60], "layers": ls})
     return save_template_file(STACK_FILE, out)
 
@@ -935,17 +927,9 @@ def render_layers(p):
             start, stop = piece["rt0"], end_for(piece)
             if piece.get("off") or start >= stop:
                 continue
-<<<<<<< HEAD
-            if piece.get("sound"):
-                stop = min(stop, piece["rt1"], start + piece["sound"]["duration"] - piece.get("sourceOffset", 0))
-                if stop > start:
-                    layers.append({**piece, "type":"sound", "path":str(creation_media.asset_path(piece["sound"]["asset"])),
-                                   "t0":source_at(start), "t1":source_at(stop, end=True), "mute":layer.get("mute") or piece.get("mute")})
-=======
             if piece.get("type") == "sound":
                 layers.append({**piece, "t0": source_at(start), "t1": source_at(stop, end=True),
                                "row": layer.get("row"), "mute": layer.get("mute") or piece.get("mute")})
->>>>>>> 378e9d3
                 continue
             layers.append({**piece, "type": "motion", "t0": source_at(start), "t1": source_at(stop, end=True),
                            "row": layer.get("row"), "mute": layer.get("mute") or piece.get("mute"),
@@ -992,20 +976,14 @@ def build_cmd(d, p, audio=True):
         wins = windows(L["t0"], L["t1"], segs)
         if not wins: continue
         if L["type"] == "sound":  # a sound effect: plays from its start, cut at its end, mixed with the main sound below
-<<<<<<< HEAD
-            if not audio or L.get("mute") or not Path(L["path"]).is_file(): continue
-            ins += ["-ss", str(L.get("sourceOffset", 0)), "-i", L["path"]]; n += 1; ln = wins[-1][1] - wins[0][0]
-            fc.append(f"[{n}:a]atrim=0:{ln:.3f},asetpts=PTS-STARTPTS,volume={float(L.get('vol', 1)):.3f},adelay={round(wins[0][0] * 1000)}:all=1[a{n}]"); aud.append(f"a{n}")
-=======
             if not audio or L.get("mute"): continue
             file = creation_sound.asset_path(L["sound"]["asset"]) if L.get("sound") else Path(L["path"])
             if not file.is_file(): continue
             ins += ["-i", str(file)]; n += 1
-            fc.append(creation_sound.filter_audio(n, float(L.get("in", 0)), wins[-1][1] - wins[0][0],
+            fc.append(creation_sound.filter_audio(n, float(L.get("in", L.get("sourceOffset", 0))), wins[-1][1] - wins[0][0],
                                                   wins[0][0], float(L.get("vol", 1)), f"a{n}",
                                                   L.get("fadeIn", 0), L.get("fadeOut", 0)))
             aud.append(f"a{n}")
->>>>>>> 378e9d3
             continue
         if L["type"] == "fx":
             if L.get("off"): continue
